@@ -14,9 +14,7 @@
       "reboot_timer": 0
     },
     "BILLU": {
-      "deviceIds": [
-        "2de3c78b3539c20fholiOnePlusOP5958L1qcomCPH2467CPH2467unknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -29,9 +27,7 @@
       "reboot_timer": 0
     },
     "WARTH": {
-      "deviceIds": [
-        "a5d9ba23f0924a5ak6899v164OPPOOP5EE9L1mt6899CPH2761CPH2761INunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -83,9 +79,7 @@
       "reboot_timer": 0
     },
     "KRISHNA": {
-      "deviceIds": [
-        "22f1c0bb2b95841aexynos990samsungc2sexynos990SMN986Bc2sxxxunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -98,9 +92,7 @@
       "reboot_timer": 0
     },
     "GUCCI": {
-      "deviceIds": [
-        "01fc57517f46796choliOnePlusOP5958L1qcomCPH2467CPH2467unknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
