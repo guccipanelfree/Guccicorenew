@@ -86,7 +86,7 @@
       "expiresAt": 1798291497607,
       "allowInx": false,
       "allowFloater": true,
-      "allowKernel": false,
+      "allowKernel": true,
       "allowVoice": true,
       "reboot_now_time": 0,
       "reboot_timer": 0
