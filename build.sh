@@ -1475,18 +1475,6 @@ object AudioRouter {
         } catch (_: Throwable) { null }
     }
 
-    private fun shizukuProcessDirect(cmd: Array<String>, env: Array<String>?): Process? {
-        return try {
-            val m = Shizuku::class.java.getDeclaredMethod(
-                "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
-            m.isAccessible = true
-            m.invoke(null, cmd, env, null) as? Process
-        } catch (t: Throwable) {
-            t.printStackTrace()
-            null
-        }
-    }
-
     fun enable(context: Context, onResult: (Boolean, String) -> Unit) {
         if (isActive()) {
             postMain { onResult(true, "✅ Mic Injection Active") }
@@ -1522,32 +1510,36 @@ object AudioRouter {
                         p.outputStream.write(dexBytes); p.outputStream.close(); p.waitFor()
                     }
 
-                    var process: Process? = null
+                    val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
+                    val scriptContent = """
+                        #!/system/bin/sh
+                        export CLASSPATH='$tmpPath'
+                        (sleep 2; rm -f '$tmpPath' '$scriptPath') &
+                        exec app_process /system/bin com.example.shtile.ShellInjector '$socketName'
+                    """.trimIndent()
+
                     if (useRoot) {
-                        val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
-                        val scriptContent = """
-                            #!/system/bin/sh
-                            export CLASSPATH='$tmpPath'
-                            (sleep 2; rm -f '$tmpPath' '$scriptPath') &
-                            exec app_process /system/bin com.example.shtile.ShellInjector '$socketName'
-                        """.trimIndent()
                         val p = Runtime.getRuntime().exec("su")
                         val os = DataOutputStream(p.outputStream)
                         os.writeBytes("cat > '$scriptPath'\n$scriptContent\nchmod 755 '$scriptPath'\nexit\n")
                         os.flush(); os.close(); p.waitFor()
-                        
+                    } else {
+                        val p = shizukuProcess("cat > '$scriptPath' && chmod 755 '$scriptPath'") ?: throw Exception("Shizuku script failed")
+                        p.outputStream.write(scriptContent.toByteArray()); p.outputStream.close(); p.waitFor()
+                    }
+
+                    var process: Process? = null
+                    if (useRoot) {
                         val pRun = Runtime.getRuntime().exec("su")
                         val osRun = DataOutputStream(pRun.outputStream)
                         osRun.writeBytes("sh '$scriptPath'\n"); osRun.flush()
                         process = pRun
                     } else {
-                        val env = arrayOf("CLASSPATH=$tmpPath", "LD_LIBRARY_PATH=/system/lib64:/system/lib")
-                        val cmd = arrayOf("app_process", "/system/bin", "com.example.shtile.ShellInjector", socketName)
-                        process = shizukuProcessDirect(cmd, env)
+                        process = shizukuProcess("sh '$scriptPath'")
                     }
 
                     if (process == null) {
-                        postMain { onResult(false, "❌ Failed to start") }; return@synchronized
+                        postMain { onResult(false, "❌ Failed to start process") }; return@synchronized
                     }
 
                     var success = false
@@ -1566,7 +1558,7 @@ object AudioRouter {
                                 }
                             }
                         } catch (_: Throwable) { break }
-                        if (!process.isAlive) { errorMsg = "Process died"; break }
+                        if (!process.isAlive) { errorMsg = "Process died before READY"; break }
                         Thread.sleep(100)
                     }
 
