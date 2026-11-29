@@ -366,25 +366,26 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
 <TextView android:id="@+id/titleText" android:text="GUCCI LOADER" android:textColor="@color/text_primary" android:textSize="36sp" android:fontFamily="sans-serif-black" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
 <TextView android:id="@+id/subtitleText" android:text="Premium Panel By GUCCI" android:textColor="@color/accent_green" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="-4dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
 <TextView android:id="@+id/licenseTimerText" android:text="Expires in: Loading..." android:textColor="@color/accent_red" android:textSize="14sp" android:textStyle="bold" android:layout_marginTop="4dp" android:layout_marginBottom="24dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+
 <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/card_bg" app:cardCornerRadius="20dp" android:layout_marginBottom="16dp">
 <LinearLayout android:orientation="vertical" android:padding="20dp" android:layout_width="match_parent" android:layout_height="wrap_content">
 <TextView android:text="LICENSE KEY" android:textColor="@color/accent_green" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:layout_marginBottom="8dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
 <EditText android:id="@+id/keyInput" android:hint="Enter license..." android:inputType="text" android:padding="12dp" android:background="#00000000" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:layout_width="match_parent" android:layout_height="wrap_content"/>
 </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
-<com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/card_bg" app:cardCornerRadius="20dp" android:layout_marginBottom="24dp">
-<LinearLayout android:orientation="vertical" android:padding="20dp" android:layout_width="match_parent" android:layout_height="wrap_content">
-<TextView android:text="SELECT DRIVER (1-10)" android:textColor="@color/accent_green" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:layout_marginBottom="8dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-<EditText android:id="@+id/brutalInput" android:hint="e.g. 7" android:inputType="number" android:padding="12dp" android:background="#00000000" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-<TextView android:id="@+id/driverNameText" android:textColor="@color/accent_green" android:textSize="14sp" android:textStyle="bold" android:layout_marginTop="4dp" android:paddingStart="12dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-</LinearLayout>
-</com.google.android.material.card.MaterialCardView>
-<com.google.android.material.button.MaterialButton android:id="@+id/saveKeyBtn" android:layout_width="match_parent" android:layout_height="60dp" android:text="SAVE CONFIGURATION" android:textColor="#000000" app:backgroundTint="@color/accent_green" app:cornerRadius="16dp" android:layout_marginBottom="16dp" android:textStyle="bold" android:fontFamily="sans-serif-medium"/>
+
+<com.google.android.material.button.MaterialButton android:id="@+id/coreTerminalBtn" android:layout_width="match_parent" android:layout_height="60dp" android:text="💻 OPEN CORE TERMINAL" android:textColor="#000000" app:backgroundTint="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:layout_marginBottom="12dp"/>
+
+<com.google.android.material.button.MaterialButton android:id="@+id/saveKeyBtn" android:layout_width="match_parent" android:layout_height="60dp" android:text="SAVE CONFIGURATION" android:textColor="#000000" app:backgroundTint="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:layout_marginBottom="16dp"/>
+
 <com.google.android.material.button.MaterialButton android:id="@+id/loadFilesBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="50dp" android:layout_marginTop="8dp" android:layout_gravity="center_horizontal" android:paddingStart="48dp" android:paddingEnd="48dp" android:text="LOAD INX" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="25dp" android:layout_marginBottom="16dp"/>
+
 <com.google.android.material.button.MaterialButton android:id="@+id/launchFloaterBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="60dp" android:text="🚀 LAUNCH FLOATER" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold"/>
-<com.google.android.material.button.MaterialButton android:id="@+id/coreTerminalBtn" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="16dp" android:text="💻 OPEN CORE TERMINAL" android:textColor="#000000" app:backgroundTint="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold" android:fontFamily="sans-serif-medium"/>
+
 <com.google.android.material.button.MaterialButton android:id="@+id/loadDriverBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="16dp" android:text="⚡ KERNEL DRIVER LOADER" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold"/>
+
 <com.google.android.material.button.MaterialButton android:id="@+id/clearReportBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="16dp" android:text="🧹 CLEAR REPORTS" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold"/>
+
 <TextView android:paddingTop="40dp" android:gravity="center" android:text="Use Quick Setting tiles to load INX-Payload" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
 <TextView android:id="@+id/contactAdminText" android:paddingTop="16dp" android:gravity="center" android:text="Contact Admin for Help" android:textColor="@color/accent_green" android:textSize="14sp" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content"/>
 <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="32dp" android:paddingBottom="24dp" android:gravity="center">
@@ -760,6 +761,20 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:checked="true"/>
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvLastSelection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="#FFD700"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:background="@drawable/bg_box_dark"
+        android:padding="8dp"
+        android:layout_marginBottom="8dp"
+        android:visibility="gone"/>
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent" android:layout_height="0dp"
@@ -2356,8 +2371,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.text.Editable
-import android.text.TextWatcher
 import android.widget.*
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -2409,8 +2422,6 @@ class MainActivity : AppCompatActivity() {
 
         if (!Settings.canDrawOverlays(this)) { Toast.makeText(this, "Please enable 'Display over other apps' for Floater", Toast.LENGTH_LONG).show(); startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
         
-        val bi = findViewById<EditText>(R.id.brutalInput)
-        val dn = findViewById<TextView>(R.id.driverNameText)
         val title = findViewById<TextView>(R.id.titleText)
         val sub = findViewById<TextView>(R.id.subtitleText)
         val ca = findViewById<TextView>(R.id.contactAdminText)
@@ -2428,10 +2439,6 @@ class MainActivity : AppCompatActivity() {
         
         keyInput.setText(p.getString("game_key", ""))
         sub.text = android.text.Html.fromHtml("Premium Panel By <font color='#00E5A0'>GUCCI</font>", android.text.Html.FROM_HTML_MODE_LEGACY)
-        bi.setText(p.getString("brutal_option", "7"))
-        val m = mapOf("1" to "QX1", "2" to "GT", "3" to "rt-dev", "4" to "rt-proc", "5" to "QX(2)", "6" to "KPM", "7" to "DitPro KPM", "8" to "KMA KPM", "9" to "LDK KPM", "10" to "Paradise")
-        bi.addTextChangedListener(object : TextWatcher { override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}; override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) { dn.text = m[s.toString().trim()] ?: "Unknown" }; override fun afterTextChanged(s: Editable?) {} })
-        dn.text = m[bi.text.toString()] ?: "Unknown"
         
         val exp = p.getLong("license_expires", 0L)
         if (exp == 0L) {
@@ -2463,9 +2470,16 @@ class MainActivity : AppCompatActivity() {
         Shizuku.addRequestPermissionResultListener(shizukuListener)
         checkAccess()
         
+        // 🚀 SAVE CONFIGURATION (only game_key; brutal_option handled by Core Terminal)
         findViewById<Button>(R.id.saveKeyBtn).setOnClickListener {
-            p.edit().putString("game_key", keyInput.text.toString().trim()).putString("brutal_option", bi.text.toString().trim()).apply()
+            p.edit().putString("game_key", keyInput.text.toString().trim()).apply()
             Toast.makeText(this@MainActivity, "Configuration Saved", Toast.LENGTH_SHORT).show()
+        }
+
+        // 🚀 OPEN CORE TERMINAL (right below license card)
+        findViewById<Button>(R.id.coreTerminalBtn)?.setOnClickListener {
+            p.edit().putString("game_key", keyInput.text.toString().trim()).apply()
+            startActivity(Intent(this, CoreTerminalActivity::class.java))
         }
         
         val loadFilesBtn = findViewById<Button>(R.id.loadFilesBtn)
@@ -2474,7 +2488,7 @@ class MainActivity : AppCompatActivity() {
             loadFilesBtn.setOnClickListener { Toast.makeText(this@MainActivity, "Feature locked by Admin", Toast.LENGTH_SHORT).show() }
         } else {
             loadFilesBtn.setOnClickListener {
-                p.edit().putString("game_key", keyInput.text.toString().trim()).putString("brutal_option", bi.text.toString().trim()).apply()
+                p.edit().putString("game_key", keyInput.text.toString().trim()).apply()
                 Installer.installAll(this) { ok -> Toast.makeText(this@MainActivity, if (ok) "Files Loaded" else "Failed. Check root.", Toast.LENGTH_SHORT).show() }
             }
         }
@@ -2499,16 +2513,6 @@ class MainActivity : AppCompatActivity() {
         }
         
         findViewById<Button>(R.id.clearReportBtn)?.setOnClickListener { startActivity(Intent(this, ClearReportActivity::class.java)) }
-
-        // 🚀 NEW: Core Terminal (License → Terminal → Save Config → Boost Replay)
-        findViewById<Button>(R.id.coreTerminalBtn)?.setOnClickListener {
-            p.edit()
-                .putString("game_key", keyInput.text.toString().trim())
-                .putString("brutal_option", bi.text.toString().trim())
-                .apply()
-            startActivity(Intent(this, CoreTerminalActivity::class.java))
-        }
-
         findViewById<ImageButton>(R.id.hideAppsIcon).setOnClickListener { startActivity(Intent(this, HideAppsActivity::class.java)) }
         findViewById<ImageButton>(R.id.terminalIcon).setOnClickListener { startActivity(Intent(this, TerminalActivity::class.java)) }
         
@@ -5424,6 +5428,7 @@ package com.example.shtile
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.widget.EditText
 import android.widget.ScrollView
 import android.widget.TextView
@@ -5446,6 +5451,7 @@ class CoreTerminalActivity : AppCompatActivity() {
     @Volatile private var isRunning = false
 
     private lateinit var tvOutput: TextView
+    private lateinit var tvLastSelection: TextView
     private lateinit var etInput: EditText
     private lateinit var scroll: ScrollView
     private lateinit var btnSend: MaterialButton
@@ -5456,19 +5462,41 @@ class CoreTerminalActivity : AppCompatActivity() {
     private val prefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
     private val ui = Handler(Looper.getMainLooper())
 
+    // 🎯 Driver map — same as original MainActivity
+    private val driverMap = linkedMapOf(
+        "1" to "QX1",
+        "2" to "GT",
+        "3" to "rt-dev",
+        "4" to "rt-proc",
+        "5" to "QX(2)",
+        "6" to "KPM",
+        "7" to "DitPro KPM",
+        "8" to "KMA KPM",
+        "9" to "LDK KPM",
+        "10" to "Paradise"
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_core_terminal)
 
-        tvOutput      = findViewById(R.id.tvTerminalOutput)
-        etInput       = findViewById(R.id.etTerminalInput)
-        scroll        = findViewById(R.id.scrollTerminal)
-        btnSend       = findViewById(R.id.btnTerminalSend)
-        btnSaveConfig = findViewById(R.id.btnTerminalSaveConfig)
-        btnStop       = findViewById(R.id.btnTerminalStop)
-        swAutoLicense = findViewById(R.id.swAutoLicense)
+        tvOutput         = findViewById(R.id.tvTerminalOutput)
+        tvLastSelection  = findViewById(R.id.tvLastSelection)
+        etInput          = findViewById(R.id.etTerminalInput)
+        scroll           = findViewById(R.id.scrollTerminal)
+        btnSend          = findViewById(R.id.btnTerminalSend)
+        btnSaveConfig    = findViewById(R.id.btnTerminalSaveConfig)
+        btnStop          = findViewById(R.id.btnTerminalStop)
+        swAutoLicense    = findViewById(R.id.swAutoLicense)
 
         swAutoLicense.isChecked = true
+
+        // 🎯 Show last saved driver (if any) in the indicator
+        val savedDriver = prefs.getString("brutal_option", "").orEmpty()
+        if (savedDriver.isNotEmpty() && driverMap.containsKey(savedDriver)) {
+            tvLastSelection.text = "🎯 Current Driver $savedDriver: ${driverMap[savedDriver]}"
+            tvLastSelection.visibility = View.VISIBLE
+        }
 
         btnSend.setOnClickListener { sendInput() }
         btnSaveConfig.setOnClickListener { saveConfig() }
@@ -5499,7 +5527,7 @@ class CoreTerminalActivity : AppCompatActivity() {
                 val cacheFile = File(cacheDir, "Gucci_core")
                 cacheFile.writeBytes(dec)
 
-                // 2. Copy to random dir via su (same pattern as RunnerService)
+                // 2. Copy to random dir via su
                 val randDir = "/data/local/tmp/.w_${UUID.randomUUID().toString().replace("-", "")}"
                 val destPath = "$randDir/sys_core"
                 ProcessBuilder("su", "-c",
@@ -5507,7 +5535,7 @@ class CoreTerminalActivity : AppCompatActivity() {
                     .start().waitFor()
                 cacheFile.delete()
 
-                // 3. Interactive launch with exec so stdin/stdout connect directly
+                // 3. Interactive launch with exec
                 val p = ProcessBuilder("su", "-c",
                     "cd '$randDir' && exec ./sys_core")
                     .redirectErrorStream(true)
@@ -5515,7 +5543,7 @@ class CoreTerminalActivity : AppCompatActivity() {
                 process = p
                 stdin = DataOutputStream(p.outputStream)
 
-                // 4. Auto-license (mimics original RunnerService timing)
+                // 4. Auto-license
                 if (swAutoLicense.isChecked) {
                     val lic = prefs.getString("game_key", "").orEmpty()
                         .ifEmpty { prefs.getString("license_key", "").orEmpty() }
@@ -5531,7 +5559,7 @@ class CoreTerminalActivity : AppCompatActivity() {
                     }
                 }
 
-                // 5. Live stdout reader (FIXED: proper loop initialization)
+                // 5. Live stdout reader
                 val reader = p.inputStream.bufferedReader()
                 val buf = CharArray(1024)
                 var n = reader.read(buf)
@@ -5574,6 +5602,19 @@ class CoreTerminalActivity : AppCompatActivity() {
 
             stdin?.writeBytes("$text\n"); stdin?.flush()
             append("→ [YOU] $text\n")
+
+            // 🎯 If user typed a driver number → show its name + save for Turbo mode
+            val trimmed = text.trim()
+            if (driverMap.containsKey(trimmed)) {
+                val name = driverMap[trimmed]!!
+                ui.post {
+                    tvLastSelection.text = "🎯 Driver $trimmed: $name"
+                    tvLastSelection.visibility = View.VISIBLE
+                }
+                append("🎯 Selected: Driver $trimmed → $name\n")
+                prefs.edit().putString("brutal_option", trimmed).apply()
+            }
+
             etInput.setText("")
         } catch (e: Exception) {
             append("❌ Send failed: ${e.message}\n")
