@@ -1217,7 +1217,7 @@ object ShellInjector {
 
             val inputStream: java.io.InputStream
             if (args.isNotEmpty()) {
-                // SHIZUKU MODE: Use LocalSocket to prevent pipe closing
+                // SHIZUKU MODE: Abstract namespace socket
                 val socketName = args[0]
                 val server = android.net.LocalServerSocket(socketName)
                 System.out.println("SOCKET_READY")
@@ -1298,19 +1298,16 @@ object ShellInjector {
             val audioPolicyBuilderClass = Class.forName("android.media.audiopolicy.AudioPolicy\$Builder")
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
-            var flagRender = 1
             var flagLoopBack = 2
             try { flagLoopBack = audioMixClass.getField("ROUTE_FLAG_LOOP_BACK").getInt(null) } catch (_: Throwable) {}
-            try { flagRender = audioMixClass.getField("ROUTE_FLAG_RENDER").getInt(null) } catch (_: Throwable) {}
 
+            // 🚀 FIX: Only use LOOP_BACK so sound goes to mic and NOT to speaker
             val combos = listOf(
                 intArrayOf(48000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
                 intArrayOf(48000, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack),
                 intArrayOf(44100, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
                 intArrayOf(44100, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack),
-                intArrayOf(16000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack or flagRender),
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack or flagRender)
+                intArrayOf(16000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack)
             )
 
             for (combo in combos) {
@@ -1462,7 +1459,6 @@ object AudioRouter {
         Shizuku.pingBinder() && Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
     } catch (_: Throwable) { false }
 
-    // 🚀 FIX: Removed isAlive() because Shizuku sometimes reports false for alive processes
     fun isActive(): Boolean = routingActive && injectorSocket != null
 
     private fun shizukuProcess(cmd: String): Process? {
@@ -1498,24 +1494,35 @@ object AudioRouter {
                     val tmpPath = "/data/local/tmp/$randomFile"
                     val socketName = "gucci_inj_${UUID.randomUUID().toString().replace("-", "")}"
 
+                    // 1. Write dex file with read-only permission (Android 14+ fix)
                     if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
                         val os = DataOutputStream(p.outputStream)
                         os.writeBytes("cat > '$tmpPath'\n"); os.write(dexBytes)
-                        os.writeBytes("\nchmod 755 '$tmpPath'\nexit\n")
+                        os.writeBytes("\nchmod 400 '$tmpPath'\nexit\n")
                         os.flush(); os.close(); p.waitFor()
                     } else {
-                        val p = shizukuProcess("cat > '$tmpPath' && chmod 755 '$tmpPath'") ?: throw Exception("Shizuku write failed")
+                        val p = shizukuProcess("cat > '$tmpPath' && chmod 400 '$tmpPath'") ?: throw Exception("Shizuku write failed")
                         p.outputStream.write(dexBytes); p.outputStream.close(); p.waitFor()
                     }
 
+                    // 2. Create launch script
                     val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
-                    val scriptContent = """
-                        #!/system/bin/sh
-                        export CLASSPATH='$tmpPath'
-                        (sleep 2; rm -f '$tmpPath' '$scriptPath') &
-                        exec app_process /system/bin com.example.shtile.ShellInjector '$socketName'
-                    """.trimIndent()
+                    val scriptContent = if (useRoot) {
+                        """
+                            #!/system/bin/sh
+                            export CLASSPATH='$tmpPath'
+                            (sleep 2; rm -f '$tmpPath' '$scriptPath') &
+                            exec app_process /system/bin com.example.shtile.ShellInjector '$socketName'
+                        """.trimIndent()
+                    } else {
+                        // Shizuku-compatible: -Djava.class.path flag + absolute binary path
+                        """
+                            #!/system/bin/sh
+                            (sleep 2; rm -f '$tmpPath' '$scriptPath') &
+                            exec /system/bin/app_process -Djava.class.path='$tmpPath' /system/bin com.example.shtile.ShellInjector '$socketName'
+                        """.trimIndent()
+                    }
 
                     if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
@@ -1527,6 +1534,7 @@ object AudioRouter {
                         p.outputStream.write(scriptContent.toByteArray()); p.outputStream.close(); p.waitFor()
                     }
 
+                    // 3. Launch process
                     var process: Process? = null
                     if (useRoot) {
                         val pRun = Runtime.getRuntime().exec("su")
@@ -1541,6 +1549,7 @@ object AudioRouter {
                         postMain { onResult(false, "❌ Failed to start process") }; return@synchronized
                     }
 
+                    // 4. Wait for SOCKET_READY
                     var success = false
                     var errorMsg = ""
                     val reader = DataInputStream(process.inputStream)
@@ -1569,14 +1578,13 @@ object AudioRouter {
                         injectorProcess = process
                         routingActive = true
                         
-                        // 🚀 FIX: Monitor process stream so we know if it actually dies later
+                        // Monitor process to detect death
                         Thread {
                             try {
                                 val drainReader = DataInputStream(process.inputStream)
                                 val buf = ByteArray(1024)
                                 while (drainReader.read(buf) >= 0) { }
                             } catch (_: Exception) {}
-                            // If we reach here, the process crashed or exited
                             routingActive = false
                             injectorSocket = null
                             socketWriter = null
