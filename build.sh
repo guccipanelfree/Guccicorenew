@@ -823,20 +823,21 @@ object ShellInjector {
             val context = activityThreadClass.getMethod("getSystemContext").invoke(activityThread) as Context
             fakeShellIdentity(context)
 
-            var track = setupAudioPolicy(context)
-            if (track == null) {
+            var trackSetup = setupAudioPolicy(context)
+            if (trackSetup == null) {
                 System.out.println("POLICY_FAILED_TRYING_FALLBACK")
-                track = setupDirectTrack()
+                trackSetup = setupDirectTrack()
             }
 
-            if (track == null) {
+            // 🚀 FIX: force non-null after exit check
+            if (trackSetup == null) {
                 System.out.println("ERROR: no_audio_track")
                 System.exit(1)
             }
+            val finalTrack: AudioTrack = trackSetup!!
 
-            val finalTrack = track
             System.out.println("READY")
-            
+
             val input = DataInputStream(System.`in`)
             while (true) {
                 val cmd = try { input.readLine() } catch (_: Throwable) { null } ?: break
