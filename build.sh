@@ -800,19 +800,18 @@ package com.example.shtile
 
 import android.content.Context
 import android.media.*
-import android.os.Build
 import android.os.Looper
 import android.os.Process
 import java.io.ByteArrayInputStream
 import java.io.DataInputStream
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
 object ShellInjector {
     private var outRate = 48000
     private var outCh   = 1
     @Volatile private var playThread: Thread? = null
     @Volatile private var isPaused = false
+
+    @JvmStatic private var policyKeepAlive: Any? = null
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -823,38 +822,79 @@ object ShellInjector {
             val context = activityThreadClass.getMethod("getSystemContext").invoke(activityThread) as Context
             fakeShellIdentity(context)
 
-            // 🚀 Direct AudioTrack (No AudioPolicy needed)
-            var track: AudioTrack? = null
+            val mixRuleClass        = Class.forName("android.media.audiopolicy.AudioMixingRule")
+            val mixRuleBuilderClass = Class.forName("android.media.audiopolicy.AudioMixingRule\$Builder")
+            val ruleBuilder         = mixRuleBuilderClass.getConstructor().newInstance()
+            try {
+                val setRole = mixRuleBuilderClass.getMethod("setTargetMixRole", Int::class.java)
+                setRole.invoke(ruleBuilder, 1)
+            } catch (_: Exception) {}
+
+            // 🚀 RESTORED: Use CAPTURE_PRESET (mic sources) — this is what makes FRIENDS hear
+            val capturePresetRule = mixRuleClass.getField("RULE_MATCH_ATTRIBUTE_CAPTURE_PRESET").getInt(null)
+            val addRuleMethod = mixRuleBuilderClass.getMethod("addRule", AudioAttributes::class.java, Int::class.java)
+            val presets = intArrayOf(1, 5, 6, 7, 9) // MIC, CAMCORDER, VOICE_RECOGNITION, VOICE_COMMUNICATION, UNPROCESSED
+            val attrBuilderClass = Class.forName("android.media.AudioAttributes\$Builder")
+            val setCapturePreset = attrBuilderClass.getMethod("setCapturePreset", Int::class.java)
+            for (p in presets) {
+                try {
+                    val b = attrBuilderClass.getConstructor().newInstance()
+                    setCapturePreset.invoke(b, p)
+                    val aa = attrBuilderClass.getMethod("build").invoke(b) as AudioAttributes
+                    addRuleMethod.invoke(ruleBuilder, aa, capturePresetRule)
+                } catch (_: Exception) {}
+            }
+            val mixRule = mixRuleBuilderClass.getMethod("build").invoke(ruleBuilder)
+
+            val audioMixClass         = Class.forName("android.media.audiopolicy.AudioMix")
+            val audioMixBuilderClass  = Class.forName("android.media.audiopolicy.AudioMix\$Builder")
+            val audioPolicyClass      = Class.forName("android.media.audiopolicy.AudioPolicy")
+            val audioPolicyBuilderClass = Class.forName("android.media.audiopolicy.AudioPolicy\$Builder")
+            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+            var flagRender = 1
+            var flagLoopBack = 2
+            try { flagLoopBack = audioMixClass.getField("ROUTE_FLAG_LOOP_BACK").getInt(null) } catch (_: Exception) {}
+            try { flagRender = audioMixClass.getField("ROUTE_FLAG_RENDER").getInt(null) } catch (_: Exception) {}
+
+            // 🚀 RESTORED: LOOP_BACK first — this routes to MIC (friends hear), not speaker
             val combos = listOf(
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_MONO),
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_STEREO),
-                intArrayOf(44100, AudioFormat.CHANNEL_OUT_MONO),
-                intArrayOf(44100, AudioFormat.CHANNEL_OUT_STEREO)
+                intArrayOf(48000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
+                intArrayOf(48000, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack),
+                intArrayOf(44100, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
+                intArrayOf(44100, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack),
+                intArrayOf(16000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
+                intArrayOf(48000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack or flagRender),
+                intArrayOf(48000, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack or flagRender)
             )
 
+            var track: AudioTrack? = null
             for (combo in combos) {
-                val rate = combo[0]; val ch = combo[1]
+                val rate = combo[0]; val ch = combo[1]; val flags = combo[2]
                 try {
-                    val bufSize = AudioTrack.getMinBufferSize(rate, ch, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(4096) * 4
-                    val newTrack = AudioTrack.Builder()
-                        .setAudioAttributes(
-                            AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_GAME) // 🚀 Critical for loopback
-                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                                .build()
-                        )
-                        .setAudioFormat(
-                            AudioFormat.Builder()
-                                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                .setSampleRate(rate)
-                                .setChannelMask(ch)
-                                .build()
-                        )
-                        .setBufferSizeInBytes(bufSize)
-                        .setTransferMode(AudioTrack.MODE_STREAM)
-                        .build()
+                    val mixBuilder = audioMixBuilderClass.getConstructor(mixRuleClass).newInstance(mixRule)
+                    val fmt = AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(ch).build()
+                    audioMixBuilderClass.getMethod("setFormat", AudioFormat::class.java).invoke(mixBuilder, fmt)
+                    audioMixBuilderClass.getMethod("setRouteFlags", Int::class.java).invoke(mixBuilder, flags)
+                    val mix = audioMixBuilderClass.getMethod("build").invoke(mixBuilder)
 
-                    if (newTrack.state == AudioTrack.STATE_INITIALIZED) {
+                    val policyBuilder = audioPolicyBuilderClass.getConstructor(Context::class.java).newInstance(context)
+                    try { audioPolicyBuilderClass.getMethod("setLooper", Looper::class.java).invoke(policyBuilder, Looper.getMainLooper()) } catch (_: Exception) {}
+                    audioPolicyBuilderClass.getMethod("addMix", audioMixClass).invoke(policyBuilder, mix)
+                    val policy = audioPolicyBuilderClass.getMethod("build").invoke(policyBuilder)
+
+                    val reg = AudioManager::class.java.getMethod("registerAudioPolicy", audioPolicyClass).invoke(audioManager, policy) as Int
+                    if (reg != 0) {
+                        try { AudioManager::class.java.getMethod("unregisterAudioPolicy", audioPolicyClass).invoke(audioManager, policy) } catch (_: Exception) {}
+                        System.out.println("REG_FAIL_$reg")
+                        continue
+                    }
+
+                    policyKeepAlive = policy
+                    val newTrack = audioPolicyClass.getMethod("createAudioTrackSource", audioMixClass).invoke(policy, mix) as AudioTrack
+                    if (newTrack.state != AudioTrack.STATE_UNINITIALIZED) {
+                        // 🚀 Volume 1.0f — loopback path uses this for mic injection
+                        // For ROUTE_FLAG_LOOP_BACK, this does NOT play on speaker
                         newTrack.setVolume(1.0f)
                         newTrack.play()
                         track = newTrack
@@ -864,8 +904,12 @@ object ShellInjector {
                         break
                     } else {
                         newTrack.release()
+                        try { AudioManager::class.java.getMethod("unregisterAudioPolicy", audioPolicyClass).invoke(audioManager, policy) } catch (_: Exception) {}
+                        policyKeepAlive = null
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) {
+                    System.out.println("MIX_FAIL_${e.message}")
+                }
             }
 
             if (track == null) {
@@ -874,7 +918,6 @@ object ShellInjector {
             }
 
             val finalTrack = track!!
-            
             val input = DataInputStream(System.`in`)
             while (true) {
                 val cmd = try { input.readLine() } catch (_: Exception) { null } ?: break
@@ -892,14 +935,8 @@ object ShellInjector {
                             t.start()
                         }
                     }
-                    "PAUSE" -> {
-                        isPaused = true
-                        try { finalTrack.pause() } catch (_: Exception) {}
-                    }
-                    "RESUME" -> {
-                        isPaused = false
-                        try { finalTrack.play() } catch (_: Exception) {}
-                    }
+                    "PAUSE" -> { isPaused = true; try { finalTrack.pause() } catch (_: Exception) {} }
+                    "RESUME" -> { isPaused = false; try { finalTrack.play() } catch (_: Exception) {} }
                     "STOP" -> {
                         isPaused = false
                         playThread?.interrupt()
@@ -932,29 +969,44 @@ object ShellInjector {
 
     private fun waitIfPaused() {
         while (isPaused && !Thread.currentThread().isInterrupted) {
-            try { Thread.sleep(50) } catch (_: InterruptedException) { Thread.currentThread().interrupt(); return }
+            try { Thread.sleep(30) } catch (_: InterruptedException) { Thread.currentThread().interrupt(); return }
         }
     }
 
+    // 🚀 ANTI-FLICKER: Larger AudioTrack buffer + tight write loop + proper error handling
     private fun playData(track: AudioTrack, pcmBytes: ByteArray) {
         try {
             Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
             val input = ByteArrayInputStream(pcmBytes)
+            
+            // Chunk of 8192 bytes = ~85ms at 48kHz mono 16-bit → smooth playback, no flicker
             val buf = ByteArray(8192)
             
             while (!Thread.currentThread().isInterrupted) {
                 waitIfPaused()
                 if (Thread.currentThread().isInterrupted) return
-                val n = input.read(buf); if (n <= 0) break
+                val n = try { input.read(buf) } catch (_: Exception) { -1 }
+                if (n <= 0) break
+                
                 val usable = n - (n % 2)
-                var written = 0; var errCount = 0
+                var written = 0
+                var errCount = 0
+                
                 while (written < usable && !Thread.currentThread().isInterrupted) {
                     waitIfPaused()
                     if (Thread.currentThread().isInterrupted) return
-                    val r = track.write(buf, written, usable - written)
-                    if (r > 0) { written += r; errCount = 0 }
-                    else if (r == AudioTrack.ERROR_DEAD_OBJECT) return
-                    else { errCount++; if (errCount > 50) return; Thread.sleep(5) }
+                    
+                    val r = try { track.write(buf, written, usable - written) } catch (_: Exception) { -1 }
+                    if (r > 0) { 
+                        written += r
+                        errCount = 0
+                    } else if (r == AudioTrack.ERROR_DEAD_OBJECT) {
+                        return
+                    } else {
+                        errCount++
+                        if (errCount > 20) return
+                        Thread.sleep(3) // Short retry — avoids flicker from long sleeps
+                    }
                 }
             }
         } catch (_: Exception) {}
@@ -1028,31 +1080,24 @@ object AudioRouter {
                 try {
                     val dexBytes = AssetDecryptor.decryptAssetToBytes(context, "sys_3.bin")
                     val randomFile = ".su3_${UUID.randomUUID().toString().replace("-", "")}"
-                    
-                    // 🚀 Root: /data/local/tmp (SELinux friendly), Shizuku: also /data/local/tmp
                     val tmpPath = "/data/local/tmp/$randomFile"
 
                     if (useRoot) {
-                        // Root: Write via su
                         val p = Runtime.getRuntime().exec("su")
                         val os = DataOutputStream(p.outputStream)
                         os.writeBytes("cat > '$tmpPath'\n")
                         os.write(dexBytes)
-                        os.writeBytes("\nchmod 755 '$tmpPath'\n")
-                        os.writeBytes("exit\n")
-                        os.flush()
-                        os.close()
-                        p.waitFor()
+                        os.writeBytes("\nchmod 755 '$tmpPath'\nexit\n")
+                        os.flush(); os.close(); p.waitFor()
                     } else {
-                        // Shizuku: Write via shizuku shell
                         val p = shizukuProcess("cat > '$tmpPath' && chmod 755 '$tmpPath'") ?: throw Exception("Shizuku write failed")
                         p.outputStream.write(dexBytes)
                         p.outputStream.close()
                         p.waitFor()
                     }
 
-                    // 🚀 Create a shell script to run the injector properly
-                    val scriptPath = "/data/local/tmp/run_$randomFile.sh"
+                    // 🚀 CRITICAL: Process lives as long as stdio is open (no exit, no &)
+                    val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
                     val scriptContent = """
                         #!/system/bin/sh
                         export CLASSPATH='$tmpPath'
@@ -1072,7 +1117,6 @@ object AudioRouter {
                         p.waitFor()
                     }
 
-                    // 🚀 Execute the script
                     val process = if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
                         val os = DataOutputStream(p.outputStream)
@@ -1089,12 +1133,12 @@ object AudioRouter {
                     }
 
                     injectorProcess = process
-                    
+
                     var success = false
                     var errorMsg = ""
                     val reader = DataInputStream(process.inputStream)
                     val startTime = System.currentTimeMillis()
-                    
+
                     while (System.currentTimeMillis() - startTime < 15000) {
                         try {
                             val line = reader.readLine()
@@ -1103,7 +1147,7 @@ object AudioRouter {
                                 if (line.contains("ERROR") || line.contains("REG_FAIL")) { errorMsg = line; break }
                             }
                         } catch (_: Exception) { break }
-                        
+
                         if (!process.isAlive) {
                             errorMsg = "Process died during setup"
                             break
@@ -1113,13 +1157,11 @@ object AudioRouter {
 
                     routingActive = success
                     postMain {
-                        if (success) {
-                            onResult(true, "✅ Mic Injection Active (${if (useRoot) "Root" else "Shizuku"})")
-                        } else {
+                        if (success) onResult(true, "✅ Mic Injection Active (${if (useRoot) "Root" else "Shizuku"})")
+                        else {
                             injectorProcess = null
                             routingActive = false
-                            val finalMsg = if (errorMsg.isNotBlank()) "Log: $errorMsg" else "Timeout. Check logs."
-                            onResult(false, "❌ Injector failed. $finalMsg")
+                            onResult(false, "❌ Injector failed. ${if (errorMsg.isNotBlank()) "Log: $errorMsg" else "Timeout."}")
                         }
                     }
                 } catch (e: Exception) {
