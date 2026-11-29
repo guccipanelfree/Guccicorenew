@@ -130,7 +130,9 @@
       "reboot_timer": 0
     },
     "TINKU": {
-      "deviceIds": [],
+      "deviceIds": [
+        "e7c4696f2f38b4fdk6835v164realmeRE5C6CL1mt6835RMX3780RMX3780INunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
