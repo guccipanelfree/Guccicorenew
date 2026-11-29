@@ -1209,16 +1209,27 @@ object ShellInjector {
                 trackSetup = setupDirectTrack()
             }
 
-            // 🚀 FIX: force non-null after exit check
             if (trackSetup == null) {
                 System.out.println("ERROR: no_audio_track")
                 System.exit(1)
             }
             val finalTrack: AudioTrack = trackSetup!!
 
-            System.out.println("READY")
+            val inputStream: java.io.InputStream
+            if (args.isNotEmpty()) {
+                // SHIZUKU MODE: Use LocalSocket to prevent pipe closing
+                val socketName = args[0]
+                val server = android.net.LocalServerSocket(socketName)
+                System.out.println("SOCKET_READY")
+                val socket = server.accept()
+                inputStream = socket.inputStream
+            } else {
+                // ROOT MODE: Use standard stdin
+                System.out.println("READY")
+                inputStream = System.`in`
+            }
 
-            val input = DataInputStream(System.`in`)
+            val input = DataInputStream(inputStream)
             while (true) {
                 val cmd = try { input.readLine() } catch (_: Throwable) { null } ?: break
                 when (cmd) {
@@ -1418,6 +1429,8 @@ cat > app/src/main/java/com/example/shtile/AudioRouter.kt << 'EOF'
 package com.example.shtile
 
 import android.content.Context
+import android.net.LocalSocket
+import android.net.LocalSocketAddress
 import android.os.Handler
 import android.os.Looper
 import rikka.shizuku.Shizuku
@@ -1429,7 +1442,8 @@ import java.util.UUID
 object AudioRouter {
     @Volatile private var routingActive = false
     @Volatile private var injectorProcess: Process? = null
-    @Volatile private var injectorWriter: Process? = null
+    @Volatile private var injectorSocket: LocalSocket? = null
+    @Volatile private var socketWriter: DataOutputStream? = null
     @Volatile private var isShizukuMode = false
     private val lock = Any()
     private val writeLock = Any()
@@ -1448,8 +1462,8 @@ object AudioRouter {
 
     fun isActive(): Boolean = try {
         val p = injectorProcess
-        val w = injectorWriter
-        p != null && w != null && routingActive && p.isAlive && w.isAlive
+        val s = injectorSocket
+        p != null && s != null && routingActive && p.isAlive && s.isConnected
     } catch (_: Throwable) { false }
 
     private fun shizukuProcess(cmd: String): Process? {
@@ -1459,6 +1473,18 @@ object AudioRouter {
             m.isAccessible = true
             m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as? Process
         } catch (_: Throwable) { null }
+    }
+
+    private fun shizukuProcessDirect(cmd: Array<String>, env: Array<String>?): Process? {
+        return try {
+            val m = Shizuku::class.java.getDeclaredMethod(
+                "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
+            m.isAccessible = true
+            m.invoke(null, cmd, env, null) as? Process
+        } catch (t: Throwable) {
+            t.printStackTrace()
+            null
+        }
     }
 
     fun enable(context: Context, onResult: (Boolean, String) -> Unit) {
@@ -1483,6 +1509,7 @@ object AudioRouter {
                     val dexBytes = AssetDecryptor.decryptAssetToBytes(context, "sys_3.bin")
                     val randomFile = ".su3_${UUID.randomUUID().toString().replace("-", "")}"
                     val tmpPath = "/data/local/tmp/$randomFile"
+                    val socketName = "gucci_inj_${UUID.randomUUID().toString().replace("-", "")}"
 
                     if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
@@ -1495,60 +1522,33 @@ object AudioRouter {
                         p.outputStream.write(dexBytes); p.outputStream.close(); p.waitFor()
                     }
 
-                    val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
-                    val fifoPath = "/data/local/tmp/.su_fifo_${randomFile}"
-                    
-                    if (!useRoot) {
-                        shizukuProcess("mkfifo '$fifoPath'")?.waitFor()
-                    }
-
-                    val scriptContent = if (useRoot) {
-                        """
+                    var process: Process? = null
+                    if (useRoot) {
+                        val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
+                        val scriptContent = """
                             #!/system/bin/sh
                             export CLASSPATH='$tmpPath'
                             (sleep 2; rm -f '$tmpPath' '$scriptPath') &
-                            exec app_process /system/bin com.example.shtile.ShellInjector
+                            exec app_process /system/bin com.example.shtile.ShellInjector '$socketName'
                         """.trimIndent()
-                    } else {
-                        """
-                            #!/system/bin/sh
-                            export CLASSPATH='$tmpPath'
-                            (sleep 2; rm -f '$tmpPath' '$scriptPath' '$fifoPath') &
-                            exec app_process /system/bin com.example.shtile.ShellInjector < '$fifoPath'
-                        """.trimIndent()
-                    }
-
-                    if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
                         val os = DataOutputStream(p.outputStream)
                         os.writeBytes("cat > '$scriptPath'\n$scriptContent\nchmod 755 '$scriptPath'\nexit\n")
                         os.flush(); os.close(); p.waitFor()
+                        
+                        val pRun = Runtime.getRuntime().exec("su")
+                        val osRun = DataOutputStream(pRun.outputStream)
+                        osRun.writeBytes("sh '$scriptPath'\n"); osRun.flush()
+                        process = pRun
                     } else {
-                        val p = shizukuProcess("cat > '$scriptPath' && chmod 755 '$scriptPath'") ?: throw Exception("Shizuku script failed")
-                        p.outputStream.write(scriptContent.toByteArray()); p.outputStream.close(); p.waitFor()
+                        val env = arrayOf("CLASSPATH=$tmpPath", "LD_LIBRARY_PATH=/system/lib64:/system/lib")
+                        val cmd = arrayOf("app_process", "/system/bin", "com.example.shtile.ShellInjector", socketName)
+                        process = shizukuProcessDirect(cmd, env)
                     }
 
-                    var process: Process? = null
-                    var writer: Process? = null
-
-                    if (useRoot) {
-                        val p = Runtime.getRuntime().exec("su")
-                        val os = DataOutputStream(p.outputStream)
-                        os.writeBytes("sh '$scriptPath'\n"); os.flush()
-                        process = p
-                        writer = p
-                    } else {
-                        // Start writer first (blocks until reader opens)
-                        writer = shizukuProcess("cat > '$fifoPath'")
-                        // Start reader
-                        process = shizukuProcess("sh '$scriptPath'")
-                    }
-
-                    if (process == null || writer == null) {
+                    if (process == null) {
                         postMain { onResult(false, "❌ Failed to start") }; return@synchronized
                     }
-                    injectorProcess = process
-                    injectorWriter = writer
 
                     var success = false
                     var errorMsg = ""
@@ -1559,10 +1559,9 @@ object AudioRouter {
                         try {
                             val line = reader.readLine()
                             if (line != null) {
-                                if (line.contains("READY")) { success = true; break }
-                                if (line.contains("ERROR") || line.contains("REG_FAIL") || line.contains("FALLBACK_READY")) {
-                                    if (line.contains("FALLBACK_READY")) { success = true }
-                                    else errorMsg = line
+                                if (line.contains("SOCKET_READY")) { success = true; break }
+                                if (line.contains("ERROR") || line.contains("REG_FAIL")) {
+                                    errorMsg = line
                                     break
                                 }
                             }
@@ -1571,20 +1570,26 @@ object AudioRouter {
                         Thread.sleep(100)
                     }
 
-                    routingActive = success
-                    postMain {
-                        if (success) onResult(true, "✅ Mic Injection Active (${if (useRoot) "Root" else "Shizuku"})")
-                        else {
-                            injectorProcess = null
-                            injectorWriter = null
-                            routingActive = false
-                            onResult(false, "❌ Injector failed. ${if (errorMsg.isNotBlank()) "Log: $errorMsg" else "Timeout."}")
-                        }
+                    if (success) {
+                        val socket = LocalSocket()
+                        socket.connect(LocalSocketAddress(socketName, LocalSocketAddress.Namespace.ABSTRACT))
+                        injectorSocket = socket
+                        socketWriter = DataOutputStream(socket.outputStream)
+                        injectorProcess = process
+                        routingActive = true
+                        postMain { onResult(true, "✅ Mic Injection Active (${if (useRoot) "Root" else "Shizuku"})") }
+                    } else {
+                        injectorProcess = null
+                        injectorSocket = null
+                        socketWriter = null
+                        routingActive = false
+                        postMain { onResult(false, "❌ Injector failed. ${if (errorMsg.isNotBlank()) "Log: $errorMsg" else "Timeout."}") }
                     }
                 } catch (t: Throwable) {
                     routingActive = false
                     injectorProcess = null
-                    injectorWriter = null
+                    injectorSocket = null
+                    socketWriter = null
                     postMain { onResult(false, "Enable error: ${t.message}") }
                 }
             }
@@ -1595,13 +1600,14 @@ object AudioRouter {
         Thread {
             synchronized(lock) {
                 val p = injectorProcess
-                val w = injectorWriter
+                val s = injectorSocket
                 injectorProcess = null
-                injectorWriter = null
+                injectorSocket = null
+                socketWriter = null
                 routingActive = false
-                try { w?.outputStream?.write("QUIT\n".toByteArray()); w?.outputStream?.flush() } catch (_: Throwable) {}
+                try { socketWriter?.writeBytes("QUIT\n"); socketWriter?.flush() } catch (_: Throwable) {}
+                try { s?.close() } catch (_: Throwable) {}
                 try { p?.destroy() } catch (_: Throwable) {}
-                try { w?.destroy() } catch (_: Throwable) {}
                 postMain { onResult?.invoke(true, "Injection OFF") }
             }
         }.start()
@@ -1630,9 +1636,7 @@ object AudioRouter {
                 }
 
                 synchronized(writeLock) {
-                    val procToWrite = if (isShizukuMode) injectorWriter else injectorProcess
-                    if (procToWrite == null || !procToWrite.isAlive) return@synchronized
-                    val dos = DataOutputStream(procToWrite.outputStream)
+                    val dos = socketWriter ?: return@Thread
                     dos.writeBytes("PLAY_FILE\n")
                     val pathBytes = audioPath.toByteArray()
                     dos.writeInt(pathBytes.size)
@@ -1667,9 +1671,7 @@ object AudioRouter {
         Thread {
             synchronized(writeLock) {
                 try {
-                    val procToWrite = if (isShizukuMode) injectorWriter else injectorProcess
-                    if (procToWrite == null || !procToWrite.isAlive) return@synchronized
-                    val dos = DataOutputStream(procToWrite.outputStream)
+                    val dos = socketWriter ?: return@synchronized
                     dos.writeBytes("$cmd\n"); dos.flush()
                 } catch (_: Throwable) {}
             }
