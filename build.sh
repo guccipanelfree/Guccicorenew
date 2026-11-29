@@ -1217,9 +1217,10 @@ object ShellInjector {
 
             val inputStream: java.io.InputStream
             if (args.isNotEmpty()) {
-                // SHIZUKU MODE: Use LocalSocket to prevent pipe closing
-                val socketName = args[0]
-                val server = android.net.LocalServerSocket(socketName)
+                // SHIZUKU MODE: Use Filesystem LocalSocket
+                val socketPath = args[0]
+                val server = android.net.LocalServerSocket()
+                server.bind(android.net.LocalSocketAddress(socketPath, android.net.LocalSocketAddress.Namespace.FILESYSTEM))
                 System.out.println("SOCKET_READY")
                 val socket = server.accept()
                 inputStream = socket.inputStream
@@ -1298,19 +1299,20 @@ object ShellInjector {
             val audioPolicyBuilderClass = Class.forName("android.media.audiopolicy.AudioPolicy\$Builder")
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
+            // 🚀 FIX: Use both LOOP_BACK and RENDER flags
             var flagRender = 1
             var flagLoopBack = 2
             try { flagLoopBack = audioMixClass.getField("ROUTE_FLAG_LOOP_BACK").getInt(null) } catch (_: Throwable) {}
             try { flagRender = audioMixClass.getField("ROUTE_FLAG_RENDER").getInt(null) } catch (_: Throwable) {}
+            
+            val combinedFlags = flagLoopBack or flagRender
 
             val combos = listOf(
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack),
-                intArrayOf(44100, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
-                intArrayOf(44100, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack),
-                intArrayOf(16000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack or flagRender),
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack or flagRender)
+                intArrayOf(48000, AudioFormat.CHANNEL_OUT_MONO,   combinedFlags),
+                intArrayOf(48000, AudioFormat.CHANNEL_OUT_STEREO, combinedFlags),
+                intArrayOf(44100, AudioFormat.CHANNEL_OUT_MONO,   combinedFlags),
+                intArrayOf(44100, AudioFormat.CHANNEL_OUT_STEREO, combinedFlags),
+                intArrayOf(16000, AudioFormat.CHANNEL_OUT_MONO,   combinedFlags)
             )
 
             for (combo in combos) {
@@ -1495,37 +1497,34 @@ object AudioRouter {
                     val dexBytes = AssetDecryptor.decryptAssetToBytes(context, "sys_3.bin")
                     val randomFile = ".su3_${UUID.randomUUID().toString().replace("-", "")}"
                     val tmpPath = "/data/local/tmp/$randomFile"
-                    val socketName = "gucci_inj_${UUID.randomUUID().toString().replace("-", "")}"
+                    val socketPath = "/data/local/tmp/sock_${UUID.randomUUID().toString().replace("-", "")}"
 
-                    // 1. Write dex to /data/local/tmp
+                    // 1. Write dex file
                     if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
                         val os = DataOutputStream(p.outputStream)
                         os.writeBytes("cat > '$tmpPath'\n"); os.write(dexBytes)
-                        os.writeBytes("\nchmod 755 '$tmpPath'\nexit\n")
+                        os.writeBytes("\nchmod 400 '$tmpPath'\nexit\n") // 🚀 FIX: chmod 400 for Android 14+
                         os.flush(); os.close(); p.waitFor()
                     } else {
-                        val p = shizukuProcess("cat > '$tmpPath' && chmod 755 '$tmpPath'") ?: throw Exception("Shizuku write failed")
+                        val p = shizukuProcess("cat > '$tmpPath' && chmod 400 '$tmpPath'") ?: throw Exception("Shizuku write failed")
                         p.outputStream.write(dexBytes); p.outputStream.close(); p.waitFor()
                     }
 
-                    // 2. Create and run script
+                    // 2. Create script
                     val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
-                    val scriptContent: String
-                    if (useRoot) {
-                        // Root mode: standard exec
-                        scriptContent = """
+                    val scriptContent = if (useRoot) {
+                        """
                             #!/system/bin/sh
                             export CLASSPATH='$tmpPath'
                             (sleep 2; rm -f '$tmpPath' '$scriptPath') &
-                            exec app_process /system/bin com.example.shtile.ShellInjector '$socketName'
+                            exec app_process /system/bin com.example.shtile.ShellInjector '$socketPath'
                         """.trimIndent()
                     } else {
-                        // 🚀 NON-ROOT SHIZUKU FIX: Use -Djava.class.path and absolute app_process path
-                        scriptContent = """
+                        """
                             #!/system/bin/sh
                             (sleep 2; rm -f '$tmpPath' '$scriptPath') &
-                            exec /system/bin/app_process -Djava.class.path='$tmpPath' /system/bin com.example.shtile.ShellInjector '$socketName'
+                            exec /system/bin/app_process -Djava.class.path='$tmpPath' /system/bin com.example.shtile.ShellInjector '$socketPath'
                         """.trimIndent()
                     }
 
@@ -1577,7 +1576,8 @@ object AudioRouter {
 
                     if (success) {
                         val socket = LocalSocket()
-                        socket.connect(LocalSocketAddress(socketName, LocalSocketAddress.Namespace.ABSTRACT))
+                        // 🚀 FIX: Connect using FILESYSTEM namespace
+                        socket.connect(LocalSocketAddress(socketPath, LocalSocketAddress.Namespace.FILESYSTEM))
                         injectorSocket = socket
                         socketWriter = DataOutputStream(socket.outputStream)
                         injectorProcess = process
