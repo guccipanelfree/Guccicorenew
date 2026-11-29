@@ -1217,14 +1217,12 @@ object ShellInjector {
 
             val inputStream: java.io.InputStream
             if (args.isNotEmpty()) {
-                // SHIZUKU MODE: Use Abstract Namespace LocalSocket
                 val socketName = args[0]
                 val server = android.net.LocalServerSocket(socketName)
                 System.out.println("SOCKET_READY")
                 val socket = server.accept()
                 inputStream = socket.inputStream
             } else {
-                // ROOT MODE: Use standard stdin
                 System.out.println("READY")
                 inputStream = System.`in`
             }
@@ -1303,7 +1301,6 @@ object ShellInjector {
             try { flagLoopBack = audioMixClass.getField("ROUTE_FLAG_LOOP_BACK").getInt(null) } catch (_: Throwable) {}
             try { flagRender = audioMixClass.getField("ROUTE_FLAG_RENDER").getInt(null) } catch (_: Throwable) {}
             
-            // 🚀 Mix Real Mic + Injected Audio
             val combinedFlags = flagLoopBack or flagRender
 
             val combos = listOf(
@@ -1501,7 +1498,7 @@ object AudioRouter {
                     val tmpPath = tmpFile.absolutePath
                     val socketName = "gucci_inj_${UUID.randomUUID().toString().replace("-", "")}"
 
-                    // Set chmod 400 (read-only) to bypass Android 14+ restriction[reference:4]
+                    // Set chmod 400 (read-only) to bypass Android 14+ restriction
                     if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
                         val os = DataOutputStream(p.outputStream)
