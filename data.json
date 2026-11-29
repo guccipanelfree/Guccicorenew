@@ -143,7 +143,9 @@
       "reboot_timer": 0
     },
     "FAISAL": {
-      "deviceIds": [],
+      "deviceIds": [
+        "ed1d4b04214b25c4cuscoimotorolacuscoiqcommotorolaedge50fusioncuscoigunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
