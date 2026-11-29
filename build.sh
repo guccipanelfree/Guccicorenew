@@ -1065,10 +1065,10 @@ object AudioRouter {
         Shizuku.pingBinder() && Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
     } catch (_: Throwable) { false }
 
-    // 🚀 WRAPPED — never throws on UI thread
+    // 🚀 FIXED: no `return` inside expression body — uses safe null check
     fun isActive(): Boolean = try {
-        val p = injectorProcess ?: return false
-        routingActive && p.isAlive
+        val p = injectorProcess
+        p != null && routingActive && p.isAlive
     } catch (_: Throwable) { false }
 
     private fun shizukuProcess(cmd: String): Process? {
@@ -1157,8 +1157,7 @@ object AudioRouter {
                             if (line != null) {
                                 if (line.contains("READY")) { success = true; break }
                                 if (line.contains("ERROR") || line.contains("REG_FAIL") || line.contains("FALLBACK_READY")) {
-                                    // FALLBACK_READY bhi success hai
-                                    if (line.contains("FALLBACK_READY")) { success = true } 
+                                    if (line.contains("FALLBACK_READY")) { success = true }
                                     else errorMsg = line
                                     break
                                 }
@@ -1199,13 +1198,12 @@ object AudioRouter {
         }.start()
     }
 
-    // 🚀 Accept ShortArray — no 17MB ByteArray allocation in app
     fun injectAudio(context: Context, samples: ShortArray) {
         if (samples.isEmpty()) return
         Thread {
             try {
                 if (!isActive()) return@Thread
-                
+
                 val audioPath: String
                 if (isShizukuMode) {
                     val path = "/data/local/tmp/.su_a_${System.currentTimeMillis()}.raw"
@@ -1222,7 +1220,6 @@ object AudioRouter {
                     audioPath = f.absolutePath
                 }
 
-                // Send path via pipe (small, safe)
                 synchronized(writeLock) {
                     val proc = injectorProcess ?: return@Thread
                     val dos = DataOutputStream(proc.outputStream)
