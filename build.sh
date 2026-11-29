@@ -1218,10 +1218,9 @@ object ShellInjector {
 
             val inputStream: java.io.InputStream
             if (args.isNotEmpty()) {
-                // SHIZUKU MODE: Bind to Filesystem socket
-                val socketPath = args[0]
-                val server = android.net.LocalServerSocket()
-                server.bind(android.net.LocalSocketAddress(socketPath, android.net.LocalSocketAddress.Namespace.FILESYSTEM))
+                // SHIZUKU MODE: Abstract namespace socket (standard)
+                val socketName = args[0]
+                val server = android.net.LocalServerSocket(socketName)
                 System.out.println("SOCKET_READY")
                 val socket = server.accept()
                 inputStream = socket.inputStream
