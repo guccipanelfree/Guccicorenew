@@ -1203,6 +1203,7 @@ object ShellInjector {
             val context = activityThreadClass.getMethod("getSystemContext").invoke(activityThread) as Context
             fakeShellIdentity(context)
 
+            // 🚀 AUDIO MIX FIX: LOOP_BACK + RENDER (Real Mic + Injected Audio)
             var trackSetup = setupAudioPolicy(context)
             if (trackSetup == null) {
                 System.out.println("POLICY_FAILED_TRYING_FALLBACK")
@@ -1217,12 +1218,14 @@ object ShellInjector {
 
             val inputStream: java.io.InputStream
             if (args.isNotEmpty()) {
+                // SHIZUKU MODE: Use LocalSocket to prevent stdin closure
                 val socketName = args[0]
                 val server = android.net.LocalServerSocket(socketName)
                 System.out.println("SOCKET_READY")
                 val socket = server.accept()
                 inputStream = socket.inputStream
             } else {
+                // ROOT MODE: Use standard stdin
                 System.out.println("READY")
                 inputStream = System.`in`
             }
@@ -1492,23 +1495,22 @@ object AudioRouter {
 
                     val dexBytes = AssetDecryptor.decryptAssetToBytes(context, "sys_3.bin")
                     val randomFile = ".su3_${UUID.randomUUID().toString().replace("-", "")}"
-                    // 🚀 FIX: Save dex in app's private cache dir, not /data/local/tmp
-                    val tmpFile = File(context.cacheDir, randomFile)
-                    tmpFile.writeBytes(dexBytes)
-                    val tmpPath = tmpFile.absolutePath
+                    val tmpPath = "/data/local/tmp/$randomFile"
                     val socketName = "gucci_inj_${UUID.randomUUID().toString().replace("-", "")}"
 
-                    // Set chmod 400 (read-only) to bypass Android 14+ restriction
+                    // 1. Write dex file
                     if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
                         val os = DataOutputStream(p.outputStream)
-                        os.writeBytes("chmod 400 '$tmpPath'\nexit\n")
+                        os.writeBytes("cat > '$tmpPath'\n"); os.write(dexBytes)
+                        os.writeBytes("\nchmod 400 '$tmpPath'\nexit\n")
                         os.flush(); os.close(); p.waitFor()
                     } else {
-                        shizukuProcess("chmod 400 '$tmpPath'")?.waitFor()
+                        val p = shizukuProcess("cat > '$tmpPath' && chmod 400 '$tmpPath'") ?: throw Exception("Shizuku write failed")
+                        p.outputStream.write(dexBytes); p.outputStream.close(); p.waitFor()
                     }
 
-                    // Create script
+                    // 2. Create script
                     val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
                     val scriptContent = if (useRoot) {
                         """
@@ -1518,6 +1520,7 @@ object AudioRouter {
                             exec app_process /system/bin com.example.shtile.ShellInjector '$socketName'
                         """.trimIndent()
                     } else {
+                        // Shizuku needs -Djava.class.path and absolute path
                         """
                             #!/system/bin/sh
                             (sleep 2; rm -f '$tmpPath' '$scriptPath') &
@@ -1535,7 +1538,7 @@ object AudioRouter {
                         p.outputStream.write(scriptContent.toByteArray()); p.outputStream.close(); p.waitFor()
                     }
 
-                    // Launch process
+                    // 3. Launch process
                     var process: Process? = null
                     if (useRoot) {
                         val pRun = Runtime.getRuntime().exec("su")
@@ -1550,7 +1553,7 @@ object AudioRouter {
                         postMain { onResult(false, "❌ Failed to start process") }; return@synchronized
                     }
 
-                    // Wait for SOCKET_READY
+                    // 4. Wait for SOCKET_READY
                     var success = false
                     var errorMsg = ""
                     val reader = DataInputStream(process.inputStream)
