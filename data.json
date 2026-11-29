@@ -130,9 +130,7 @@
       "reboot_timer": 0
     },
     "CHULLU": {
-      "deviceIds": [
-        "48c8084c374454bak6835v264OPPOOP5EBBL1mt6835CPH2695CPH2695INunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
