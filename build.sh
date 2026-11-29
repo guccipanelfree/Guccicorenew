@@ -1209,7 +1209,6 @@ object ShellInjector {
                 trackSetup = setupDirectTrack()
             }
 
-            // 🚀 FIX: force non-null after exit check
             if (trackSetup == null) {
                 System.out.println("ERROR: no_audio_track")
                 System.exit(1)
