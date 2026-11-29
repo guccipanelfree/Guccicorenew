@@ -128,21 +128,6 @@
       "allowVoice": true,
       "reboot_now_time": 0,
       "reboot_timer": 0
-    },
-    "CHULLU": {
-      "deviceIds": [
-        "48c8084c374454bak6835v264OPPOOP5EBBL1mt6835CPH2695CPH2695INunknown"
-      ],
-      "hwidNames": {},
-      "maxDevices": 1,
-      "revoked": false,
-      "expiresAt": 0,
-      "allowInx": true,
-      "allowFloater": true,
-      "allowKernel": true,
-      "allowVoice": true,
-      "reboot_now_time": 0,
-      "reboot_timer": 0
     }
   },
   "reboot_global_time": 0,
