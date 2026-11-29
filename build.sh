@@ -5441,7 +5441,7 @@ class CoreTerminalActivity : AppCompatActivity() {
 
     private var process: Process? = null
     private var stdin: DataOutputStream? = null
-    private val inputLog = JSONArray()
+    private var inputLog = JSONArray()
     private var lastInputTime = 0L
     @Volatile private var isRunning = false
 
@@ -5490,7 +5490,7 @@ class CoreTerminalActivity : AppCompatActivity() {
         isRunning = true
         btnSaveConfig.isEnabled = false
         lastInputTime = System.currentTimeMillis()
-        inputLog.clear()
+        inputLog = JSONArray()
 
         Thread {
             try {
@@ -5531,12 +5531,13 @@ class CoreTerminalActivity : AppCompatActivity() {
                     }
                 }
 
-                // 5. Live stdout reader
+                // 5. Live stdout reader (FIXED: proper loop initialization)
                 val reader = p.inputStream.bufferedReader()
                 val buf = CharArray(1024)
-                var n: Int
-                while (isRunning && reader.read(buf).also { n = it } >= 0) {
+                var n = reader.read(buf)
+                while (isRunning && n >= 0) {
                     append(String(buf, 0, n))
+                    n = reader.read(buf)
                 }
 
                 val exit = try { p.waitFor() } catch (_: Exception) { -1 }
