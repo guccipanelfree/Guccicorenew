@@ -183,6 +183,7 @@ cat > app/src/main/AndroidManifest.xml << 'EOF'
 <activity android:name=".MainActivity" android:exported="false"/>
 <activity android:name=".HideAppsActivity" android:exported="false"/>
 <activity android:name=".TerminalActivity" android:exported="false"/>
+<activity android:name=".CoreTerminalActivity" android:exported="false"/>
 <activity android:name=".DriverLoaderActivity" android:exported="false"/>
 <activity android:name=".ClearReportActivity" android:exported="false"/>
 <activity android:name=".GucciVoiceActivity" android:exported="false"/>
@@ -381,6 +382,7 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
 <com.google.android.material.button.MaterialButton android:id="@+id/saveKeyBtn" android:layout_width="match_parent" android:layout_height="60dp" android:text="SAVE CONFIGURATION" android:textColor="#000000" app:backgroundTint="@color/accent_green" app:cornerRadius="16dp" android:layout_marginBottom="16dp" android:textStyle="bold" android:fontFamily="sans-serif-medium"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/loadFilesBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="50dp" android:layout_marginTop="8dp" android:layout_gravity="center_horizontal" android:paddingStart="48dp" android:paddingEnd="48dp" android:text="LOAD INX" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="25dp" android:layout_marginBottom="16dp"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/launchFloaterBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="60dp" android:text="🚀 LAUNCH FLOATER" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/coreTerminalBtn" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="16dp" android:text="💻 OPEN CORE TERMINAL" android:textColor="#000000" app:backgroundTint="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold" android:fontFamily="sans-serif-medium"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/loadDriverBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="16dp" android:text="⚡ KERNEL DRIVER LOADER" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/clearReportBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="16dp" android:text="🧹 CLEAR REPORTS" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold"/>
 <TextView android:paddingTop="40dp" android:gravity="center" android:text="Use Quick Setting tiles to load INX-Payload" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
@@ -393,7 +395,6 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
 </LinearLayout>
 </ScrollView>
 EOF
-
 cat > app/src/main/res/layout/activity_driver_loader.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/bg_main" android:padding="16dp">
@@ -731,6 +732,87 @@ cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
         <ProgressBar android:id="@+id/pbMiniProgress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp" android:progressTint="#00E5A0" android:progressBackgroundTint="#44FFFFFF" android:layout_alignParentBottom="true" android:visibility="gone"/>
     </RelativeLayout>
 </com.google.android.material.card.MaterialCardView>
+EOF
+cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_main"
+    android:padding="12dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+        <TextView android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="GUCCI CORE TERMINAL"
+            android:textColor="@color/accent_green"
+            android:textSize="16sp" android:textStyle="bold"
+            android:fontFamily="sans-serif-black"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Auto-License " android:textColor="@color/text_secondary"
+            android:textSize="11sp"/>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/swAutoLicense"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:checked="true"/>
+    </LinearLayout>
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1"
+        app:cardBackgroundColor="#0A0F16" app:cardCornerRadius="12dp"
+        app:strokeColor="#1F2633" app:strokeWidth="1dp"
+        android:layout_marginBottom="8dp">
+        <ScrollView android:id="@+id/scrollTerminal"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:padding="10dp" android:scrollbars="vertical">
+            <TextView android:id="@+id/tvTerminalOutput"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#00FF88" android:fontFamily="monospace"
+                android:textSize="12sp" android:textIsSelectable="true"
+                android:text="Initializing...\n"/>
+        </ScrollView>
+    </com.google.android.material.card.MaterialCardView>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+        <EditText android:id="@+id/etTerminalInput"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
+            android:hint="Type response here (e.g. 7)…"
+            android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary"
+            android:background="@drawable/bg_box_dark"
+            android:paddingStart="12dp" android:paddingEnd="12dp"
+            android:inputType="textNoSuggestions" android:imeOptions="actionSend"
+            android:layout_marginEnd="8dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTerminalSend"
+            android:layout_width="wrap_content" android:layout_height="50dp"
+            android:text="SEND" android:textColor="#000000"
+            app:backgroundTint="@color/accent_green" app:cornerRadius="10dp"
+            android:textStyle="bold" android:minWidth="80dp"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTerminalSaveConfig"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+            android:text="💾 SAVE CONFIG" android:textColor="#000000"
+            app:backgroundTint="#00E5A0" app:cornerRadius="12dp"
+            android:textStyle="bold" android:enabled="false" android:layout_marginEnd="8dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTerminalStop"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+            android:text="⏹ STOP" android:textColor="#FF4D4D"
+            app:strokeColor="#FF4D4D" app:cornerRadius="12dp" android:textStyle="bold"/>
+    </LinearLayout>
+</LinearLayout>
 EOF
 # ==========================================
 # KOTLIN SOURCE CODE
@@ -1614,13 +1696,40 @@ class RunnerService : Service() {
                 val randDir = "/data/local/tmp/.w_${UUID.randomUUID().toString().replace("-", "")}"
                 val destPath = "$randDir/$execName"
 
-                val k = p.getString("game_key", "")?.trim()
-                if (!isBrutal && k.isNullOrEmpty()) { 
-                    Handler(Looper.getMainLooper()).post { Toast.makeText(applicationContext, "Save Game Key first!", Toast.LENGTH_LONG).show() }
+                // 🚀 LICENSE FALLBACK: game_key → license_key
+                val k = p.getString("game_key", "")?.trim().orEmpty()
+                val fallbackLic = p.getString("license_key", "")?.trim().orEmpty()
+                val effectiveKey = if (k.isNotEmpty()) k else fallbackLic
+
+                if (!isBrutal && effectiveKey.isEmpty()) { 
+                    Handler(Looper.getMainLooper()).post {
+                        Toast.makeText(applicationContext, "Save Game Key or Login first!", Toast.LENGTH_LONG).show()
+                    }
                     stopSelf(); return@Thread 
                 }
 
-                val inputCmd = if (isBrutal) "(echo 2; sleep 5; echo ${p.getString("brutal_option", "7")}; sleep 2)" else "(sleep 4; echo '$k'; sleep 2)"
+                // 🚀 REPLAY saved terminal config (from CoreTerminalActivity)
+                val savedCfg = p.getString("terminal_config_json", "")
+                val inputCmd: String = if (isBrutal) {
+                    "(echo 2; sleep 5; echo ${p.getString("brutal_option", "7")}; sleep 2)"
+                } else if (!savedCfg.isNullOrEmpty()) {
+                    try {
+                        val arr = org.json.JSONArray(savedCfg)
+                        val sb = StringBuilder("(sleep 4; echo '$effectiveKey'; sleep 2; ")
+                        for (i in 0 until arr.length()) {
+                            val o = arr.getJSONObject(i)
+                            val ms = o.getLong("delay_ms").coerceIn(300L, 60000L)
+                            val inp = o.getString("input").replace("'", "'\\''")
+                            sb.append("sleep ${ms / 1000.0}; echo '$inp'; ")
+                        }
+                        sb.append("sleep 2)")
+                        sb.toString()
+                    } catch (_: Exception) {
+                        "(sleep 4; echo '$effectiveKey'; sleep 2)"
+                    }
+                } else {
+                    "(sleep 4; echo '$effectiveKey'; sleep 2)"
+                }
                 
                 val cmd = """
                     mkdir -p '$randDir'
@@ -2390,6 +2499,16 @@ class MainActivity : AppCompatActivity() {
         }
         
         findViewById<Button>(R.id.clearReportBtn)?.setOnClickListener { startActivity(Intent(this, ClearReportActivity::class.java)) }
+
+        // 🚀 NEW: Core Terminal (License → Terminal → Save Config → Boost Replay)
+        findViewById<Button>(R.id.coreTerminalBtn)?.setOnClickListener {
+            p.edit()
+                .putString("game_key", keyInput.text.toString().trim())
+                .putString("brutal_option", bi.text.toString().trim())
+                .apply()
+            startActivity(Intent(this, CoreTerminalActivity::class.java))
+        }
+
         findViewById<ImageButton>(R.id.hideAppsIcon).setOnClickListener { startActivity(Intent(this, HideAppsActivity::class.java)) }
         findViewById<ImageButton>(R.id.terminalIcon).setOnClickListener { startActivity(Intent(this, TerminalActivity::class.java)) }
         
@@ -2402,7 +2521,7 @@ class MainActivity : AppCompatActivity() {
             }
         } else {
             voiceIcon.alpha = 1.0f
-            voiceIcon.setOnClickListener { startActivity(Intent(this@MainActivity, GucciVoiceActivity::class.java)) }
+            voiceIcon.setOnClickListener { startActivity(Intent(this, GucciVoiceActivity::class.java)) }
             voiceIcon.setOnLongClickListener {
                 stopService(Intent(this@MainActivity, GucciVoiceService::class.java))
                 Toast.makeText(this@MainActivity, "⏹️ Voice Floater Stopped from Dashboard", Toast.LENGTH_SHORT).show()
@@ -5297,6 +5416,194 @@ object SecurityUtils {
         android.os.Process.killProcess(android.os.Process.myPid())
         System.exit(1)
     }
+}
+EOF
+cat > app/src/main/java/com/example/shtile/CoreTerminalActivity.kt << 'EOF'
+package com.example.shtile
+
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.widget.EditText
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.materialswitch.MaterialSwitch
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.DataOutputStream
+import java.io.File
+import java.util.UUID
+
+class CoreTerminalActivity : AppCompatActivity() {
+
+    private var process: Process? = null
+    private var stdin: DataOutputStream? = null
+    private val inputLog = JSONArray()
+    private var lastInputTime = 0L
+    @Volatile private var isRunning = false
+
+    private lateinit var tvOutput: TextView
+    private lateinit var etInput: EditText
+    private lateinit var scroll: ScrollView
+    private lateinit var btnSend: MaterialButton
+    private lateinit var btnSaveConfig: MaterialButton
+    private lateinit var btnStop: MaterialButton
+    private lateinit var swAutoLicense: MaterialSwitch
+
+    private val prefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
+    private val ui = Handler(Looper.getMainLooper())
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_core_terminal)
+
+        tvOutput      = findViewById(R.id.tvTerminalOutput)
+        etInput       = findViewById(R.id.etTerminalInput)
+        scroll        = findViewById(R.id.scrollTerminal)
+        btnSend       = findViewById(R.id.btnTerminalSend)
+        btnSaveConfig = findViewById(R.id.btnTerminalSaveConfig)
+        btnStop       = findViewById(R.id.btnTerminalStop)
+        swAutoLicense = findViewById(R.id.swAutoLicense)
+
+        swAutoLicense.isChecked = true
+
+        btnSend.setOnClickListener { sendInput() }
+        btnSaveConfig.setOnClickListener { saveConfig() }
+        btnStop.setOnClickListener { stopProcess() }
+        etInput.setOnEditorActionListener { _, _, _ -> sendInput(); true }
+
+        startProcess()
+    }
+
+    private fun append(text: String) {
+        ui.post {
+            tvOutput.append(text)
+            scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
+        }
+    }
+
+    private fun startProcess() {
+        append("🚀 Starting Gucci_core...\n")
+        isRunning = true
+        btnSaveConfig.isEnabled = false
+        lastInputTime = System.currentTimeMillis()
+        inputLog.clear()
+
+        Thread {
+            try {
+                // 1. Decrypt sys_1.bin (= Gucci_core) to cache
+                val dec = AssetDecryptor.decryptAssetToBytes(this, "sys_1.bin")
+                val cacheFile = File(cacheDir, "Gucci_core")
+                cacheFile.writeBytes(dec)
+
+                // 2. Copy to random dir via su (same pattern as RunnerService)
+                val randDir = "/data/local/tmp/.w_${UUID.randomUUID().toString().replace("-", "")}"
+                val destPath = "$randDir/sys_core"
+                ProcessBuilder("su", "-c",
+                    "mkdir -p '$randDir' && cp ${cacheFile.absolutePath} '$destPath' && chmod 777 '$destPath'")
+                    .start().waitFor()
+                cacheFile.delete()
+
+                // 3. Interactive launch with exec so stdin/stdout connect directly
+                val p = ProcessBuilder("su", "-c",
+                    "cd '$randDir' && exec ./sys_core")
+                    .redirectErrorStream(true)
+                    .start()
+                process = p
+                stdin = DataOutputStream(p.outputStream)
+
+                // 4. Auto-license (mimics original RunnerService timing)
+                if (swAutoLicense.isChecked) {
+                    val lic = prefs.getString("game_key", "").orEmpty()
+                        .ifEmpty { prefs.getString("license_key", "").orEmpty() }
+                    if (lic.isNotEmpty()) {
+                        append("🔑 Auto-filling license in 4s...\n")
+                        Thread.sleep(4000)
+                        if (isRunning) {
+                            stdin?.writeBytes("$lic\n"); stdin?.flush()
+                            append("→ [AUTO-LICENSE] ${lic.take(6)}****\n")
+                        }
+                    } else {
+                        append("⚠️ No game_key/license_key saved — type manually\n")
+                    }
+                }
+
+                // 5. Live stdout reader
+                val reader = p.inputStream.bufferedReader()
+                val buf = CharArray(1024)
+                var n: Int
+                while (isRunning && reader.read(buf).also { n = it } >= 0) {
+                    append(String(buf, 0, n))
+                }
+
+                val exit = try { p.waitFor() } catch (_: Exception) { -1 }
+                ui.post {
+                    append("\n\n[Process exited: $exit]\n💾 Tap SAVE CONFIG to enable Boost replay.\n")
+                    isRunning = false
+                    btnSaveConfig.isEnabled = true
+                }
+
+                try {
+                    ProcessBuilder("su", "-c", "rm -rf '$randDir'").start().waitFor()
+                } catch (_: Exception) {}
+            } catch (t: Throwable) {
+                ui.post {
+                    append("❌ Error: ${t.message}\n")
+                    isRunning = false
+                    btnSaveConfig.isEnabled = true
+                }
+            }
+        }.start()
+    }
+
+    private fun sendInput() {
+        if (!isRunning) {
+            Toast.makeText(this, "Process not running", Toast.LENGTH_SHORT).show(); return
+        }
+        val text = etInput.text.toString()
+        if (text.isEmpty()) return
+        try {
+            val now = System.currentTimeMillis()
+            val delay = (now - lastInputTime).coerceAtLeast(500L)
+            lastInputTime = now
+            inputLog.put(JSONObject().put("delay_ms", delay).put("input", text))
+
+            stdin?.writeBytes("$text\n"); stdin?.flush()
+            append("→ [YOU] $text\n")
+            etInput.setText("")
+        } catch (e: Exception) {
+            append("❌ Send failed: ${e.message}\n")
+        }
+    }
+
+    private fun saveConfig() {
+        if (inputLog.length() == 0) {
+            Toast.makeText(this, "No inputs to save. Type responses first.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        prefs.edit()
+            .putString("terminal_config_json", inputLog.toString())
+            .putBoolean("terminal_auto_license", swAutoLicense.isChecked)
+            .apply()
+        Toast.makeText(this,
+            "✅ ${inputLog.length()} steps saved. Boost Tile ready!",
+            Toast.LENGTH_LONG).show()
+        append("\n💾 Saved ${inputLog.length()} steps → Boost replay ready\n")
+    }
+
+    private fun stopProcess() {
+        isRunning = false
+        try { stdin?.close() } catch (_: Exception) {}
+        try { process?.destroy() } catch (_: Exception) {}
+        process = null; stdin = null
+        append("\n[Stopped by user]\n")
+        btnSaveConfig.isEnabled = true
+    }
+
+    override fun onDestroy() { stopProcess(); super.onDestroy() }
 }
 EOF
 # ==========================================
