@@ -1233,6 +1233,7 @@ object ShellInjector {
             while (true) {
                 val cmd = try { input.readLine() } catch (_: Throwable) { null } ?: break
                 when (cmd) {
+                    "PING" -> { /* keep alive */ }
                     "PLAY_FILE" -> {
                         val pathLen = try { input.readInt() } catch (_: Throwable) { 0 }
                         if (pathLen > 0 && pathLen < 4096) {
@@ -1433,6 +1434,7 @@ import android.net.LocalSocket
 import android.net.LocalSocketAddress
 import android.os.Handler
 import android.os.Looper
+import android.widget.Toast
 import rikka.shizuku.Shizuku
 import java.io.DataInputStream
 import java.io.DataOutputStream
@@ -1460,11 +1462,8 @@ object AudioRouter {
         Shizuku.pingBinder() && Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
     } catch (_: Throwable) { false }
 
-    fun isActive(): Boolean = try {
-        val p = injectorProcess
-        val s = injectorSocket
-        p != null && s != null && routingActive && p.isAlive && s.isConnected
-    } catch (_: Throwable) { false }
+    // 🚀 FIX: Removed isAlive() because Shizuku sometimes reports false for alive processes
+    fun isActive(): Boolean = routingActive && injectorSocket != null
 
     private fun shizukuProcess(cmd: String): Process? {
         return try {
@@ -1569,6 +1568,20 @@ object AudioRouter {
                         socketWriter = DataOutputStream(socket.outputStream)
                         injectorProcess = process
                         routingActive = true
+                        
+                        // 🚀 FIX: Monitor process stream so we know if it actually dies later
+                        Thread {
+                            try {
+                                val drainReader = DataInputStream(process.inputStream)
+                                val buf = ByteArray(1024)
+                                while (drainReader.read(buf) >= 0) { }
+                            } catch (_: Exception) {}
+                            // If we reach here, the process crashed or exited
+                            routingActive = false
+                            injectorSocket = null
+                            socketWriter = null
+                        }.start()
+
                         postMain { onResult(true, "✅ Mic Injection Active (${if (useRoot) "Root" else "Shizuku"})") }
                     } else {
                         injectorProcess = null
@@ -1629,11 +1642,18 @@ object AudioRouter {
 
                 synchronized(writeLock) {
                     val dos = socketWriter ?: return@Thread
-                    dos.writeBytes("PLAY_FILE\n")
-                    val pathBytes = audioPath.toByteArray()
-                    dos.writeInt(pathBytes.size)
-                    dos.write(pathBytes)
-                    dos.flush()
+                    try {
+                        dos.writeBytes("PLAY_FILE\n")
+                        val pathBytes = audioPath.toByteArray()
+                        dos.writeInt(pathBytes.size)
+                        dos.write(pathBytes)
+                        dos.flush()
+                    } catch (e: Exception) {
+                        routingActive = false
+                        injectorSocket = null
+                        socketWriter = null
+                        postMain { Toast.makeText(context, "Injector connection lost. Toggle again.", Toast.LENGTH_SHORT).show() }
+                    }
                 }
             } catch (_: Throwable) {}
         }.start()
