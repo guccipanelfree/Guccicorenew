@@ -1298,12 +1298,12 @@ object ShellInjector {
             val audioPolicyBuilderClass = Class.forName("android.media.audiopolicy.AudioPolicy\$Builder")
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
-            // 🚀 Mix Real Mic + Injected Audio
             var flagRender = 1
             var flagLoopBack = 2
             try { flagLoopBack = audioMixClass.getField("ROUTE_FLAG_LOOP_BACK").getInt(null) } catch (_: Throwable) {}
             try { flagRender = audioMixClass.getField("ROUTE_FLAG_RENDER").getInt(null) } catch (_: Throwable) {}
             
+            // 🚀 Mix Real Mic + Injected Audio
             val combinedFlags = flagLoopBack or flagRender
 
             val combos = listOf(
@@ -1495,22 +1495,23 @@ object AudioRouter {
 
                     val dexBytes = AssetDecryptor.decryptAssetToBytes(context, "sys_3.bin")
                     val randomFile = ".su3_${UUID.randomUUID().toString().replace("-", "")}"
-                    val tmpPath = "/data/local/tmp/$randomFile"
+                    // 🚀 FIX: Save dex in app's private cache dir, not /data/local/tmp
+                    val tmpFile = File(context.cacheDir, randomFile)
+                    tmpFile.writeBytes(dexBytes)
+                    val tmpPath = tmpFile.absolutePath
                     val socketName = "gucci_inj_${UUID.randomUUID().toString().replace("-", "")}"
 
-                    // 1. Write dex file
+                    // Set chmod 400 (read-only) to bypass Android 14+ restriction[reference:4]
                     if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
                         val os = DataOutputStream(p.outputStream)
-                        os.writeBytes("cat > '$tmpPath'\n"); os.write(dexBytes)
-                        os.writeBytes("\nchmod 400 '$tmpPath'\nexit\n") // 🚀 FIX: chmod 400 for Android 14+
+                        os.writeBytes("chmod 400 '$tmpPath'\nexit\n")
                         os.flush(); os.close(); p.waitFor()
                     } else {
-                        val p = shizukuProcess("cat > '$tmpPath' && chmod 400 '$tmpPath'") ?: throw Exception("Shizuku write failed")
-                        p.outputStream.write(dexBytes); p.outputStream.close(); p.waitFor()
+                        shizukuProcess("chmod 400 '$tmpPath'")?.waitFor()
                     }
 
-                    // 2. Create script
+                    // Create script
                     val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
                     val scriptContent = if (useRoot) {
                         """
@@ -1537,7 +1538,7 @@ object AudioRouter {
                         p.outputStream.write(scriptContent.toByteArray()); p.outputStream.close(); p.waitFor()
                     }
 
-                    // 3. Launch process
+                    // Launch process
                     var process: Process? = null
                     if (useRoot) {
                         val pRun = Runtime.getRuntime().exec("su")
@@ -1552,7 +1553,7 @@ object AudioRouter {
                         postMain { onResult(false, "❌ Failed to start process") }; return@synchronized
                     }
 
-                    // 4. Wait for SOCKET_READY
+                    // Wait for SOCKET_READY
                     var success = false
                     var errorMsg = ""
                     val reader = DataInputStream(process.inputStream)
@@ -1575,7 +1576,6 @@ object AudioRouter {
 
                     if (success) {
                         val socket = LocalSocket()
-                        // 🚀 FIX: Connect using ABSTRACT namespace (default)
                         socket.connect(LocalSocketAddress(socketName, LocalSocketAddress.Namespace.ABSTRACT))
                         injectorSocket = socket
                         socketWriter = DataOutputStream(socket.outputStream)
