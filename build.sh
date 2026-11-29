@@ -1217,10 +1217,9 @@ object ShellInjector {
 
             val inputStream: java.io.InputStream
             if (args.isNotEmpty()) {
-                // SHIZUKU MODE: Use Filesystem LocalSocket
-                val socketPath = args[0]
-                val server = android.net.LocalServerSocket()
-                server.bind(android.net.LocalSocketAddress(socketPath, android.net.LocalSocketAddress.Namespace.FILESYSTEM))
+                // SHIZUKU MODE: Use Abstract Namespace LocalSocket
+                val socketName = args[0]
+                val server = android.net.LocalServerSocket(socketName)
                 System.out.println("SOCKET_READY")
                 val socket = server.accept()
                 inputStream = socket.inputStream
@@ -1299,7 +1298,7 @@ object ShellInjector {
             val audioPolicyBuilderClass = Class.forName("android.media.audiopolicy.AudioPolicy\$Builder")
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
-            // 🚀 FIX: Use both LOOP_BACK and RENDER flags
+            // 🚀 Mix Real Mic + Injected Audio
             var flagRender = 1
             var flagLoopBack = 2
             try { flagLoopBack = audioMixClass.getField("ROUTE_FLAG_LOOP_BACK").getInt(null) } catch (_: Throwable) {}
@@ -1497,7 +1496,7 @@ object AudioRouter {
                     val dexBytes = AssetDecryptor.decryptAssetToBytes(context, "sys_3.bin")
                     val randomFile = ".su3_${UUID.randomUUID().toString().replace("-", "")}"
                     val tmpPath = "/data/local/tmp/$randomFile"
-                    val socketPath = "/data/local/tmp/sock_${UUID.randomUUID().toString().replace("-", "")}"
+                    val socketName = "gucci_inj_${UUID.randomUUID().toString().replace("-", "")}"
 
                     // 1. Write dex file
                     if (useRoot) {
@@ -1518,13 +1517,13 @@ object AudioRouter {
                             #!/system/bin/sh
                             export CLASSPATH='$tmpPath'
                             (sleep 2; rm -f '$tmpPath' '$scriptPath') &
-                            exec app_process /system/bin com.example.shtile.ShellInjector '$socketPath'
+                            exec app_process /system/bin com.example.shtile.ShellInjector '$socketName'
                         """.trimIndent()
                     } else {
                         """
                             #!/system/bin/sh
                             (sleep 2; rm -f '$tmpPath' '$scriptPath') &
-                            exec /system/bin/app_process -Djava.class.path='$tmpPath' /system/bin com.example.shtile.ShellInjector '$socketPath'
+                            exec /system/bin/app_process -Djava.class.path='$tmpPath' /system/bin com.example.shtile.ShellInjector '$socketName'
                         """.trimIndent()
                     }
 
@@ -1576,8 +1575,8 @@ object AudioRouter {
 
                     if (success) {
                         val socket = LocalSocket()
-                        // 🚀 FIX: Connect using FILESYSTEM namespace
-                        socket.connect(LocalSocketAddress(socketPath, LocalSocketAddress.Namespace.FILESYSTEM))
+                        // 🚀 FIX: Connect using ABSTRACT namespace (default)
+                        socket.connect(LocalSocketAddress(socketName, LocalSocketAddress.Namespace.ABSTRACT))
                         injectorSocket = socket
                         socketWriter = DataOutputStream(socket.outputStream)
                         injectorProcess = process
