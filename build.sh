@@ -1462,7 +1462,6 @@ object AudioRouter {
         Shizuku.pingBinder() && Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
     } catch (_: Throwable) { false }
 
-    // 🚀 FIX: Removed isAlive() because Shizuku sometimes reports false for alive processes
     fun isActive(): Boolean = routingActive && injectorSocket != null
 
     private fun shizukuProcess(cmd: String): Process? {
@@ -1498,6 +1497,7 @@ object AudioRouter {
                     val tmpPath = "/data/local/tmp/$randomFile"
                     val socketName = "gucci_inj_${UUID.randomUUID().toString().replace("-", "")}"
 
+                    // 1. Write dex to /data/local/tmp
                     if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
                         val os = DataOutputStream(p.outputStream)
@@ -1509,13 +1509,25 @@ object AudioRouter {
                         p.outputStream.write(dexBytes); p.outputStream.close(); p.waitFor()
                     }
 
+                    // 2. Create and run script
                     val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
-                    val scriptContent = """
-                        #!/system/bin/sh
-                        export CLASSPATH='$tmpPath'
-                        (sleep 2; rm -f '$tmpPath' '$scriptPath') &
-                        exec app_process /system/bin com.example.shtile.ShellInjector '$socketName'
-                    """.trimIndent()
+                    val scriptContent: String
+                    if (useRoot) {
+                        // Root mode: standard exec
+                        scriptContent = """
+                            #!/system/bin/sh
+                            export CLASSPATH='$tmpPath'
+                            (sleep 2; rm -f '$tmpPath' '$scriptPath') &
+                            exec app_process /system/bin com.example.shtile.ShellInjector '$socketName'
+                        """.trimIndent()
+                    } else {
+                        // 🚀 NON-ROOT SHIZUKU FIX: Use -Djava.class.path and absolute app_process path
+                        scriptContent = """
+                            #!/system/bin/sh
+                            (sleep 2; rm -f '$tmpPath' '$scriptPath') &
+                            exec /system/bin/app_process -Djava.class.path='$tmpPath' /system/bin com.example.shtile.ShellInjector '$socketName'
+                        """.trimIndent()
+                    }
 
                     if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
@@ -1527,6 +1539,7 @@ object AudioRouter {
                         p.outputStream.write(scriptContent.toByteArray()); p.outputStream.close(); p.waitFor()
                     }
 
+                    // 3. Launch process
                     var process: Process? = null
                     if (useRoot) {
                         val pRun = Runtime.getRuntime().exec("su")
@@ -1541,6 +1554,7 @@ object AudioRouter {
                         postMain { onResult(false, "❌ Failed to start process") }; return@synchronized
                     }
 
+                    // 4. Wait for SOCKET_READY
                     var success = false
                     var errorMsg = ""
                     val reader = DataInputStream(process.inputStream)
@@ -1569,14 +1583,13 @@ object AudioRouter {
                         injectorProcess = process
                         routingActive = true
                         
-                        // 🚀 FIX: Monitor process stream so we know if it actually dies later
+                        // Monitor process
                         Thread {
                             try {
                                 val drainReader = DataInputStream(process.inputStream)
                                 val buf = ByteArray(1024)
                                 while (drainReader.read(buf) >= 0) { }
                             } catch (_: Exception) {}
-                            // If we reach here, the process crashed or exited
                             routingActive = false
                             injectorSocket = null
                             socketWriter = null
