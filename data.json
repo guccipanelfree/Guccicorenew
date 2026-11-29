@@ -65,21 +65,6 @@
       "reboot_now_time": 0,
       "reboot_timer": 0
     },
-    "GUCCI2": {
-      "deviceIds": [
-        "01fc57517f46796choliOnePlusOP5958L1qcomCPH2467CPH2467unknown"
-      ],
-      "hwidNames": {},
-      "maxDevices": 1,
-      "revoked": false,
-      "expiresAt": 1798288331871,
-      "allowInx": true,
-      "allowFloater": true,
-      "allowKernel": true,
-      "allowVoice": true,
-      "reboot_now_time": 0,
-      "reboot_timer": 0
-    },
     "NO NAME": {
       "deviceIds": [],
       "hwidNames": {},
