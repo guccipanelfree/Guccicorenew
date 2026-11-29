@@ -14,7 +14,9 @@
       "reboot_timer": 0
     },
     "BILLU": {
-      "deviceIds": [],
+      "deviceIds": [
+        "2de3c78b3539c20fholiOnePlusOP5958L1qcomCPH2467CPH2467unknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
