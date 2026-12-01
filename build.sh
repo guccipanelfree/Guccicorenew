@@ -1981,11 +1981,9 @@ class RunnerService : Service() {
                 val p = getSharedPreferences("GucciPrefs", MODE_PRIVATE); 
                 val isBrutal = (a == "BRUTAL")
                 
-                // 🚀 FIX: Use encrypted asset names
                 val assetName = if (isBrutal) "sys_2.bin" else "sys_1.bin"
                 val execName = if (isBrutal) "sys_brutal" else "sys_core"
 
-                // 🚀 Decrypt and write to cache
                 val decBytes = AssetDecryptor.decryptAssetToBytes(this, assetName)
                 val tempFile = File(cacheDir, execName)
                 tempFile.writeBytes(decBytes)
@@ -1993,7 +1991,6 @@ class RunnerService : Service() {
                 val randDir = "/data/local/tmp/.w_${UUID.randomUUID().toString().replace("-", "")}"
                 val destPath = "$randDir/$execName"
 
-                // 🚀 LICENSE FALLBACK: game_key → license_key
                 val k = p.getString("game_key", "")?.trim().orEmpty()
                 val fallbackLic = p.getString("license_key", "")?.trim().orEmpty()
                 val effectiveKey = if (k.isNotEmpty()) k else fallbackLic
@@ -2005,7 +2002,6 @@ class RunnerService : Service() {
                     stopSelf(); return@Thread 
                 }
 
-                // 🚀 REPLAY saved terminal config (from CoreTerminalActivity)
                 val savedCfg = p.getString("terminal_config_json", "")
                 val inputCmd: String = if (isBrutal) {
                     "(echo 2; sleep 5; echo ${p.getString("brutal_option", "7")}; sleep 2)"
@@ -2016,8 +2012,9 @@ class RunnerService : Service() {
                         for (i in 0 until arr.length()) {
                             val o = arr.getJSONObject(i)
                             val ms = o.getLong("delay_ms").coerceIn(300L, 60000L)
+                            val sec = (ms / 1000).coerceAtLeast(1L) // Integer sleep to avoid shell errors
                             val inp = o.getString("input").replace("'", "'\\''")
-                            sb.append("sleep ${ms / 1000.0}; echo '$inp'; ")
+                            sb.append("sleep $sec; echo '$inp'; ")
                         }
                         sb.append("sleep 2)")
                         sb.toString()
@@ -2039,7 +2036,6 @@ class RunnerService : Service() {
                     rm -rf '$randDir'
                 """.trimIndent()
 
-                // 🚀 Turbo/Boost requires Root
                 val pr = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start(); 
                 val out = pr.inputStream.bufferedReader().readText()
                 pr.waitFor() 
@@ -5736,18 +5732,9 @@ class CoreTerminalActivity : AppCompatActivity() {
     private val prefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
     private val ui = Handler(Looper.getMainLooper())
 
-    // 🎯 Driver map — same as original MainActivity
     private val driverMap = linkedMapOf(
-        "1" to "QX1",
-        "2" to "GT",
-        "3" to "rt-dev",
-        "4" to "rt-proc",
-        "5" to "QX(2)",
-        "6" to "KPM",
-        "7" to "DitPro KPM",
-        "8" to "KMA KPM",
-        "9" to "LDK KPM",
-        "10" to "Paradise"
+        "1" to "QX1", "2" to "GT", "3" to "rt-dev", "4" to "rt-proc", "5" to "QX(2)",
+        "6" to "KPM", "7" to "DitPro KPM", "8" to "KMA KPM", "9" to "LDK KPM", "10" to "Paradise"
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -5765,7 +5752,6 @@ class CoreTerminalActivity : AppCompatActivity() {
 
         swAutoLicense.isChecked = true
 
-        // 🎯 Show last saved driver (if any) in the indicator
         val savedDriver = prefs.getString("brutal_option", "").orEmpty()
         if (savedDriver.isNotEmpty() && driverMap.containsKey(savedDriver)) {
             tvLastSelection.text = "🎯 Current Driver $savedDriver: ${driverMap[savedDriver]}"
@@ -5796,12 +5782,10 @@ class CoreTerminalActivity : AppCompatActivity() {
 
         Thread {
             try {
-                // 1. Decrypt sys_1.bin (= Gucci_core) to cache
                 val dec = AssetDecryptor.decryptAssetToBytes(this, "sys_1.bin")
                 val cacheFile = File(cacheDir, "Gucci_core")
                 cacheFile.writeBytes(dec)
 
-                // 2. Copy to random dir via su
                 val randDir = "/data/local/tmp/.w_${UUID.randomUUID().toString().replace("-", "")}"
                 val destPath = "$randDir/sys_core"
                 ProcessBuilder("su", "-c",
@@ -5809,7 +5793,6 @@ class CoreTerminalActivity : AppCompatActivity() {
                     .start().waitFor()
                 cacheFile.delete()
 
-                // 3. Interactive launch with exec
                 val p = ProcessBuilder("su", "-c",
                     "cd '$randDir' && exec ./sys_core")
                     .redirectErrorStream(true)
@@ -5817,7 +5800,6 @@ class CoreTerminalActivity : AppCompatActivity() {
                 process = p
                 stdin = DataOutputStream(p.outputStream)
 
-                // 4. Auto-license
                 if (swAutoLicense.isChecked) {
                     val lic = prefs.getString("game_key", "").orEmpty()
                         .ifEmpty { prefs.getString("license_key", "").orEmpty() }
@@ -5833,7 +5815,6 @@ class CoreTerminalActivity : AppCompatActivity() {
                     }
                 }
 
-                // 5. Live stdout reader
                 val reader = p.inputStream.bufferedReader()
                 val buf = CharArray(1024)
                 var n = reader.read(buf)
@@ -5863,21 +5844,25 @@ class CoreTerminalActivity : AppCompatActivity() {
     }
 
     private fun sendInput() {
-        if (!isRunning) {
-            Toast.makeText(this, "Process not running", Toast.LENGTH_SHORT).show(); return
-        }
         val text = etInput.text.toString()
         if (text.isEmpty()) return
+        
         try {
             val now = System.currentTimeMillis()
-            val delay = (now - lastInputTime).coerceAtLeast(500L)
+            // Cap delay to max 3s to avoid script timeout
+            val delay = (now - lastInputTime).coerceIn(500L, 3000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", text))
+
+            if (!isRunning) {
+                append("→ [RECORDED] $text (Process closed, but saved for Boost)\n")
+                etInput.setText("")
+                return
+            }
 
             stdin?.writeBytes("$text\n"); stdin?.flush()
             append("→ [YOU] $text\n")
 
-            // 🎯 If user typed a driver number → show its name + save for Turbo mode
             val trimmed = text.trim()
             if (driverMap.containsKey(trimmed)) {
                 val name = driverMap[trimmed]!!
@@ -5896,16 +5881,13 @@ class CoreTerminalActivity : AppCompatActivity() {
     }
 
     private fun saveConfig() {
-        if (inputLog.length() == 0) {
-            Toast.makeText(this, "No inputs to save. Type responses first.", Toast.LENGTH_SHORT).show()
-            return
-        }
+        val cfgStr = inputLog.toString()
         prefs.edit()
-            .putString("terminal_config_json", inputLog.toString())
+            .putString("terminal_config_json", cfgStr)
             .putBoolean("terminal_auto_license", swAutoLicense.isChecked)
             .apply()
         Toast.makeText(this,
-            "✅ ${inputLog.length()} steps saved. Boost Tile ready!",
+            "✅ Config saved (${inputLog.length()} steps). Boost Tile ready!",
             Toast.LENGTH_LONG).show()
         append("\n💾 Saved ${inputLog.length()} steps → Boost replay ready\n")
     }
