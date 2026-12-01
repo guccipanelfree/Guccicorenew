@@ -164,7 +164,9 @@
       "reboot_timer": 0
     },
     "REVERSE": {
-      "deviceIds": [],
+      "deviceIds": [
+        "d1515afffbe51325cancunfmotorolacancunfmt6855motog645Gcancunfgsyspqunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
