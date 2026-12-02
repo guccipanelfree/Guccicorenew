@@ -179,7 +179,9 @@
       "reboot_timer": 0
     },
     "NAVEEN": {
-      "deviceIds": [],
+      "deviceIds": [
+        "0e8ca1721a47ceaepriboardLAVALZG412s9863a1h10goLAVALZG412LZG412unknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
