@@ -196,7 +196,9 @@
       "reboot_timer": 0
     },
     "FARHAN": {
-      "deviceIds": [],
+      "deviceIds": [
+        "71daced2b5e2395e"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
