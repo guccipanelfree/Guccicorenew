@@ -1,9 +1,7 @@
 {
   "keys": {
     "RYZEN": {
-      "deviceIds": [
-        "fccc952a1f5892bceqemotorolaeqeqcommotorolaedge50proeqegunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -16,9 +14,7 @@
       "reboot_timer": 0
     },
     "BILLU": {
-      "deviceIds": [
-        "2de3c78b3539c20fholiOnePlusOP5958L1qcomCPH2467CPH2467unknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -31,9 +27,7 @@
       "reboot_timer": 0
     },
     "WARTH": {
-      "deviceIds": [
-        "a5d9ba23f0924a5ak6899v164OPPOOP5EE9L1mt6899CPH2761CPH2761INunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -46,9 +40,7 @@
       "reboot_timer": 0
     },
     "ANKIT": {
-      "deviceIds": [
-        "fa322572dbc5d512lightPOCOlightmt6833InfinixX6891lightpinunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -61,9 +53,7 @@
       "reboot_timer": 0
     },
     "TONDE": {
-      "deviceIds": [
-        "16d5bfe0f226ab40k6835v264OPPOOP5F2BL1mt6835CPH2823CPH2823INunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -76,9 +66,7 @@
       "reboot_timer": 0
     },
     "NO NAME": {
-      "deviceIds": [
-        "d3f6dc9c6779343aduchampPOCOduchampmt68972311DRK48Iduchampinunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -91,9 +79,7 @@
       "reboot_timer": 0
     },
     "KRISHNA": {
-      "deviceIds": [
-        "22f1c0bb2b95841aexynos990samsungc2sexynos990SMN986Bc2sxxxunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -106,9 +92,7 @@
       "reboot_timer": 0
     },
     "GUCCI": {
-      "deviceIds": [
-        "01fc57517f46796choliOnePlusOP5958L1qcomCPH2467CPH2467unknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -121,9 +105,7 @@
       "reboot_timer": 0
     },
     "AKSHAY": {
-      "deviceIds": [
-        "0388377f34b22a16k6878v164iQOOI2410mt6878I2410I2410iunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -136,9 +118,7 @@
       "reboot_timer": 0
     },
     "TINKU": {
-      "deviceIds": [
-        "e7c4696f2f38b4fdk6835v164realmeRE5C6CL1mt6835RMX3780RMX3780INunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -151,9 +131,7 @@
       "reboot_timer": 0
     },
     "FAISAL": {
-      "deviceIds": [
-        "ed1d4b04214b25c4cuscoimotorolacuscoiqcommotorolaedge50fusioncuscoigunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -166,9 +144,7 @@
       "reboot_timer": 0
     },
     "REVERSE": {
-      "deviceIds": [
-        "d1515afffbe51325cancunfmotorolacancunfmt6855motog645Gcancunfgsyspqunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -181,9 +157,7 @@
       "reboot_timer": 0
     },
     "NAVEEN": {
-      "deviceIds": [
-        "0e8ca1721a47ceaepriboardLAVALZG412s9863a1h10goLAVALZG412LZG412unknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -196,9 +170,7 @@
       "reboot_timer": 0
     },
     "FARHAN": {
-      "deviceIds": [
-        "3837dcb05031a946volcanoNothingAsteroidsqcomA059AsteroidsINDunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
