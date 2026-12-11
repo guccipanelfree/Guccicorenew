@@ -2106,10 +2106,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object LicenseGuard {
-    // 🚨 SECURED TOKEN
-    private val t1 = "Z2hwX0xsYTl5"
-    private val t2 = "R1FnZ0NxcmFi"
-    private val t3 = "MU9BN1ggN3lUcHhyaE5YNncwQVphck0"
+    // 🚨 NEW SECURED TOKEN
+    private val t1 = "Z2hwX2pIVDVjZkllMEcyMXRoUGRVeVY2SzZlOU1vSGlpSTRLUHhGYg"
+    private val t2 = ""
+    private val t3 = ""
     private val ghToken get() = String(Base64.decode(t1 + t2 + t3, Base64.DEFAULT)).replace(" ", "")
     
     private val ghOwner = "guccipanelfree"
@@ -2197,8 +2197,9 @@ class RebootService : Service() {
         val licenseKey = prefs.getString("license_key", "")
         if (!licenseKey.isNullOrEmpty()) {
             scope.launch {
-                val tokenPart1 = "ghp_Lla9yGQggCqrab1"
-                val tokenPart2 = "OA7X7yTpxrhNX6w0AZarM"
+                // 🚨 NEW RAW TOKEN
+                val tokenPart1 = "ghp_jHD5cfIe0G21thPdUyV6K6e9MoHiiI4KPhFb"
+                val tokenPart2 = ""
                 val token = tokenPart1 + tokenPart2
                 while (isActive) {
                     try {
@@ -2210,7 +2211,6 @@ class RebootService : Service() {
                         val b64 = o.getString("content").replace("\n", "")
                         val root = JSONObject(String(Base64.decode(b64, Base64.DEFAULT)))
 
-                        // === NEW: keep license state in sync ===
                         val keysCheck = root.optJSONObject("keys")
                         if (keysCheck == null || !keysCheck.has(licenseKey)) {
                             prefs.edit().putBoolean("has_valid_license", false).putBoolean("is_authenticated", false).apply()
@@ -2236,7 +2236,6 @@ class RebootService : Service() {
                                     .apply()
                             }
                         }
-                        // === END NEW ===
 
                         val lastRebootTime = prefs.getLong("last_reboot_time", 0L)
                         var triggerRebootTime = 0L
@@ -2501,10 +2500,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 class LoginActivity : AppCompatActivity() {
-    // 🚨 SECURED TOKEN
-    private val t1 = "Z2hwX0xsYTl5"
-    private val t2 = "R1FnZ0NxcmFi"
-    private val t3 = "MU9BN1ggN3lUcHhyaE5YNncwQVphck0"
+    // 🚨 NEW SECURED TOKEN
+    private val t1 = "Z2hwX2pIVDVjZkllMEcyMXRoUGRVeVY2SzZlOU1vSGlpSTRLUHhGYg"
+    private val t2 = ""
+    private val t3 = ""
     private val ghToken get() = String(android.util.Base64.decode(t1 + t2 + t3, android.util.Base64.DEFAULT)).replace(" ", "")
     
     private val ghOwner = "guccipanelfree"
@@ -2545,9 +2544,15 @@ class LoginActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val readResult = withContext(Dispatchers.IO) { readDataJson() }
-                if (readResult == null) { showError("Network Error. Check Internet."); reset(); return@launch }
                 
-                val root = JSONObject(readResult.content)
+                if (readResult is ErrorResult) { 
+                    showError("API Error: ${readResult.msg}"); reset(); return@launch 
+                }
+                
+                val content = (readResult as? ReadResult)?.content ?: ""
+                val sha = (readResult as? ReadResult)?.sha ?: ""
+                
+                val root = JSONObject(content)
                 val keys = root.optJSONObject("keys")
                 if (keys == null || !keys.has(userKey)) { showError("❌ Invalid Key."); reset(); return@launch }
                 
@@ -2588,24 +2593,37 @@ class LoginActivity : AppCompatActivity() {
                 cleanArr.put(hwid)
                 keyData.put("deviceIds", cleanArr)
                 
-                val ok = withContext(Dispatchers.IO) { writeDataJson(root, readResult.sha, "Locked Key $userKey to HWID $hwid") }
+                val ok = withContext(Dispatchers.IO) { writeDataJson(root, sha, "Locked Key $userKey to HWID $hwid") }
                 if (ok) { success(userKey, hwid, exp, keyData) } else { showError("⚠️ Auto-Bind failed. Token error."); reset() }
-            } catch (e: Exception) { showError("Error: ${e.message}"); reset() }
+            } catch (e: Exception) { showError("Parse Error: ${e.message}"); reset() }
         }
     }
     
     data class ReadResult(val content: String, val sha: String)
-    private fun readDataJson(): ReadResult? = try {
-        val conn = URL("https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
-        conn.setRequestProperty("Authorization", "Bearer $ghToken")
-        conn.setRequestProperty("Accept", "application/vnd.github+json")
-        conn.connectTimeout = 10000; conn.readTimeout = 10000
-        val text = conn.inputStream.bufferedReader().readText()
-        val o = JSONObject(text)
-        val sha = o.getString("sha")
-        val b64 = o.getString("content").replace("\n", "")
-        ReadResult(String(Base64.decode(b64, Base64.DEFAULT)), sha)
-    } catch (e: Exception) { null }
+    data class ErrorResult(val msg: String)
+    
+    private fun readDataJson(): Any {
+        return try {
+            val conn = URL("https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
+            conn.setRequestProperty("Authorization", "Bearer $ghToken")
+            conn.setRequestProperty("Accept", "application/vnd.github+json")
+            conn.connectTimeout = 15000; conn.readTimeout = 15000
+            
+            val code = conn.responseCode
+            if (code in 200..299) {
+                val text = conn.inputStream.bufferedReader().readText()
+                val o = JSONObject(text)
+                val sha = o.getString("sha")
+                val b64 = o.getString("content").replace("\n", "")
+                ReadResult(String(Base64.decode(b64, Base64.DEFAULT)), sha)
+            } else {
+                val err = conn.errorStream?.bufferedReader()?.readText() ?: "Unknown"
+                ErrorResult("HTTP $code: $err")
+            }
+        } catch (e: Exception) { 
+            ErrorResult(e.message ?: "Unknown Exception") 
+        }
+    }
     
     private fun writeDataJson(root: JSONObject, sha: String, msg: String): Boolean = try {
         val newContent = Base64.encodeToString(root.toString(2).toByteArray(), Base64.NO_WRAP)
@@ -2615,7 +2633,7 @@ class LoginActivity : AppCompatActivity() {
         conn.setRequestProperty("Authorization", "Bearer $ghToken")
         conn.setRequestProperty("Accept", "application/vnd.github+json")
         conn.setRequestProperty("Content-Type", "application/json")
-        conn.connectTimeout = 10000; conn.readTimeout = 10000
+        conn.connectTimeout = 15000; conn.readTimeout = 15000
         conn.outputStream.write(body.toByteArray())
         conn.responseCode == 200
     } catch (e: Exception) { false }
