@@ -1221,16 +1221,15 @@ object ShellInjector {
             while (true) {
                 val cmd = try { input.readLine() } catch (_: Throwable) { null } ?: break
                 when (cmd) {
-                    "PLAY_FILE" -> {
-                        val pathLen = try { input.readInt() } catch (_: Throwable) { 0 }
-                        if (pathLen > 0 && pathLen < 4096) {
-                            val pathBytes = ByteArray(pathLen)
-                            try { input.readFully(pathBytes) } catch (_: Throwable) { continue }
-                            val path = String(pathBytes)
+                    "PLAY_BYTES" -> {
+                        val dataLen = try { input.readInt() } catch (_: Throwable) { 0 }
+                        if (dataLen > 0) {
+                            val data = ByteArray(dataLen)
+                            try { input.readFully(data) } catch (_: Throwable) { continue }
                             isPaused = false
                             playThread?.interrupt()
                             try { finalTrack.pause(); finalTrack.flush(); finalTrack.play() } catch (_: Throwable) {}
-                            val t = Thread { playFile(finalTrack, path) }
+                            val t = Thread { playBuffer(finalTrack, data) }
                             playThread = t; t.start()
                         }
                     }
@@ -1382,34 +1381,25 @@ object ShellInjector {
         }
     }
 
-    private fun playFile(track: AudioTrack, path: String) {
-        var f: File? = null
+    private fun playBuffer(track: AudioTrack, data: ByteArray) {
         try {
             Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
-            f = File(path)
-            if (!f.exists()) { System.out.println("ERROR: file not found"); return }
-            FileInputStream(f).use { input ->
-                val buf = ByteArray(8192)
-                while (!Thread.currentThread().isInterrupted) {
-                    waitIfPaused()
-                    if (Thread.currentThread().isInterrupted) return
-                    val n = try { input.read(buf) } catch (_: Throwable) { -1 }
-                    if (n <= 0) break
-                    val usable = n - (n % 2)
-                    var written = 0; var errCount = 0
-                    while (written < usable && !Thread.currentThread().isInterrupted) {
-                        waitIfPaused()
-                        if (Thread.currentThread().isInterrupted) return
-                        val r = try { track.write(buf, written, usable - written) } catch (_: Throwable) { -1 }
-                        if (r > 0) { written += r; errCount = 0 }
-                        else if (r == AudioTrack.ERROR_DEAD_OBJECT) return
-                        else { errCount++; if (errCount > 20) return; Thread.sleep(3) }
-                    }
+            var written = 0
+            val chunkSize = 8192
+            while (written < data.size && !Thread.currentThread().isInterrupted) {
+                waitIfPaused()
+                if (Thread.currentThread().isInterrupted) return
+                val toWrite = minOf(chunkSize, data.size - written)
+                val r = try { track.write(data, written, toWrite) } catch (_: Throwable) { -1 }
+                if (r > 0) {
+                    written += r
+                } else if (r == AudioTrack.ERROR_DEAD_OBJECT) {
+                    return
+                } else {
+                    Thread.sleep(3)
                 }
             }
-        } catch (_: Throwable) {} finally {
-            try { f?.delete() } catch (_: Throwable) {}
-        }
+        } catch (_: Throwable) {}
     }
 }
 EOF
@@ -1444,7 +1434,6 @@ object AudioRouter {
         Shizuku.pingBinder() && Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
     } catch (_: Throwable) { false }
 
-    // 🚀 FIXED: no `return` inside expression body — uses safe null check
     fun isActive(): Boolean = try {
         val p = injectorProcess
         p != null && routingActive && p.isAlive
@@ -1477,6 +1466,10 @@ object AudioRouter {
                         postMain { onResult(false, "❌ Root or Shizuku required") }; return@synchronized
                     }
                     isShizukuMode = !useRoot
+
+                    // 🚀 CLEANUP: Kill any stuck zombie processes before starting
+                    if (useShizuku) shizukuProcess("pkill -f com.example.shtile.ShellInjector")?.waitFor()
+                    if (useRoot) Runtime.getRuntime().exec(arrayOf("su", "-c", "pkill -f com.example.shtile.ShellInjector")).waitFor()
 
                     val dexBytes = AssetDecryptor.decryptAssetToBytes(context, "sys_3.bin")
                     val randomFile = ".su3_${UUID.randomUUID().toString().replace("-", "")}"
@@ -1577,55 +1570,36 @@ object AudioRouter {
         }.start()
     }
 
+    // 🚀 FIX: Direct Audio Streaming (No file creation)
     fun injectAudio(context: Context, samples: ShortArray) {
         if (samples.isEmpty()) return
         Thread {
             try {
                 if (!isActive()) return@Thread
-
-                val audioPath: String
-                if (isShizukuMode) {
-                    val path = "/data/local/tmp/.su_a_${System.currentTimeMillis()}.raw"
-                    val p = shizukuProcess("cat > '$path'") ?: return@Thread
-                    val os = p.outputStream
-                    writeShortsToStream(os, samples)
-                    os.close(); p.waitFor()
-                    audioPath = path
-                } else {
-                    val f = File(context.cacheDir, ".su_a_${System.currentTimeMillis()}.raw")
-                    val os = f.outputStream()
-                    writeShortsToStream(os, samples)
-                    os.close()
-                    audioPath = f.absolutePath
-                }
-
+                
                 synchronized(writeLock) {
                     val proc = injectorProcess ?: return@Thread
                     val dos = DataOutputStream(proc.outputStream)
-                    dos.writeBytes("PLAY_FILE\n")
-                    val pathBytes = audioPath.toByteArray()
-                    dos.writeInt(pathBytes.size)
-                    dos.write(pathBytes)
+                    
+                    dos.writeBytes("PLAY_BYTES\n")
+                    dos.writeInt(samples.size * 2)
+                    
+                    val buf = ByteArray(4096 * 2)
+                    var offset = 0
+                    while (offset < samples.size) {
+                        val toWrite = minOf(4096, samples.size - offset)
+                        for (i in 0 until toWrite) {
+                            val s = samples[offset + i].toInt()
+                            buf[i * 2] = (s and 0xFF).toByte()
+                            buf[i * 2 + 1] = ((s shr 8) and 0xFF).toByte()
+                        }
+                        dos.write(buf, 0, toWrite * 2)
+                        offset += toWrite
+                    }
                     dos.flush()
                 }
             } catch (_: Throwable) {}
         }.start()
-    }
-
-    private fun writeShortsToStream(os: java.io.OutputStream, samples: ShortArray) {
-        val chunkShorts = 4096
-        val buf = ByteArray(chunkShorts * 2)
-        var offset = 0
-        while (offset < samples.size) {
-            val toWrite = minOf(chunkShorts, samples.size - offset)
-            for (i in 0 until toWrite) {
-                val s = samples[offset + i].toInt()
-                buf[i * 2] = (s and 0xFF).toByte()
-                buf[i * 2 + 1] = ((s shr 8) and 0xFF).toByte()
-            }
-            os.write(buf, 0, toWrite * 2)
-            offset += toWrite
-        }
     }
 
     fun pauseAudio(context: Context) = sendCmd("PAUSE")
@@ -5115,7 +5089,9 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
                     return@Thread
                 }
 
-                // 🚀 Pass ShortArray directly — no 17MB ByteArray allocation, no UI thread crash
+                // 🚀 FIX: Stop previous audio before injecting new one
+                AudioRouter.stopAudio(this)
+
                 Handler(Looper.getMainLooper()).post {
                     try {
                         if (gridAdapter?.playingFilePath != thisFile.absolutePath) return@post
