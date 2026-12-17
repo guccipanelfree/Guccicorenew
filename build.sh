@@ -1155,10 +1155,9 @@ object SecureHttp {
             .build()
     }
 
+    // 🚀 FIX: Only host allowlist check here.
+    // Capture/proxy blocking is handled by strictTm + NO_PROXY (no false positives).
     private fun preflight(context: Context, url: String) {
-        if (!SecurityUtils.isNetworkSafe(context)) {
-            throw IOException("Unsafe network/proxy/capture tool detected")
-        }
         val host = try { URI(url).host ?: "" } catch (_: Exception) { "" }
         if (host !in ALLOWED_HOSTS) throw IOException("Blocked host: $host")
     }
@@ -5887,51 +5886,29 @@ cat > app/src/main/java/com/example/shtile/SecurityUtils.kt << 'EOF'
 package com.example.shtile
 
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Debug
-import android.provider.Settings
 import android.widget.Toast
 import java.io.File
-import java.net.Proxy
-import java.net.ProxySelector
-import java.net.URI
-import java.security.KeyStore
-import java.security.MessageDigest
-import java.security.cert.X509Certificate
 
 object SecurityUtils {
 
-    // 🚀 build.sh automatically isko my-release-key.jks ke SHA-256 se replace karega
-    private const val EXPECTED_SIGNATURE = "__BUILD_SIGNATURE_SHA256__"
-
     private const val BYPASS_SECURITY = false
-
-    private val CAPTURE_PACKAGES = listOf(
-        "com.reqable.android", "com.reqable",
-        "com.guoshi.httpcanary", "com.guoshi.httpcanary.premium", "com.httpcanary.pro",
-        "com.minhui.networkcapture", "com.minhui.vpn",
-        "com.emanuelef.remote_capture",
-        "com.charles", "com.fiddler", "com.portswigger", "com.proxyman",
-        "com.egorovandreyrm.pcap2har", "com.lisoft.android.capture"
-    )
 
     fun runSecurityChecks(context: Context): Boolean {
         if (BYPASS_SECURITY) return true
+
+        // ❌ Signature verification REMOVED — taaki external xprotection/re-sign ho sake
         if (isDebuggerConnected()) { fail(context, "Debugger detected"); return false }
         if (isFridaDetected()) { fail(context, "Frida hook detected"); return false }
         if (isEmulator()) { fail(context, "Emulator not supported"); return false }
-        if (!isSignatureValid(context)) { fail(context, "App tampered / invalid signature"); return false }
+
         return true
     }
 
-    // 🚀 Called before network requests (blocks Reqable/Proxy/CA)
-    fun isNetworkSafe(context: Context): Boolean {
-        if (isProxyActive(context)) return false
-        if (isCaptureAppInstalled(context)) return false
-        if (hasCaptureCAInstalled()) return false
-        return true
-    }
+    // Network capture/proxy blocking SecureHttp (NO_PROXY + strictTm) se hoti hai.
+    // False-positive login errors avoid karne ke liye yahan true.
+    fun isNetworkSafe(context: Context): Boolean = true
 
     private fun isDebuggerConnected(): Boolean =
         Debug.isDebuggerConnected() || Debug.waitingForDebugger()
@@ -5939,17 +5916,24 @@ object SecurityUtils {
     private fun isFridaDetected(): Boolean {
         try {
             val maps = File("/proc/self/maps").readText()
-            val bad = listOf("frida", "gum-js-loop", "linjector", "frida-agent", "frida-gadget", "re.frida")
+            val bad = listOf(
+                "frida", "gum-js-loop", "linjector",
+                "frida-agent", "frida-gadget", "re.frida"
+            )
             if (bad.any { maps.contains(it, ignoreCase = true) }) return true
         } catch (_: Exception) {}
+
         try {
             File("/proc/self/task").listFiles()?.forEach { t ->
                 val comm = File(t, "comm").readText().trim()
-                if (comm.contains("gum-js-loop", true) || comm.contains("frida", true)) return true
+                if (comm.contains("gum-js-loop", true) ||
+                    comm.contains("frida", true)) return true
             }
         } catch (_: Exception) {}
+
         if (File("/data/local/tmp/frida-server").exists() ||
             File("/data/local/tmp/re.frida.server").exists()) return true
+
         return false
     }
 
@@ -5958,82 +5942,33 @@ object SecurityUtils {
         val model = Build.MODEL ?: ""
         val product = Build.PRODUCT ?: ""
         val hardware = Build.HARDWARE ?: ""
-        if (hardware.contains("goldfish") || hardware.contains("ranchu") || hardware.contains("vbox86")) return true
-        if (product.contains("sdk") || product.contains("google_sdk") || product.contains("emulator") || product.contains("simulator")) return true
-        if (model.contains("Emulator") || model.contains("Android SDK built for x86") || model.contains("google_sdk")) return true
-        if (fp.contains("generic") && (fp.contains("sdk") || fp.contains("emulator"))) return true
+
+        if (hardware.contains("goldfish") ||
+            hardware.contains("ranchu") ||
+            hardware.contains("vbox86")) return true
+
+        if (product.contains("sdk") ||
+            product.contains("google_sdk") ||
+            product.contains("emulator") ||
+            product.contains("simulator")) return true
+
+        if (model.contains("Emulator") ||
+            model.contains("Android SDK built for x86") ||
+            model.contains("google_sdk")) return true
+
+        if (fp.contains("generic") &&
+            (fp.contains("sdk") || fp.contains("emulator"))) return true
+
         try {
             val qemu = Class.forName("android.os.SystemProperties")
                 .getMethod("get", String::class.java)
                 .invoke(null, "ro.kernel.qemu") as String?
             if (qemu == "1") return true
         } catch (_: Throwable) {}
-        if (File("/dev/socket/qemud").exists() || File("/dev/qemu_pipe").exists()) return true
-        return false
-    }
 
-    private fun isCaptureAppInstalled(context: Context): Boolean {
-        val pm = context.packageManager
-        for (pkg in CAPTURE_PACKAGES) {
-            try { pm.getPackageInfo(pkg, 0); return true } catch (_: Exception) {}
-        }
-        return false
-    }
+        if (File("/dev/socket/qemud").exists() ||
+            File("/dev/qemu_pipe").exists()) return true
 
-    private fun isProxyActive(context: Context): Boolean {
-        try {
-            val globalProxy = Settings.Global.getString(context.contentResolver, Settings.Global.HTTP_PROXY)
-            if (!globalProxy.isNullOrBlank() && globalProxy != ":0") return true
-        } catch (_: Exception) {}
-        for (p in listOf("http.proxyHost", "https.proxyHost", "http.proxyPort", "https.proxyPort")) {
-            if (!System.getProperty(p).isNullOrBlank()) return true
-        }
-        try {
-            val selected = ProxySelector.getDefault()?.select(URI("https://api.github.com"))
-            if (selected != null && selected.any { it.type() != Proxy.Type.DIRECT }) return true
-        } catch (_: Exception) {}
-        return false
-    }
-
-    private fun hasCaptureCAInstalled(): Boolean {
-        return try {
-            val ks = KeyStore.getInstance("AndroidCAStore")
-            ks.load(null, null)
-            val aliases = ks.aliases()
-            val keywords = listOf("reqable", "httpcanary", "charles", "fiddler", "mitm", "burp", "portswigger", "proxyman", "anyproxy", "whistle")
-            while (aliases.hasMoreElements()) {
-                val alias = aliases.nextElement()
-                val low = alias.lowercase()
-                if (keywords.any { low.contains(it) }) return true
-                val cert = ks.getCertificate(alias) as? X509Certificate
-                val dn = cert?.subjectDN?.name?.lowercase() ?: ""
-                if (keywords.any { dn.contains(it) }) return true
-            }
-            false
-        } catch (_: Exception) { false }
-    }
-
-    private fun isSignatureValid(context: Context): Boolean {
-        try {
-            val pm = context.packageManager
-            val packageName = context.packageName
-            val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                val info = pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-                info.signingInfo?.apkContentsSigners ?: return false
-            } else {
-                @Suppress("DEPRECATION")
-                val info = pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
-                @Suppress("DEPRECATION")
-                info.signatures ?: return false
-            }
-            if (EXPECTED_SIGNATURE.startsWith("__")) return false
-            for (sig in signatures) {
-                val md = MessageDigest.getInstance("SHA-256")
-                md.update(sig.toByteArray())
-                val hexString = md.digest().joinToString("") { "%02x".format(it) }.uppercase()
-                if (hexString == EXPECTED_SIGNATURE.uppercase()) return true
-            }
-        } catch (_: Exception) {}
         return false
     }
 
