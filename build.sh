@@ -3186,14 +3186,13 @@ import androidx.appcompat.view.ContextThemeWrapper
 import com.google.android.material.materialswitch.MaterialSwitch
 import java.io.File
 class FloaterOverlayService : Service() {
-    // Assets mapping (Encrypted names)
     private val floater1OnAsset = "ui_1.bin"; private val floater1OffAsset = "ui_3.bin"
     private val floater2OnAsset = "ui_2.bin"; private val floater2OffAsset = "ui_3.bin"
     private val floater3OnAsset = "ui_4.bin"; private val floater3OffAsset = "ui_5.bin"
-    private val floater4OnAsset = "ui_6.bin" // DRAG HS
-    private val floater5OnAsset = "ui_7.bin" // B
-    private val floater6OnAsset = "ui_8.bin" // M
-    private val floater7OnAsset = "ui_9.bin" // L
+    private val floater4OnAsset = "ui_6.bin"
+    private val floater5OnAsset = "ui_7.bin"
+    private val floater6OnAsset = "ui_8.bin"
+    private val floater7OnAsset = "ui_9.bin"
     
     private val glooTargetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/"
     private val compulsoryDir = "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/"
@@ -3202,6 +3201,7 @@ class FloaterOverlayService : Service() {
     
     private val cacheResName = "cache_res.0fNB3oXqZOJRyvBVnID6F8UK2IM~3D"
     private val pdcacheName = "split_asset_pack_install_time.apk.pdcache"
+    // ✅ Naya assetindexer naam
     private val assetIndexerName = "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D"
     
     private lateinit var wm: WindowManager; private var panel: View? = null; private var bubble: View? = null
@@ -3283,7 +3283,6 @@ class FloaterOverlayService : Service() {
     
     private fun applyFloater(number: Int, on: Boolean) {
         if (number == 3) { 
-            // GLOO CROSS
             val error = copyAssetToTarget(if (on) floater3OnAsset else floater3OffAsset, "fileinfo", glooTargetDir)
             Handler(Looper.getMainLooper()).post {
                 if (error == null) Toast.makeText(this, if (on) "✅ GLOO CROSS Activated" else "✅ GLOO CROSS Deactivated", Toast.LENGTH_SHORT).show() 
@@ -3292,7 +3291,6 @@ class FloaterOverlayService : Service() {
             return
         }
         if (number == 7) { 
-            // LOCATION
             val error = copyNoBackup(floater7OnAsset, pdcacheName, filesDir, on)
             Handler(Looper.getMainLooper()).post {
                 if (error == null) Toast.makeText(this, if (on) "✅ LOCATION Activated" else "✅ LOCATION Deactivated", Toast.LENGTH_SHORT).show() 
@@ -3304,15 +3302,15 @@ class FloaterOverlayService : Service() {
         val onAsset = when(number) {
             1 -> floater1OnAsset
             2 -> floater2OnAsset
-            4 -> floater4OnAsset // DRAG HS
-            5 -> floater5OnAsset // B
-            6 -> floater6OnAsset // M
+            4 -> floater4OnAsset
+            5 -> floater5OnAsset
+            6 -> floater6OnAsset
             else -> floater1OnAsset
         }
         val tag = when(number) {
             1 -> "GUCCI DETECTOR"
             2 -> "GUCCI HS"
-            4 -> "DRAG HS"    // <--- YAHAN CHANGE KIYA HAI
+            4 -> "DRAG HS"
             5 -> "BODY HS"
             6 -> "MAGIC"
             else -> "MOD"
