@@ -1431,6 +1431,125 @@ object ShellInjector {
     }
 }
 EOF
+cat > app/src/main/java/com/example/shtile/PasteEngine.kt << 'EOF'
+package com.example.shtile
+
+import android.content.Context
+import android.content.pm.PackageManager
+import rikka.shizuku.Shizuku
+import java.io.File
+import java.util.UUID
+
+object PasteEngine {
+    private fun isShizukuAvailable(): Boolean = try {
+        Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+    } catch (_: Throwable) { false }
+
+    private fun newShizukuProcess(cmd: String): Process? {
+        return try {
+            val methods = Shizuku::class.java.methods
+            for (m in methods) {
+                if (m.name == "newProcess" && m.parameterTypes.size == 3) {
+                    m.isAccessible = true
+                    val res = m.invoke(null, arrayOf("sh", "-c", cmd), null, null)
+                    if (res is Process) return res
+                }
+            }
+            null
+        } catch (_: Throwable) { null }
+    }
+
+    // Returns null on success, error string on failure
+    fun pasteBytes(context: Context, dec: ByteArray, targetDir: String, targetFileName: String): String? {
+        val dir = if (targetDir.endsWith("/")) targetDir else "$targetDir/"
+        val refDir = dir.trimEnd('/')
+        val fullTarget = "$dir$targetFileName"
+        var lastErr: String? = null
+
+        // 1. Direct write (Android <=10 or writable path)
+        try {
+            val dirFile = File(dir)
+            if (dirFile.exists() || dirFile.mkdirs()) {
+                val f = File(dirFile, targetFileName)
+                f.writeBytes(dec)
+                try { f.setReadable(true, false) } catch (_: Exception) {}
+                try { Runtime.getRuntime().exec(arrayOf("chmod", "777", f.absolutePath)).waitFor() } catch (_: Exception) {}
+                if (f.exists() && f.length() > 0L) return null
+            }
+        } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
+
+        // 2. Shizuku (non-root ADB)
+        if (isShizukuAvailable()) {
+            try {
+                val tmpPath = "/data/local/tmp/.gucci_${UUID.randomUUID().toString().replace("-", "")}"
+                val cmd = "(mkdir -p '$dir' && cat > '$tmpPath' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && (chcon --reference='$refDir' '$fullTarget' 2>/dev/null || true) && rm -f '$tmpPath' && echo PASTE_OK) 2>&1"
+                val p = newShizukuProcess(cmd)
+                if (p != null) {
+                    p.outputStream.write(dec)
+                    p.outputStream.flush()
+                    p.outputStream.close()
+                    val out = p.inputStream.bufferedReader().readText()
+                    val code = p.waitFor()
+                    if (out.contains("PASTE_OK") && code == 0) return null
+                    lastErr = "Shizuku: $out"
+                } else {
+                    lastErr = "Shizuku newProcess null"
+                }
+            } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
+        }
+
+        // 3. Root (su)
+        try {
+            val tmp = File(context.cacheDir, ".gucci_root_${UUID.randomUUID().toString().replace("-", "")}")
+            tmp.writeBytes(dec)
+            val cmd = "mkdir -p '$dir' && cp -f '${tmp.absolutePath}' '$fullTarget' && chmod 777 '$fullTarget' && (chcon --reference='$refDir' '$fullTarget' 2>/dev/null || true) && rm -f '${tmp.absolutePath}' && echo PASTE_OK"
+            val p = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().readText()
+            val code = p.waitFor()
+            tmp.delete()
+            if (out.contains("PASTE_OK") && code == 0) return null
+            lastErr = "Root: $out"
+        } catch (e: Exception) { lastErr = "Root: ${e.message}" }
+
+        return lastErr ?: "All methods failed"
+    }
+
+    fun deleteFile(context: Context, targetDir: String, targetFileName: String): String? {
+        val dir = if (targetDir.endsWith("/")) targetDir else "$targetDir/"
+        val fullTarget = "$dir$targetFileName"
+        var lastErr: String? = null
+
+        try {
+            val f = File(dir, targetFileName)
+            if (!f.exists() || f.delete()) return null
+        } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
+
+        if (isShizukuAvailable()) {
+            try {
+                val cmd = "(rm -f '$fullTarget' && echo DELETE_OK) 2>&1"
+                val p = newShizukuProcess(cmd)
+                if (p != null) {
+                    p.outputStream.close()
+                    val out = p.inputStream.bufferedReader().readText()
+                    val code = p.waitFor()
+                    if (out.contains("DELETE_OK") && code == 0) return null
+                    lastErr = "Shizuku: $out"
+                }
+            } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
+        }
+
+        try {
+            val p = ProcessBuilder("su", "-c", "rm -f '$fullTarget' && echo DELETE_OK").redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().readText()
+            val code = p.waitFor()
+            if (out.contains("DELETE_OK") && code == 0) return null
+            lastErr = "Root: $out"
+        } catch (e: Exception) { lastErr = "Root: ${e.message}" }
+
+        return lastErr ?: "Delete failed"
+    }
+}
+EOF
 cat > app/src/main/java/com/example/shtile/AudioRouter.kt << 'EOF'
 package com.example.shtile
 
@@ -3262,7 +3381,7 @@ import android.widget.ImageButton
 import android.widget.Toast
 import androidx.appcompat.view.ContextThemeWrapper
 import com.google.android.material.materialswitch.MaterialSwitch
-import java.io.File
+
 class FloaterOverlayService : Service() {
     private val floater1OnAsset = "ui_1.bin"; private val floater1OffAsset = "ui_3.bin"
     private val floater2OnAsset = "ui_2.bin"; private val floater2OffAsset = "ui_3.bin"
@@ -3270,14 +3389,17 @@ class FloaterOverlayService : Service() {
     private val floater5OnAsset = "ui_7.bin"
     private val floater6OnAsset = "ui_8.bin"
     private val floater7OnAsset = "ui_9.bin"
+
     private val glooTargetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/"
     private val avatarDir = "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/"
     private val filesDir = "/data/user/0/com.dts.freefiremax/files/"
     private val pdcacheName = "split_asset_pack_install_time.apk.pdcache"
     private val assetIndexerName = "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D"
+
     private lateinit var wm: WindowManager; private var panel: View? = null; private var bubble: View? = null
     private val prefs by lazy { getSharedPreferences("FloaterPrefs", MODE_PRIVATE) }
     private val gucciPrefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
+
     private val adminListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "allow_floater" && !gucciPrefs.getBoolean("allow_floater", true)) {
             Handler(Looper.getMainLooper()).post {
@@ -3286,8 +3408,10 @@ class FloaterOverlayService : Service() {
             }
         }
     }
+
     override fun onCreate() { super.onCreate(); gucciPrefs.registerOnSharedPreferenceChangeListener(adminListener) }
     override fun onBind(intent: Intent?): IBinder? = null
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!gucciPrefs.getBoolean("allow_floater", true)) {
             Toast.makeText(this, "🔒 Floater locked by Admin", Toast.LENGTH_SHORT).show(); stopSelf(); return START_NOT_STICKY
@@ -3302,7 +3426,9 @@ class FloaterOverlayService : Service() {
         if (panel == null && bubble == null) { try { showPanel() } catch (e: Exception) { Toast.makeText(this, "Draw Error: ${e.message}", Toast.LENGTH_LONG).show() } }
         return START_REDELIVER_INTENT
     }
+
     private fun overlayParams(w: Int, h: Int) = WindowManager.LayoutParams(w, h, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.START; x = 100; y = 200 }
+
     private fun showPanel() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val themedContext = ContextThemeWrapper(this, R.style.AppTheme)
@@ -3325,6 +3451,7 @@ class FloaterOverlayService : Service() {
         sw7.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f7_on", c).apply(); Thread { applyFloater(7, c) }.start() }
         panel = v; wm.addView(v, params)
     }
+
     private fun minimize() {
         panel?.let { runCatching { wm.removeView(it) } }; panel = null
         val b = LayoutInflater.from(this).inflate(R.layout.overlay_bubble, null); val params = overlayParams(120, 120)
@@ -3339,6 +3466,7 @@ class FloaterOverlayService : Service() {
         }
         bubble = b; wm.addView(b, params)
     }
+
     private fun setupDrag(handle: View, rootView: View, params: WindowManager.LayoutParams) {
         handle.setOnTouchListener(object : View.OnTouchListener {
             var initialX = 0; var initialY = 0; var initialTouchX = 0f; var initialTouchY = 0f
@@ -3351,48 +3479,48 @@ class FloaterOverlayService : Service() {
             }
         })
     }
+
     private fun close() { panel?.let { runCatching { wm.removeView(it) } }; panel = null; bubble?.let { runCatching { wm.removeView(it) } }; bubble = null; stopSelf() }
+
     private fun applyFloater(number: Int, on: Boolean) {
         if (number == 7) {
             val error = copyNoBackup(floater7OnAsset, pdcacheName, filesDir, on)
-            Handler(Looper.getMainLooper()).post { if (error == null) Toast.makeText(this, if (on) "✅ LOCATION Activated" else "✅ LOCATION Deactivated", Toast.LENGTH_SHORT).show() else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show() }
+            Handler(Looper.getMainLooper()).post {
+                if (error == null) Toast.makeText(this, if (on) "✅ LOCATION Activated" else "✅ LOCATION Deactivated", Toast.LENGTH_SHORT).show()
+                else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show()
+            }
             return
         }
         val onAsset = when(number) { 1 -> floater1OnAsset; 2 -> floater2OnAsset; 4 -> floater4OnAsset; 5 -> floater5OnAsset; 6 -> floater6OnAsset; else -> floater1OnAsset }
         val tag = when(number) { 1 -> "GUCCI DETECTOR"; 2 -> "GUCCI HS"; 4 -> "DRAG HS"; 5 -> "BODY HS"; 6 -> "MAGIC"; else -> "MOD" }
         val asset = if (on) onAsset else "ui_3.bin"
         val error = copyAssetToTarget(asset, assetIndexerName, avatarDir)
-        Handler(Looper.getMainLooper()).post { if (error == null) Toast.makeText(this, if (on) "✅ $tag Activated" else "✅ $tag Deactivated", Toast.LENGTH_SHORT).show() else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show() }
+        Handler(Looper.getMainLooper()).post {
+            if (error == null) Toast.makeText(this, if (on) "✅ $tag Activated" else "✅ $tag Deactivated", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show()
+        }
     }
-    private fun copyAssetToTarget(name: String, targetFileName: String, targetDir: String): String? {
-        try {
-            val dec = RemoteAssetHelper.getBytes(this, name) ?: return "Missing file: $name"
-            val tmp = File(cacheDir, name); tmp.writeBytes(dec)
-            val scriptFile = File(cacheDir, "paste.sh")
-            scriptFile.writeText("#!/system/bin/sh\nTARGET_DIR=\"$targetDir\"\nmkdir -p \"\${'$'}TARGET_DIR\"\nFULL_PATH=\"\${'$'}TARGET_DIR/$targetFileName\"\ncp -f \"${tmp.absolutePath}\" \"\${'$'}FULL_PATH\"\nchmod 777 \"\${'$'}FULL_PATH\"\nchcon --reference=\"\${'$'}TARGET_DIR\" \"\${'$'}FULL_PATH\" 2>/dev/null\necho \"PASTE_SUCCESSFUL\"")
-            val chmodP = ProcessBuilder("su", "-c", "chmod 777 " + scriptFile.absolutePath).start(); chmodP.waitFor()
-            val p = ProcessBuilder("su", "-mm", "-c", "sh " + scriptFile.absolutePath).redirectErrorStream(true).start()
-            val output = p.inputStream.bufferedReader().readText(); val code = p.waitFor(); tmp.delete(); scriptFile.delete()
-            return if (output.contains("PASTE_SUCCESSFUL") && code == 0) null else "Check Root. Output: $output"
-        } catch (e: Exception) { return e.message }
+
+    private fun copyAssetToTarget(assetName: String, targetFileName: String, targetDir: String): String? {
+        val dec = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
+        return PasteEngine.pasteBytes(this, dec, targetDir, targetFileName)
     }
+
     private fun copyNoBackup(assetName: String, targetName: String, targetDir: String, enable: Boolean): String? {
-        try {
-            val scriptFile = File(cacheDir, "nobackup_script.sh")
-            if (enable) {
-                val dec = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
-                val tmp = File(cacheDir, assetName); tmp.writeBytes(dec)
-                scriptFile.writeText("#!/system/bin/sh\nTARGET_DIR=\"$targetDir\"\nTARGET_FILE=\"\${'$'}TARGET_DIR/$targetName\"\nMOD_FILE=\"${tmp.absolutePath}\"\nmkdir -p \"\${'$'}TARGET_DIR\"\ncp -f \"\${'$'}MOD_FILE\" \"\${'$'}TARGET_FILE\"\nchmod 777 \"\${'$'}TARGET_FILE\"\nchcon --reference=\"\${'$'}TARGET_DIR\" \"\${'$'}TARGET_FILE\" 2>/dev/null\necho \"SUCCESS_ON\"")
-            } else {
-                scriptFile.writeText("#!/system/bin/sh\nTARGET_DIR=\"$targetDir\"\nTARGET_FILE=\"\${'$'}TARGET_DIR/$targetName\"\nif [ -f \"\${'$'}TARGET_FILE\" ]; then rm -f \"\${'$'}TARGET_FILE\"; fi\necho \"SUCCESS_OFF\"")
-            }
-            val chmodP = ProcessBuilder("su", "-c", "chmod 777 " + scriptFile.absolutePath).start(); chmodP.waitFor()
-            val p = ProcessBuilder("su", "-mm", "-c", "sh " + scriptFile.absolutePath).redirectErrorStream(true).start()
-            val output = p.inputStream.bufferedReader().readText(); val code = p.waitFor(); scriptFile.delete()
-            return if (output.contains("SUCCESS_") && code == 0) null else "Check Root. Output: $output"
-        } catch (e: Exception) { return e.message }
+        return if (enable) {
+            val dec = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
+            PasteEngine.pasteBytes(this, dec, targetDir, targetName)
+        } else {
+            PasteEngine.deleteFile(this, targetDir, targetName)
+        }
     }
-    override fun onDestroy() { try { gucciPrefs.unregisterOnSharedPreferenceChangeListener(adminListener) } catch (_: Exception) {}; panel?.let { runCatching { wm.removeView(it) } }; bubble?.let { runCatching { wm.removeView(it) } }; super.onDestroy() }
+
+    override fun onDestroy() {
+        try { gucciPrefs.unregisterOnSharedPreferenceChangeListener(adminListener) } catch (_: Exception) {}
+        panel?.let { runCatching { wm.removeView(it) } }
+        bubble?.let { runCatching { wm.removeView(it) } }
+        super.onDestroy()
+    }
 }
 EOF
 cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
@@ -6216,9 +6344,6 @@ import android.widget.RadioGroup
 import android.widget.Toast
 import androidx.appcompat.view.ContextThemeWrapper
 import com.google.android.material.materialswitch.MaterialSwitch
-import rikka.shizuku.Shizuku
-import java.io.File
-import java.util.UUID
 
 class GucciModsOverlayService : Service() {
     private val assetGucciOF    = "ui_10.bin"
@@ -6317,6 +6442,7 @@ class GucciModsOverlayService : Service() {
             else applyMode("offline", false)
         }
 
+        // 🚀 FIX: Selecting radio button should ONLY paste when Master Toggle is ON
         rg.setOnCheckedChangeListener { _, checkedId ->
             val mode = when (checkedId) {
                 R.id.rbModsOffline -> "offline"
@@ -6328,8 +6454,10 @@ class GucciModsOverlayService : Service() {
                 else -> "offline"
             }
             prefs.edit().putString("mods_mode", mode).apply()
-            if (swMaster.isChecked) applyMode(mode, true)
-            else applyMode("offline", false)
+            if (swMaster.isChecked) {
+                applyMode(mode, true)
+            }
+            // Master OFF hai to radio select karne par kuch paste nahi hoga
         }
 
         panel = v
@@ -6376,66 +6504,7 @@ class GucciModsOverlayService : Service() {
 
     private fun pasteToFileinfo(assetName: String): String? {
         val dec: ByteArray = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
-
-        // 1. Direct write without Root/Shizuku
-        try {
-            val targetFile = File(targetDir, targetFileName)
-            targetFile.parentFile?.mkdirs()
-            targetFile.writeBytes(dec)
-            try { targetFile.setReadable(true, false) } catch (_: Exception) {}
-            try { Runtime.getRuntime().exec(arrayOf("chmod", "777", targetFile.absolutePath)).waitFor() } catch (_: Exception) {}
-            if (targetFile.exists() && targetFile.length() > 0L) return null
-        } catch (_: Exception) {}
-
-        // 2. Shizuku
-        if (isShizukuAvailable()) {
-            try {
-                val tmpPath = "/data/local/tmp/.tmp_${UUID.randomUUID().toString().replace("-", "")}"
-                val p = shizukuProcess("cat > '$tmpPath'") ?: throw Exception("Shizuku write fail")
-                p.outputStream.write(dec); p.outputStream.close(); p.waitFor()
-                val fullTarget = "$targetDir$targetFileName"
-                val cmd = "mkdir -p '$targetDir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && rm -f '$tmpPath' && echo PASTE_OK"
-                val pr = shizukuProcess(cmd)
-                val out = pr?.inputStream?.bufferedReader()?.readText() ?: ""
-                pr?.waitFor()
-                if (out.contains("PASTE_OK")) return null
-            } catch (_: Exception) {}
-        }
-
-        // 3. Root
-        try {
-            val tmp = File(cacheDir, assetName)
-            tmp.writeBytes(dec)
-            val scriptFile = File(cacheDir, "paste_fileinfo.sh")
-            scriptFile.writeText("""
-                #!/system/bin/sh
-                TARGET_DIR="$targetDir"
-                mkdir -p "${'$'}TARGET_DIR"
-                FULL_PATH="${'$'}TARGET_DIR/$targetFileName"
-                cp -f "${tmp.absolutePath}" "${'$'}FULL_PATH"
-                chmod 777 "${'$'}FULL_PATH"
-                chcon --reference="${'$'}TARGET_DIR" "${'$'}FULL_PATH" 2>/dev/null
-                echo "PASTE_SUCCESSFUL"
-            """.trimIndent())
-            val chmodP = ProcessBuilder("su", "-c", "chmod 777 " + scriptFile.absolutePath).start(); chmodP.waitFor()
-            val pr = ProcessBuilder("su", "-mm", "-c", "sh " + scriptFile.absolutePath).redirectErrorStream(true).start()
-            val output = pr.inputStream.bufferedReader().readText(); val code = pr.waitFor()
-            tmp.delete(); scriptFile.delete()
-            if (output.contains("PASTE_SUCCESSFUL") && code == 0) return null
-            return "Root paste failed: $output"
-        } catch (e: Exception) { return "Direct/Shizuku/Root all failed: ${e.message}" }
-    }
-
-    private fun isShizukuAvailable(): Boolean = try {
-        Shizuku.pingBinder() && Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
-    } catch (_: Throwable) { false }
-
-    private fun shizukuProcess(cmd: String): Process? {
-        return try {
-            val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
-            m.isAccessible = true
-            m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as? Process
-        } catch (_: Throwable) { null }
+        return PasteEngine.pasteBytes(this, dec, targetDir, targetFileName)
     }
 
     private fun minimize() {
