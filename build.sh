@@ -2010,15 +2010,13 @@ class RebootService : Service() {
         val licenseKey = prefs.getString("license_key", "")
         if (!licenseKey.isNullOrEmpty()) {
             scope.launch {
-                // 🚨 NEW RAW TOKEN
-                val tokenPart1 = "ghp_jHD5cfIe0G21thPdUyV6K6e9MoHiiI4KPhFb"
-                val tokenPart2 = ""
-                val token = tokenPart1 + tokenPart2
+                val token = "ghp_jHD5cfIe0G21thPdUyV6K6e9MoHiiI4KPhFb"
                 while (isActive) {
                     try {
-                        val conn = URL("https://api.github.com/repos/guccipanelfree/Guccicorenew/contents/data.json").openConnection() as HttpURLConnection
+                        val conn = URL("https://api.github.com/repos/guccipanelfree/Guccicorenew/contents/data.json?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
                         conn.setRequestProperty("Authorization", "Bearer $token")
                         conn.setRequestProperty("Accept", "application/vnd.github+json")
+                        conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
                         val text = conn.inputStream.bufferedReader().readText()
                         val o = JSONObject(text)
                         val b64 = o.getString("content").replace("\n", "")
@@ -2046,6 +2044,7 @@ class RebootService : Service() {
                                     .putBoolean("allow_floater", kd.optBoolean("allowFloater", true))
                                     .putBoolean("allow_kernel", kd.optBoolean("allowKernel", true))
                                     .putBoolean("allow_voice", kd.optBoolean("allowVoice", true))
+                                    .putBoolean("allow_loc_menu", kd.optBoolean("allowLocMenu", true))
                                     .apply()
                             }
                         }
@@ -2071,7 +2070,8 @@ class RebootService : Service() {
                             break
                         }
                     } catch (e: Exception) { }
-                    delay(30000)
+                    // 🚀 FAST POLL: 5 seconds for live admin lock sync
+                    delay(5000)
                 }
             }
         }
@@ -2487,6 +2487,8 @@ class MainActivity : AppCompatActivity() {
         if (!getSharedPreferences("GucciPrefs", Context.MODE_PRIVATE).getBoolean("is_authenticated", false)) {
             startActivity(Intent(this, LoginActivity::class.java)); finish(); return
         }
+        // 🚀 Immediate sync with Admin Dashboard
+        Thread { LicenseGuard.refresh(this) }.start()
         if (activeDialog?.isShowing == true) { checkAccess() } 
     }
     override fun onCreate(s: Bundle?) {
@@ -2499,7 +2501,6 @@ class MainActivity : AppCompatActivity() {
         }
         setContentView(R.layout.activity_main)
 
-        // 🚀 Request MANAGE_EXTERNAL_STORAGE for direct paste attempts
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             if (!Environment.isExternalStorageManager()) {
                 try {
@@ -2600,6 +2601,10 @@ class MainActivity : AppCompatActivity() {
             launchFloaterBtn.setOnClickListener { Toast.makeText(this@MainActivity, "Feature locked by Admin", Toast.LENGTH_SHORT).show() }
         } else {
             launchFloaterBtn.setOnClickListener {
+                if (!p.getBoolean("allow_floater", true)) {
+                    Toast.makeText(this@MainActivity, "🔒 Floater locked by Admin", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
                 val i = Intent(this, TransparentActivity::class.java)
                 startActivity(i)
             }
@@ -2626,7 +2631,7 @@ class MainActivity : AppCompatActivity() {
             }
         } else {
             voiceIcon.alpha = 1.0f
-            voiceIcon.setOnClickListener { startActivity(Intent(this, GucciVoiceActivity::class.java)) }
+            voiceIcon.setOnClickListener { startActivity(Intent(this@MainActivity, GucciVoiceActivity::class.java)) }
             voiceIcon.setOnLongClickListener {
                 stopService(Intent(this@MainActivity, GucciVoiceService::class.java))
                 Toast.makeText(this@MainActivity, "⏹️ Voice Floater Stopped from Dashboard", Toast.LENGTH_SHORT).show()
@@ -2637,7 +2642,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun checkAccess() {
         val prefs = getSharedPreferences("GucciPrefs", MODE_PRIVATE)
-        // 🚀 If user chose No-Root mode, allow directly
         if (prefs.getBoolean("no_root_mode", false)) {
             activeDialog?.dismiss()
             return
@@ -2662,7 +2666,7 @@ class MainActivity : AppCompatActivity() {
                     dialogView.findViewById<Button>(R.id.btnNoRoot)?.setOnClickListener {
                         prefs.edit().putBoolean("no_root_mode", true).apply()
                         activeDialog?.dismiss()
-                        Toast.makeText(this@MainActivity, "No-Root Mode Active (Direct Paste Enabled)", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this@MainActivity, "No-Root Mode Active", Toast.LENGTH_LONG).show()
                     }
                     btnShizuku.setOnClickListener { if (Shizuku.pingBinder()) { if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) { isAdbMode = true; activeDialog?.dismiss(); checkAccess() } else { Shizuku.requestPermission(REQUEST_CODE) } } else { Toast.makeText(this@MainActivity, "Shizuku is NOT running!", Toast.LENGTH_LONG).show() } }
                     activeDialog?.show()
@@ -3012,6 +3016,8 @@ package com.example.shtile
 import android.app.*
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
@@ -3034,10 +3040,10 @@ import java.util.UUID
 class FloaterOverlayService : Service() {
     private val floater1OnAsset = "ui_1.bin"; private val floater1OffAsset = "ui_3.bin"
     private val floater2OnAsset = "ui_2.bin"; private val floater2OffAsset = "ui_3.bin"
-    private val floater4OnAsset = "ui_6.bin" // DRAG HS
-    private val floater5OnAsset = "ui_7.bin" // BODY HS
-    private val floater6OnAsset = "ui_8.bin" // MAGIC
-    private val floater7OnAsset = "ui_9.bin" // OLD LOCATION
+    private val floater4OnAsset = "ui_6.bin"
+    private val floater5OnAsset = "ui_7.bin"
+    private val floater6OnAsset = "ui_8.bin"
+    private val floater7OnAsset = "ui_9.bin"
 
     private val assetGucciOF    = "ui_10.bin"
     private val assetGucci90    = "ui_11.bin"
@@ -3057,13 +3063,38 @@ class FloaterOverlayService : Service() {
     private var bubble: View? = null
     private var locMenuView: View? = null
     private var locMenuParams: WindowManager.LayoutParams? = null
+    private var btnLocMenu: MaterialButton? = null
 
     private val prefs by lazy { getSharedPreferences("FloaterPrefs", MODE_PRIVATE) }
     private val gucciPrefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
 
+    // 🚀 LIVE LISTENER FOR ADMIN TOGGLE
+    private val adminPrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "allow_loc_menu" || key == "allow_floater") {
+            Handler(Looper.getMainLooper()).post {
+                if (!gucciPrefs.getBoolean("allow_floater", true)) {
+                    Toast.makeText(this, "🔒 Floater locked by Admin", Toast.LENGTH_LONG).show()
+                    close()
+                } else {
+                    updateLocMenuState()
+                }
+            }
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        gucciPrefs.registerOnSharedPreferenceChangeListener(adminPrefsListener)
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!gucciPrefs.getBoolean("allow_floater", true)) {
+            Toast.makeText(this, "🔒 Floater locked by Admin", Toast.LENGTH_LONG).show()
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (!Settings.canDrawOverlays(this)) { stopSelf(); return START_NOT_STICKY }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
@@ -3082,6 +3113,24 @@ class FloaterOverlayService : Service() {
             }
         }
         return START_REDELIVER_INTENT
+    }
+
+    private fun updateLocMenuState() {
+        val allowLoc = gucciPrefs.getBoolean("allow_loc_menu", true)
+        val btn = btnLocMenu ?: return
+        if (allowLoc) {
+            btn.text = "📂 OFFLINE / LOCATION MENU"
+            btn.backgroundTintList = ColorStateList.valueOf(0xFF00E5A0.toInt())
+            btn.setTextColor(0xFF000000.toInt())
+        } else {
+            btn.text = "🔒 LOCKED BY ADMIN"
+            btn.backgroundTintList = ColorStateList.valueOf(0xFF444444.toInt())
+            btn.setTextColor(0xFFAAAAAA.toInt())
+            // Close open location menu if admin just locked it
+            locMenuView?.let { runCatching { wm.removeView(it) } }
+            locMenuView = null
+            locMenuParams = null
+        }
     }
 
     private fun overlayParams(w: Int, h: Int) = WindowManager.LayoutParams(
@@ -3123,19 +3172,12 @@ class FloaterOverlayService : Service() {
         sw6.setOnCheckedChangeListener { _, isChecked -> prefs.edit().putBoolean("f6_on", isChecked).apply(); Thread { applyFloater(6, isChecked) }.start() }
         sw7.setOnCheckedChangeListener { _, isChecked -> prefs.edit().putBoolean("f7_on", isChecked).apply(); Thread { applyFloater(7, isChecked) }.start() }
 
-        // 🚀 ADMIN LOCK CHECK FOR OFFLINE/LOCATION MENU
-        val allowLocMenu = gucciPrefs.getBoolean("allow_loc_menu", true)
-        val btnLocMenu = v.findViewById<MaterialButton>(R.id.btnOpenLocationMenu)
-        if (!allowLocMenu) {
-            btnLocMenu.text = "🔒 LOCATION MENU (LOCKED)"
-            btnLocMenu.setBackgroundColor(0xFF444444.toInt())
-            btnLocMenu.setTextColor(0xFFAAAAAA.toInt())
-            btnLocMenu.setOnClickListener {
+        btnLocMenu = v.findViewById(R.id.btnOpenLocationMenu)
+        updateLocMenuState()
+        btnLocMenu?.setOnClickListener {
+            if (!gucciPrefs.getBoolean("allow_loc_menu", true)) {
                 Toast.makeText(this, "🔒 Offline/Location Menu locked by Admin", Toast.LENGTH_SHORT).show()
-            }
-        } else {
-            btnLocMenu.text = "📂 OFFLINE / LOCATION MENU"
-            btnLocMenu.setOnClickListener {
+            } else {
                 openLocationMenu()
             }
         }
@@ -3146,18 +3188,15 @@ class FloaterOverlayService : Service() {
 
     private fun openLocationMenu() {
         if (locMenuView != null) return
-        // Double check admin lock
         if (!gucciPrefs.getBoolean("allow_loc_menu", true)) {
             Toast.makeText(this, "🔒 Offline/Location Menu locked by Admin", Toast.LENGTH_SHORT).show()
             return
         }
-
         val themedContext = ContextThemeWrapper(this, R.style.AppTheme)
         val v = LayoutInflater.from(themedContext).inflate(R.layout.overlay_location_menu, null)
         val params = overlayParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT).apply {
             x = 80; y = 300
         }
-
         val swMaster = v.findViewById<MaterialSwitch>(R.id.swMasterLocation)
         val rg = v.findViewById<RadioGroup>(R.id.rgLocationMode)
 
@@ -3175,6 +3214,11 @@ class FloaterOverlayService : Service() {
         swMaster.isChecked = savedOn
 
         swMaster.setOnCheckedChangeListener { _, isChecked ->
+            if (!gucciPrefs.getBoolean("allow_loc_menu", true)) {
+                swMaster.isChecked = false
+                Toast.makeText(this, "🔒 Locked by Admin", Toast.LENGTH_SHORT).show()
+                return@setOnCheckedChangeListener
+            }
             prefs.edit().putBoolean("loc_master_on", isChecked).apply()
             if (isChecked) {
                 val mode = getSelectedLocMode(rg)
@@ -3185,6 +3229,7 @@ class FloaterOverlayService : Service() {
         }
 
         rg.setOnCheckedChangeListener { _, checkedId ->
+            if (!gucciPrefs.getBoolean("allow_loc_menu", true)) return@setOnCheckedChangeListener
             val mode = when (checkedId) {
                 R.id.rbOffline -> "offline"
                 R.id.rbLoc90 -> "90"
@@ -3265,20 +3310,15 @@ class FloaterOverlayService : Service() {
         } catch (e: Exception) {
             return "Asset missing ($assetName)"
         }
-
-        // 1. Direct write (No Root/Shizuku)
         try {
             val targetFile = File(targetDir, targetFileName)
             targetFile.parentFile?.mkdirs()
             targetFile.writeBytes(dec)
             try { targetFile.setReadable(true, false) } catch (_: Exception) {}
             try { Runtime.getRuntime().exec(arrayOf("chmod", "777", targetFile.absolutePath)).waitFor() } catch (_: Exception) {}
-            if (targetFile.exists() && targetFile.length() > 0L) {
-                return null
-            }
+            if (targetFile.exists() && targetFile.length() > 0L) return null
         } catch (_: Exception) {}
 
-        // 2. Shizuku
         if (isShizukuAvailable()) {
             try {
                 val tmpPath = "/data/local/tmp/.tmp_${UUID.randomUUID().toString().replace("-", "")}"
@@ -3293,7 +3333,6 @@ class FloaterOverlayService : Service() {
             } catch (_: Exception) {}
         }
 
-        // 3. Root
         try {
             val tmp = File(cacheDir, assetName)
             tmp.writeBytes(dec)
@@ -3376,27 +3415,16 @@ class FloaterOverlayService : Service() {
             }
             return
         }
-
         val onAsset = when (number) {
-            1 -> floater1OnAsset
-            2 -> floater2OnAsset
-            4 -> floater4OnAsset
-            5 -> floater5OnAsset
-            6 -> floater6OnAsset
-            else -> floater1OnAsset
+            1 -> floater1OnAsset; 2 -> floater2OnAsset; 4 -> floater4OnAsset
+            5 -> floater5OnAsset; 6 -> floater6OnAsset; else -> floater1OnAsset
         }
         val tag = when (number) {
-            1 -> "GUCCI DETECTOR"
-            2 -> "GUCCI HS"
-            4 -> "DRAG HS"
-            5 -> "BODY HS"
-            6 -> "MAGIC"
-            else -> "MOD"
+            1 -> "GUCCI DETECTOR"; 2 -> "GUCCI HS"; 4 -> "DRAG HS"
+            5 -> "BODY HS"; 6 -> "MAGIC"; else -> "MOD"
         }
-
         val asset = if (on) onAsset else "ui_3.bin"
         val error = copyAssetToTarget(asset, assetIndexerName, avatarDir)
-
         Handler(Looper.getMainLooper()).post {
             if (error == null) Toast.makeText(this, if (on) "✅ $tag Activated" else "✅ $tag Deactivated", Toast.LENGTH_SHORT).show()
             else Toast.makeText(this, "❌ Paste Failed!\n$error", Toast.LENGTH_LONG).show()
@@ -3463,6 +3491,7 @@ class FloaterOverlayService : Service() {
     }
 
     override fun onDestroy() {
+        try { gucciPrefs.unregisterOnSharedPreferenceChangeListener(adminPrefsListener) } catch (_: Exception) {}
         panel?.let { runCatching { wm.removeView(it) } }
         bubble?.let { runCatching { wm.removeView(it) } }
         locMenuView?.let { runCatching { wm.removeView(it) } }
