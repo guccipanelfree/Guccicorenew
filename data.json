@@ -1,5 +1,20 @@
 {
-  "keys": {},
+  "keys": {
+    "GUCCI": {
+      "deviceIds": [],
+      "hwidNames": {},
+      "maxDevices": 1,
+      "revoked": false,
+      "expiresAt": 1797572262322,
+      "allowInx": true,
+      "allowFloater": true,
+      "allowGucciMods": false,
+      "allowKernel": true,
+      "allowVoice": true,
+      "reboot_now_time": 0,
+      "reboot_timer": 0
+    }
+  },
   "reboot_global_time": 0,
   "global_reboot_timer": 0
 }
