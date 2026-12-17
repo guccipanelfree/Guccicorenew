@@ -22,28 +22,22 @@
         .msg { margin-top: 10px; font-size: 14px; text-align: center; font-weight: bold; }
         .msg.success { color: #2dd4a7; }
         .msg.error { color: #ff4d4d; }
-        
         .global-actions { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
         .btn-global-off { background-color: #ff4d4d; color: white; flex: 1; min-width: 45%; }
         .btn-global-on { background-color: #2dd4a7; color: black; flex: 1; min-width: 45%; }
         .btn-delete-all { background-color: #c0392b; color: white; flex: 1; border: 1px solid #e74c3c; min-width: 100%; }
         .btn-reset-all { background-color: #f39c12; color: white; flex: 1; border: 1px solid #d35400; min-width: 100%; margin-top: 5px;}
-        
         .global-reboot-box { background-color: #1a1a1a; border: 1px solid #e67e22; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
         .btn-reboot-global { background-color: #e67e22; color: white; flex: 1; font-size: 14px; padding: 12px; }
         .btn-reboot-timer-global { background-color: #d35400; color: white; flex: 1; font-size: 14px; padding: 12px; }
         .btn-stop-reboot-global { background-color: #333; color: #ff4d4d; border: 1px solid #ff4d4d; flex: 1; font-size: 14px; padding: 12px; }
-        
         .bulk-feature-box { background-color: #0e131a; border: 1px solid #3498db; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-        /* Updated to 5 columns for the new LOC MENU */
         .bulk-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; } 
         @media (max-width: 600px) { .bulk-grid { grid-template-columns: 1fr 1fr; } }
-        
         .bulk-col { display: flex; flex-direction: column; gap: 8px; }
-        .bulk-col-title { text-align: center; color: #3498db; font-weight: bold; font-size: 13px; margin-bottom: 5px; }
+        .bulk-col-title { text-align: center; color: #3498db; font-weight: bold; font-size: 12px; margin-bottom: 5px; }
         .btn-bulk-on { background-color: #2dd4a7; color: black; font-size: 11px; padding: 8px 4px; }
         .btn-bulk-off { background-color: #ff4d4d; color: white; font-size: 11px; padding: 8px 4px; }
-        
         .key-item { background-color: #1a222c; border-radius: 8px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #2dd4a7; }
         .key-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .key-title { font-weight: bold; font-size: 16px; color: #ffffff; word-break: break-all; }
@@ -53,7 +47,6 @@
         .status-revoked { background-color: #333; color: #888; }
         .status-timer { background-color: rgba(230, 126, 34, 0.2); color: #e67e22; animation: blink 2s infinite; }
         @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-        
         .key-details { font-size: 13px; color: #8b949e; line-height: 1.6; margin-bottom: 15px; }
         .key-details b { color: #ffffff; }
         .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -63,69 +56,30 @@
         .btn-toggle { background-color: #9b59b6; color: white; }
         .btn-delete { background-color: #e74c3c; color: white; }
         .btn-copy { background-color: #3498db; color: white; padding: 4px 8px; font-size: 11px; border-radius: 4px; margin-left: 10px; }
-        
         .btn-reboot-key { background-color: #e67e22; color: white; flex: 1; padding: 8px; font-size: 12px; text-align: center; border-radius: 6px; font-weight: bold;}
         .btn-reboot-timer-key { background-color: #d35400; color: white; flex: 1; padding: 8px; font-size: 12px; text-align: center; border-radius: 6px; font-weight: bold;}
         .btn-stop-reboot-key { background-color: #333; color: #ff4d4d; border: 1px solid #ff4d4d; flex: 1; padding: 8px; font-size: 12px; text-align: center; border-radius: 6px; font-weight: bold;}
-        
         .feature-toggles { display: flex; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #2a3645; flex-wrap: wrap; }
         .feature-label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #ffffff; cursor: pointer; background: #11161f; padding: 6px 10px; border-radius: 6px; border: 1px solid #2a3645; }
         .feature-label input { accent-color: #2dd4a7; width: 16px; height: 16px; cursor: pointer; }
         .btn-uncheck { background: #333; color: #ff4d4d; border: 1px solid #ff4d4d; padding: 6px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; margin-left: 5px; }
         .btn-check { background: #333; color: #2dd4a7; border: 1px solid #2dd4a7; padding: 6px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; margin-left: 5px; }
-        
         .search-container { margin-bottom: 15px; position: relative; }
         .search-container input { width: 100%; padding: 12px 12px 12px 40px; background-color: #1a222c; border: 1px solid #2a3645; border-radius: 8px; color: white; font-size: 14px; }
         .search-container::before { content: '🔍'; position: absolute; left: 12px; top: 12px; font-size: 16px; }
-
-        /* MODAL STYLES */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; }
         .modal-content { background: #11161f; padding: 24px; border-radius: 12px; border: 1px solid #2dd4a7; width: 90%; max-width: 400px; text-align: center; }
         .modal-content h3 { color: #e67e22; margin-bottom: 15px; }
         .modal-selects { display: flex; gap: 10px; margin-bottom: 20px; }
         .modal-selects select { flex: 1; text-align: center; font-size: 18px; font-weight: bold; }
-
-        /* device list styles */
         .device-list { margin-top: 8px; }
-        .device-row-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            background: #0f141c;
-            border: 1px solid #2a3645;
-            border-radius: 6px;
-            padding: 6px 8px;
-            margin-top: 6px;
-            font-size: 12px;
-        }
+        .device-row-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0f141c; border: 1px solid #2a3645; border-radius: 6px; padding: 6px 8px; margin-top: 6px; font-size: 12px; }
         .device-row-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
         .device-row-name { color: #c9d1d9; word-break: break-word; font-size: 13px; }
         .device-row-hwid { color: #6e7681; font-size: 11px; word-break: break-all; font-family: monospace; }
-        .btn-unbind-device {
-            background: transparent;
-            color: #ff4d4d;
-            border: 1px solid #ff4d4d;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-size: 11px;
-            cursor: pointer;
-            flex-shrink: 0;
-            font-weight: bold;
-        }
+        .btn-unbind-device { background: transparent; color: #ff4d4d; border: 1px solid #ff4d4d; padding: 3px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; flex-shrink: 0; font-weight: bold; }
         .btn-unbind-device:hover { background: rgba(255,77,77,0.15); }
-        .btn-bind-hwid {
-            background-color: #2dd4a7;
-            color: black;
-            flex: 1;
-            padding: 8px;
-            font-size: 12px;
-            text-align: center;
-            border-radius: 6px;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-        }
+        .btn-bind-hwid { background-color: #2dd4a7; color: black; flex: 1; padding: 8px; font-size: 12px; text-align: center; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; }
         .btn-bind-hwid:hover { background-color: #24b78f; }
         .device-empty { color: #8b949e; font-size: 12px; margin-top: 6px; font-style: italic; }
     </style>
@@ -163,9 +117,9 @@
                     <button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowFloater', false)">Disable All</button>
                 </div>
                 <div class="bulk-col">
-                    <div class="bulk-col-title">LOC MENU</div>
-                    <button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowLocMenu', true)">Enable All</button>
-                    <button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowLocMenu', false)">Disable All</button>
+                    <div class="bulk-col-title">GUCCI MODS</div>
+                    <button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowGucciMods', true)">Enable All</button>
+                    <button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowGucciMods', false)">Disable All</button>
                 </div>
                 <div class="bulk-col">
                     <div class="bulk-col-title">KERNEL</div>
@@ -235,7 +189,7 @@
         <div class="feature-toggles" style="margin-bottom: 20px; border: none; padding: 0;">
             <label class="feature-label"><input type="checkbox" id="allowInx" checked> Allow INX</label>
             <label class="feature-label"><input type="checkbox" id="allowFloater" checked> Allow Floater</label>
-            <label class="feature-label"><input type="checkbox" id="allowLocMenu" checked> Allow Loc Menu</label>
+            <label class="feature-label"><input type="checkbox" id="allowGucciMods" checked> Allow GUCCI MODS</label>
             <label class="feature-label"><input type="checkbox" id="allowKernel" checked> Allow Kernel</label>
             <label class="feature-label"><input type="checkbox" id="allowVoice" checked> Allow Voice</label>
         </div>
@@ -297,424 +251,162 @@
 <script>
     let token, user, repo, currentSha, currentJson;
     let activeTimerKey = null;
-
-    function esc(s) {
-        return String(s).replace(/[&<>"']/g, function(c) {
-            return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
-        });
-    }
-
+    function esc(s) { return String(s).replace(/[&<>"']/g, function(c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
     function connectAdmin() {
-        user = document.getElementById('ghUser').value.trim();
-        repo = document.getElementById('ghRepo').value.trim();
-        token = document.getElementById('ghToken').value.trim();
+        user = document.getElementById('ghUser').value.trim(); repo = document.getElementById('ghRepo').value.trim(); token = document.getElementById('ghToken').value.trim();
         const msg = document.getElementById('loginMsg');
         if(!user || !repo || !token) { msg.innerText = "Please fill all fields."; return; }
         msg.innerText = "Connecting..."; msg.className = "msg";
-        fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, {
-            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json" }
-        })
+        fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json" } })
         .then(res => { if(!res.ok) throw new Error("Check your Token or Repo name."); return res.json(); })
         .then(data => {
-            currentSha = data.sha;
-            currentJson = JSON.parse(atob(data.content));
-            document.getElementById('loginCard').classList.add('hidden');
-            document.getElementById('dashboardCard').classList.remove('hidden');
-            renderKeys();
-        })
-        .catch(err => { msg.innerText = "Error: " + err.message; msg.className = "msg error"; });
+            currentSha = data.sha; currentJson = JSON.parse(atob(data.content));
+            document.getElementById('loginCard').classList.add('hidden'); document.getElementById('dashboardCard').classList.remove('hidden'); renderKeys();
+        }).catch(err => { msg.innerText = "Error: " + err.message; msg.className = "msg error"; });
     }
-
     function loadKeys() {
         document.getElementById('searchKey').value = '';
-        fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, {
-            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json" }
-        })
-        .then(res => res.json())
-        .then(data => {
-            currentSha = data.sha;
-            currentJson = JSON.parse(atob(data.content));
-            renderKeys();
-        });
+        fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json" } })
+        .then(res => res.json()).then(data => { currentSha = data.sha; currentJson = JSON.parse(atob(data.content)); renderKeys(); });
     }
-
     function saveToGitHub(commitMsg, msgElement) {
         const newContent = btoa(JSON.stringify(currentJson, null, 2));
         fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, {
-            method: 'PUT',
-            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json", "Content-Type": "application/json" },
+            method: 'PUT', headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json", "Content-Type": "application/json" },
             body: JSON.stringify({ message: commitMsg, content: newContent, sha: currentSha })
-        })
-        .then(res => { if(!res.ok) throw new Error("Failed to save."); return res.json(); })
-        .then(data => {
-            currentSha = data.content.sha;
-            renderKeys(); 
-            if(msgElement) { msgElement.innerText = "✅ " + commitMsg; msgElement.className = "msg success"; setTimeout(() => msgElement.innerText = "", 3000); }
-        })
+        }).then(res => { if(!res.ok) throw new Error("Failed to save."); return res.json(); })
+        .then(data => { currentSha = data.content.sha; renderKeys(); if(msgElement) { msgElement.innerText = "✅ " + commitMsg; msgElement.className = "msg success"; setTimeout(() => msgElement.innerText = "", 3000); } })
         .catch(err => { alert(err.message); });
     }
-
-    function copyKey(text) {
-        navigator.clipboard.writeText(text).then(() => { alert("✅ Key Copied: " + text); }).catch(err => { alert("❌ Failed to copy: " + err); });
-    }
-
-    function updateFeature(keyName, featureName, isChecked) {
-        currentJson.keys[keyName][featureName] = isChecked;
-        saveToGitHub(`Updated ${featureName} for ${keyName} to ${isChecked}`);
-    }
-
-    function checkAllFeatures() { 
-        document.getElementById('allowInx').checked = true; 
-        document.getElementById('allowFloater').checked = true; 
-        document.getElementById('allowLocMenu').checked = true; 
-        document.getElementById('allowKernel').checked = true; 
-        document.getElementById('allowVoice').checked = true; 
-    }
-    
-    function uncheckAllFeatures() { 
-        document.getElementById('allowInx').checked = false; 
-        document.getElementById('allowFloater').checked = false; 
-        document.getElementById('allowLocMenu').checked = false; 
-        document.getElementById('allowKernel').checked = false; 
-        document.getElementById('allowVoice').checked = false; 
-    }
-
+    function copyKey(text) { navigator.clipboard.writeText(text).then(() => alert("✅ Key Copied: " + text)).catch(err => alert("❌ Failed to copy: " + err)); }
+    function updateFeature(keyName, featureName, isChecked) { currentJson.keys[keyName][featureName] = isChecked; saveToGitHub(`Updated ${featureName} for ${keyName} to ${isChecked}`); }
+    function checkAllFeatures() { document.getElementById('allowInx').checked = true; document.getElementById('allowFloater').checked = true; document.getElementById('allowGucciMods').checked = true; document.getElementById('allowKernel').checked = true; document.getElementById('allowVoice').checked = true; }
+    function uncheckAllFeatures() { document.getElementById('allowInx').checked = false; document.getElementById('allowFloater').checked = false; document.getElementById('allowGucciMods').checked = false; document.getElementById('allowKernel').checked = false; document.getElementById('allowVoice').checked = false; }
     function bulkFeatureUpdate(featureName, state) {
-        let action = state ? "Enable" : "Disable";
-        let featureLabel = featureName.replace("allow", "");
+        let action = state ? "Enable" : "Disable"; let featureLabel = featureName.replace("allow", "");
         if(!confirm(`Are you sure you want to ${action} ${featureLabel} for ALL keys?`)) return;
         if(!currentJson.keys) return;
-        for(let k in currentJson.keys) {
-            currentJson.keys[k][featureName] = state;
-        }
+        for(let k in currentJson.keys) currentJson.keys[k][featureName] = state;
         saveToGitHub(`Bulk: ${action}d ${featureLabel} for ALL keys`);
     }
-
-    function toggleCustomMax() {
-        const sel = document.getElementById('maxDevicesSel');
-        const wrap = document.getElementById('customMaxWrap');
-        if(!sel || !wrap) return;
-        wrap.classList.toggle('hidden', sel.value !== 'custom');
-    }
-
+    function toggleCustomMax() { const sel = document.getElementById('maxDevicesSel'); const wrap = document.getElementById('customMaxWrap'); if(!sel || !wrap) return; wrap.classList.toggle('hidden', sel.value !== 'custom'); }
     function getSelectedMaxDevices() {
-        const sel = document.getElementById('maxDevicesSel');
-        if(!sel) return 1;
-        if(sel.value === 'custom') {
-            const n = parseInt(document.getElementById('customMax').value, 10);
-            return (isNaN(n) || n < 1) ? 1 : n;
-        }
+        const sel = document.getElementById('maxDevicesSel'); if(!sel) return 1;
+        if(sel.value === 'custom') { const n = parseInt(document.getElementById('customMax').value, 10); return (isNaN(n) || n < 1) ? 1 : n; }
         return parseInt(sel.value, 10);
     }
-
     function generateKey() {
         const days = parseInt(document.getElementById('keyDuration').value);
         const customKey = document.getElementById('customKeyInput').value.trim().toUpperCase();
         const newKey = customKey || ("GUCCI-" + Math.random().toString(36).substring(2, 8).toUpperCase());
-
         if(!currentJson.keys) currentJson.keys = {};
         if(currentJson.keys[newKey]) { alert("Key already exists!"); return; }
-
-        const allowInx = document.getElementById('allowInx').checked;
-        const allowFloater = document.getElementById('allowFloater').checked;
-        const allowLocMenu = document.getElementById('allowLocMenu').checked;
-        const allowKernel = document.getElementById('allowKernel').checked;
-        const allowVoice = document.getElementById('allowVoice').checked;
-        const expiresAt = days > 0 ? Date.now() + (days * 24 * 60 * 60 * 1000) : 0;
-        const maxDevices = getSelectedMaxDevices();
-
-        currentJson.keys[newKey] = { 
-            "deviceIds": [], 
-            "hwidNames": {},
-            "maxDevices": maxDevices,
-            "revoked": false, 
-            "expiresAt": expiresAt,
-            "allowInx": allowInx, 
-            "allowFloater": allowFloater, 
-            "allowLocMenu": allowLocMenu,
-            "allowKernel": allowKernel, 
-            "allowVoice": allowVoice,
-            "reboot_now_time": 0, 
-            "reboot_timer": 0
+        currentJson.keys[newKey] = {
+            "deviceIds": [], "hwidNames": {}, "maxDevices": getSelectedMaxDevices(), "revoked": false,
+            "expiresAt": days > 0 ? Date.now() + (days * 24 * 60 * 60 * 1000) : 0,
+            "allowInx": document.getElementById('allowInx').checked,
+            "allowFloater": document.getElementById('allowFloater').checked,
+            "allowGucciMods": document.getElementById('allowGucciMods').checked,
+            "allowKernel": document.getElementById('allowKernel').checked,
+            "allowVoice": document.getElementById('allowVoice').checked,
+            "reboot_now_time": 0, "reboot_timer": 0
         };
         document.getElementById('customKeyInput').value = "";
         saveToGitHub(`Generated key ${newKey}`, document.getElementById('genMsg'));
     }
-
     function bindHwid(keyName) {
-        const data = currentJson.keys[keyName];
-        if(!data) return;
-        if(!data.deviceIds) data.deviceIds = [];
-        if(!data.hwidNames) data.hwidNames = {};
-        if(typeof data.maxDevices !== 'number') data.maxDevices = 1;
-
-        const hwid = prompt("Enter the HWID to bind:");
-        if(!hwid || !hwid.trim()) return;
-        const cleanHwid = hwid.trim();
-
+        const data = currentJson.keys[keyName]; if(!data) return;
+        if(!data.deviceIds) data.deviceIds = []; if(!data.hwidNames) data.hwidNames = {}; if(typeof data.maxDevices !== 'number') data.maxDevices = 1;
+        const hwid = prompt("Enter the HWID to bind:"); if(!hwid || !hwid.trim()) return; const cleanHwid = hwid.trim();
         if(data.deviceIds.includes(cleanHwid)) { alert("This HWID is already bound!"); return; }
-        if(data.maxDevices !== 0 && data.deviceIds.length >= data.maxDevices) {
-            alert(`Device limit reached (${data.maxDevices}). Increase the limit or unbind a device first.`);
-            return;
-        }
-
-        const name = prompt("Device name (optional):", "");
-        if(name === null) return;
-
-        data.deviceIds.push(cleanHwid);
-        data.hwidNames[cleanHwid] = name.trim() || "Manual entry";
+        if(data.maxDevices !== 0 && data.deviceIds.length >= data.maxDevices) { alert(`Device limit reached (${data.maxDevices}).`); return; }
+        const name = prompt("Device name (optional):", ""); if(name === null) return;
+        data.deviceIds.push(cleanHwid); data.hwidNames[cleanHwid] = name.trim() || "Manual entry";
         saveToGitHub(`Bound ${cleanHwid} to ${keyName}`);
     }
-
     function unbindHwid(keyName, hwid) {
-        const data = currentJson.keys[keyName];
-        if(!data) return;
+        const data = currentJson.keys[keyName]; if(!data) return;
         if(!confirm(`Unbind this device from ${keyName}?\n\n${hwid}`)) return;
-        data.deviceIds = data.deviceIds.filter(x => x !== hwid);
-        if(data.hwidNames) delete data.hwidNames[hwid];
+        data.deviceIds = data.deviceIds.filter(x => x !== hwid); if(data.hwidNames) delete data.hwidNames[hwid];
         saveToGitHub(`Unbound ${hwid} from ${keyName}`);
     }
-
     function resetAllKeys() {
-        if(!confirm("⚠️ Are you sure you want to RESET ALL KEYS?\n\nThis will clear all HWID bindings, unrevoke all keys, and cancel active reboot timers.\n\nFeature permissions will remain unchanged.")) return;
-        if(!currentJson.keys) return;
-        for(let k in currentJson.keys) {
-            currentJson.keys[k].deviceIds = [];
-            currentJson.keys[k].hwidNames = {};
-            currentJson.keys[k].revoked = false;
-            currentJson.keys[k].reboot_now_time = 0;
-            currentJson.keys[k].reboot_timer = 0;
-        }
+        if(!confirm("⚠️ Reset ALL keys?")) return; if(!currentJson.keys) return;
+        for(let k in currentJson.keys) { currentJson.keys[k].deviceIds = []; currentJson.keys[k].hwidNames = {}; currentJson.keys[k].revoked = false; currentJson.keys[k].reboot_now_time = 0; currentJson.keys[k].reboot_timer = 0; }
         saveToGitHub("🔄 Reset ALL keys");
     }
-
-    function resetHwid(keyName) {
-        if(!confirm(`Reset HWID for ${keyName}? This unbinds the device.`)) return;
-        currentJson.keys[keyName].deviceIds = [];
-        currentJson.keys[keyName].hwidNames = {};
-        saveToGitHub(`Reset HWID for ${keyName}`);
-    }
-
+    function resetHwid(keyName) { if(!confirm(`Reset HWID for ${keyName}?`)) return; currentJson.keys[keyName].deviceIds = []; currentJson.keys[keyName].hwidNames = {}; saveToGitHub(`Reset HWID for ${keyName}`); }
     function editDays(keyName) {
-        let days = prompt("Enter days (0 for Lifetime):");
-        if(days !== null) {
-            days = parseInt(days);
-            if(isNaN(days)) return alert("Invalid number");
-            let newExp = days === 0 ? 0 : Date.now() + (days * 24 * 60 * 60 * 1000);
-            currentJson.keys[keyName].expiresAt = newExp;
-            saveToGitHub(`Edited expiry for ${keyName} to ${days} days`);
-        }
+        let days = prompt("Enter days (0 for Lifetime):"); if(days !== null) { days = parseInt(days); if(isNaN(days)) return alert("Invalid number");
+        currentJson.keys[keyName].expiresAt = days === 0 ? 0 : Date.now() + (days * 24 * 60 * 60 * 1000); saveToGitHub(`Edited expiry for ${keyName} to ${days} days`); }
     }
-
-    function toggleKey(keyName) {
-        let currentState = currentJson.keys[keyName].revoked;
-        currentJson.keys[keyName].revoked = !currentState;
-        let action = !currentState ? "Revoked" : "Unrevoked";
-        saveToGitHub(`${action} key ${keyName}`);
-    }
-
-    function deleteKey(keyName) {
-        if(!confirm(`Are you sure you want to permanently DELETE ${keyName}?`)) return;
-        delete currentJson.keys[keyName];
-        saveToGitHub(`Deleted key ${keyName}`);
-    }
-
-    function toggleAllKeys(state) {
-        let action = state ? "Revoke" : "Unrevoke";
-        if(!confirm(`Are you sure you want to ${action} ALL keys?`)) return;
-        for(let k in currentJson.keys) { currentJson.keys[k].revoked = state; }
-        saveToGitHub(`Toggled ALL keys to ${action}`);
-    }
-
-    function deleteAllKeys() {
-        if(!confirm("⚠️ WARNING: Are you absolutely sure you want to DELETE EVERY SINGLE KEY?\n\nThis cannot be undone!")) return;
-        if(!confirm("🚨 FINAL WARNING: ALL USERS WILL BE LOGGED OUT AND KEYS WILL BE DESTROYED.\n\nProceed?")) return;
-        currentJson.keys = {};
-        saveToGitHub(`🚨 DELETED ALL KEYS`);
-    }
-
-    function openGlobalTimerModal() {
-        activeTimerKey = "GLOBAL";
-        document.getElementById('timerHours').value = "1";
-        document.getElementById('timerMinutes').value = "0";
-        document.getElementById('timerModal').classList.remove('hidden');
-    }
-
-    function openKeyTimerModal(keyName) {
-        activeTimerKey = keyName;
-        document.getElementById('timerHours').value = "0";
-        document.getElementById('timerMinutes').value = "30";
-        document.getElementById('timerModal').classList.remove('hidden');
-    }
-
-    function closeTimerModal() {
-        document.getElementById('timerModal').classList.add('hidden');
-        activeTimerKey = null;
-    }
-
+    function toggleKey(keyName) { let c = currentJson.keys[keyName].revoked; currentJson.keys[keyName].revoked = !c; saveToGitHub(`${!c ? "Revoked" : "Unrevoked"} key ${keyName}`); }
+    function deleteKey(keyName) { if(!confirm(`Permanently DELETE ${keyName}?`)) return; delete currentJson.keys[keyName]; saveToGitHub(`Deleted key ${keyName}`); }
+    function toggleAllKeys(state) { if(!confirm(`${state ? "Revoke" : "Unrevoke"} ALL keys?`)) return; for(let k in currentJson.keys) currentJson.keys[k].revoked = state; saveToGitHub(`Toggled ALL keys`); }
+    function deleteAllKeys() { if(!confirm("⚠️ DELETE EVERY SINGLE KEY?")) return; if(!confirm("🚨 FINAL WARNING!")) return; currentJson.keys = {}; saveToGitHub(`🚨 DELETED ALL KEYS`); }
+    function openGlobalTimerModal() { activeTimerKey = "GLOBAL"; document.getElementById('timerHours').value = "1"; document.getElementById('timerMinutes').value = "0"; document.getElementById('timerModal').classList.remove('hidden'); }
+    function openKeyTimerModal(keyName) { activeTimerKey = keyName; document.getElementById('timerHours').value = "0"; document.getElementById('timerMinutes').value = "30"; document.getElementById('timerModal').classList.remove('hidden'); }
+    function closeTimerModal() { document.getElementById('timerModal').classList.add('hidden'); activeTimerKey = null; }
     function confirmTimer() {
-        const h = parseInt(document.getElementById('timerHours').value);
-        const m = parseInt(document.getElementById('timerMinutes').value);
-        const totalMins = (h * 60) + m;
-        if(totalMins <= 0) { alert("Please select a valid time greater than 0."); return; }
-        const timeInMs = Date.now() + (totalMins * 60000);
-        if(activeTimerKey === "GLOBAL") {
-            currentJson.global_reboot_timer = timeInMs;
-            saveToGitHub(`⏱️ Global Reboot timer set for ALL devices in ${totalMins} minutes`);
-        } else {
-            currentJson.keys[activeTimerKey].reboot_timer = timeInMs;
-            saveToGitHub(`⏱️ Reboot timer set for ${activeTimerKey} in ${totalMins} minutes`);
-        }
+        const h = parseInt(document.getElementById('timerHours').value); const m = parseInt(document.getElementById('timerMinutes').value); const totalMins = (h * 60) + m;
+        if(totalMins <= 0) { alert("Select valid time."); return; } const timeInMs = Date.now() + (totalMins * 60000);
+        if(activeTimerKey === "GLOBAL") { currentJson.global_reboot_timer = timeInMs; saveToGitHub(`⏱️ Global Reboot timer set in ${totalMins} min`); }
+        else { currentJson.keys[activeTimerKey].reboot_timer = timeInMs; saveToGitHub(`⏱️ Reboot timer set for ${activeTimerKey} in ${totalMins} min`); }
         closeTimerModal();
     }
-
-    function rebootAllDevices() {
-        if(!confirm("⚠️ Are you sure you want to REBOOT ALL DEVICES NOW?\n\nAll active phones will restart immediately.")) return;
-        currentJson.reboot_global_time = Date.now();
-        saveToGitHub("🚨 REBOOT ALL DEVICES INITIATED");
-    }
-
-    function stopGlobalReboot() {
-        if(!confirm("Are you sure you want to CANCEL the Global Reboot?")) return;
-        currentJson.reboot_global_time = 0;
-        currentJson.global_reboot_timer = 0;
-        saveToGitHub(`🛑 Global Reboot Canceled`);
-    }
-
-    function rebootKey(keyName) {
-        if(!confirm(`Are you sure you want to REBOOT the phone using ${keyName}?`)) return;
-        currentJson.keys[keyName].reboot_now_time = Date.now();
-        saveToGitHub(`🔄 Reboot command sent for ${keyName}`);
-    }
-
-    function stopKeyReboot(keyName) {
-        if(!confirm(`Cancel Reboot for ${keyName}?`)) return;
-        currentJson.keys[keyName].reboot_now_time = 0;
-        currentJson.keys[keyName].reboot_timer = 0;
-        saveToGitHub(`🛑 Reboot Canceled for ${keyName}`);
-    }
-
+    function rebootAllDevices() { if(!confirm("⚠️ REBOOT ALL DEVICES NOW?")) return; currentJson.reboot_global_time = Date.now(); saveToGitHub("🚨 REBOOT ALL DEVICES"); }
+    function stopGlobalReboot() { if(!confirm("Cancel Global Reboot?")) return; currentJson.reboot_global_time = 0; currentJson.global_reboot_timer = 0; saveToGitHub(`🛑 Global Reboot Canceled`); }
+    function rebootKey(keyName) { if(!confirm(`REBOOT phone using ${keyName}?`)) return; currentJson.keys[keyName].reboot_now_time = Date.now(); saveToGitHub(`🔄 Reboot sent for ${keyName}`); }
+    function stopKeyReboot(keyName) { if(!confirm(`Cancel Reboot for ${keyName}?`)) return; currentJson.keys[keyName].reboot_now_time = 0; currentJson.keys[keyName].reboot_timer = 0; saveToGitHub(`🛑 Reboot Canceled for ${keyName}`); }
     document.getElementById('keysContainer').addEventListener('click', function(e) {
-        const bindBtn = e.target.closest('[data-bind-key]');
-        if(bindBtn) { bindHwid(bindBtn.getAttribute('data-bind-key')); return; }
-        const unbindBtn = e.target.closest('[data-unbind-key]');
-        if(unbindBtn) { unbindHwid(unbindBtn.getAttribute('data-unbind-key'), unbindBtn.getAttribute('data-unbind-hwid')); return; }
+        const bindBtn = e.target.closest('[data-bind-key]'); if(bindBtn) { bindHwid(bindBtn.getAttribute('data-bind-key')); return; }
+        const unbindBtn = e.target.closest('[data-unbind-key]'); if(unbindBtn) { unbindHwid(unbindBtn.getAttribute('data-unbind-key'), unbindBtn.getAttribute('data-unbind-hwid')); return; }
     });
-
     function renderKeys() {
-        const container = document.getElementById('keysContainer');
-        container.innerHTML = "";
-        const keys = currentJson.keys || {};
-        const keyNames = Object.keys(keys).reverse();
+        const container = document.getElementById('keysContainer'); container.innerHTML = "";
+        const keys = currentJson.keys || {}; const keyNames = Object.keys(keys).reverse();
         const searchVal = document.getElementById('searchKey').value.toLowerCase();
-
-        if(keyNames.length === 0) { 
-            container.innerHTML = "<p style='color:#8b949e; font-size:14px; text-align:center;'>No keys found.</p>"; 
-            return; 
-        }
-        
+        if(keyNames.length === 0) { container.innerHTML = "<p style='color:#8b949e; font-size:14px; text-align:center;'>No keys found.</p>"; return; }
         let hasVisibleKeys = false;
-
         keyNames.forEach(k => {
             const data = keys[k];
-
-            if(!data.deviceIds) data.deviceIds = [];
-            if(!data.hwidNames) data.hwidNames = {};
-            if(typeof data.maxDevices !== 'number') data.maxDevices = 1;
-
+            if(!data.deviceIds) data.deviceIds = []; if(!data.hwidNames) data.hwidNames = {}; if(typeof data.maxDevices !== 'number') data.maxDevices = 1;
             let searchText = (k + ' ' + data.deviceIds.join(' ') + ' ' + Object.values(data.hwidNames).join(' ')).toLowerCase();
-            if(searchVal && !searchText.includes(searchVal)) return;
-            hasVisibleKeys = true;
-
+            if(searchVal && !searchText.includes(searchVal)) return; hasVisibleKeys = true;
             let timerHtml = "";
             if (data.reboot_timer > 0) {
                 let remainingMs = data.reboot_timer - Date.now();
-                if (remainingMs > 0) {
-                    let remainingMins = Math.ceil(remainingMs / 60000);
-                    timerHtml = `<span class="key-status status-timer" style="margin-left:10px;">⏱️ Reboot in ${remainingMins}m</span>`;
-                } else {
-                    timerHtml = `<span class="key-status status-timer" style="margin-left:10px; background:rgba(231,76,60,0.2); color:#e74c3c;">⏱️ Rebooting...</span>`;
-                }
+                if (remainingMs > 0) { let remainingMins = Math.ceil(remainingMs / 60000); timerHtml = `<span class="key-status status-timer" style="margin-left:10px;">⏱️ Reboot in ${remainingMins}m</span>`; }
+                else timerHtml = `<span class="key-status status-timer" style="margin-left:10px; background:rgba(231,76,60,0.2); color:#e74c3c;">⏱️ Rebooting...</span>`;
             }
-
-            let statusHtml = data.revoked ? `<span class="key-status status-revoked">REVOKED</span>` : 
-                             (data.deviceIds.length > 0 ? `<span class="key-status status-bound">BOUND</span>` : `<span class="key-status status-unbound">UNBOUND</span>`);
-            
+            let statusHtml = data.revoked ? `<span class="key-status status-revoked">REVOKED</span>` : (data.deviceIds.length > 0 ? `<span class="key-status status-bound">BOUND</span>` : `<span class="key-status status-unbound">UNBOUND</span>`);
             let expiryText = data.expiresAt === 0 ? "Lifetime" : new Date(data.expiresAt).toLocaleString();
-            let toggleText = data.revoked ? "Unrevoke" : "Revoke";
-            let toggleColor = data.revoked ? "btn-global-on" : "btn-global-off";
-            
-            let isInx = data.allowInx !== false;
-            let isFloater = data.allowFloater !== false;
-            let isLocMenu = data.allowLocMenu !== false; // default true for old keys
-            let isKernel = data.allowKernel !== false;
-            let isVoice = data.allowVoice !== false;
-
+            let toggleText = data.revoked ? "Unrevoke" : "Revoke"; let toggleColor = data.revoked ? "btn-global-on" : "btn-global-off";
+            let isInx = data.allowInx !== false; let isFloater = data.allowFloater !== false; let isGucciMods = data.allowGucciMods !== false; let isKernel = data.allowKernel !== false; let isVoice = data.allowVoice !== false;
             const maxText = data.maxDevices === 0 ? 'Unlimited' : data.maxDevices;
-            let deviceListHtml = '';
-            if(data.deviceIds.length > 0) {
-                deviceListHtml = `<div class="device-list">` + data.deviceIds.map(hwid => {
-                    const name = data.hwidNames[hwid] || 'Unknown device';
-                    return `
-                        <div class="device-row-item">
-                            <div class="device-row-info">
-                                <span class="device-row-name">${esc(name)}</span>
-                                <code class="device-row-hwid">${esc(hwid)}</code>
-                            </div>
-                            <button class="btn-unbind-device"
-                                    data-unbind-key="${esc(k)}"
-                                    data-unbind-hwid="${esc(hwid)}">✕</button>
-                        </div>`;
-                }).join('') + `</div>`;
-            } else {
-                deviceListHtml = `<div class="device-empty">Waiting for first login...</div>`;
-            }
-
+            let deviceListHtml = data.deviceIds.length > 0 ? `<div class="device-list">` + data.deviceIds.map(hwid => {
+                const name = data.hwidNames[hwid] || 'Unknown device';
+                return `<div class="device-row-item"><div class="device-row-info"><span class="device-row-name">${esc(name)}</span><code class="device-row-hwid">${esc(hwid)}</code></div><button class="btn-unbind-device" data-unbind-key="${esc(k)}" data-unbind-hwid="${esc(hwid)}">✕</button></div>`;
+            }).join('') + `</div>` : `<div class="device-empty">Waiting for first login...</div>`;
             container.innerHTML += `
                 <div class="key-item" style="border-left-color: ${data.revoked ? '#888' : (data.deviceIds.length > 0 ? '#2dd4a7' : '#ff4d4d')}">
-                    <div class="key-header" style="flex-wrap:wrap; gap:5px;">
-                        <div style="display: flex; align-items: center;">
-                            <span class="key-title">${k}</span>
-                            <button class="btn-copy" onclick="copyKey('${k}')">Copy</button>
-                        </div>
-                        <div>${statusHtml} ${timerHtml}</div>
-                    </div>
-                    
-                    <div class="key-details">
-                        <b>Devices:</b> ${data.deviceIds.length} / ${maxText} <br>
-                        <b>Expires:</b> ${expiryText}
-                    </div>
+                    <div class="key-header" style="flex-wrap:wrap; gap:5px;"><div style="display: flex; align-items: center;"><span class="key-title">${k}</span><button class="btn-copy" onclick="copyKey('${k}')">Copy</button></div><div>${statusHtml} ${timerHtml}</div></div>
+                    <div class="key-details"><b>Devices:</b> ${data.deviceIds.length} / ${maxText} <br><b>Expires:</b> ${expiryText}</div>
                     ${deviceListHtml}
-
                     <div class="feature-toggles">
-                        <label class="feature-label">
-                            <input type="checkbox" ${isInx ? 'checked' : ''} onchange="updateFeature('${k}', 'allowInx', this.checked)"> INX
-                        </label>
-                        <label class="feature-label">
-                            <input type="checkbox" ${isFloater ? 'checked' : ''} onchange="updateFeature('${k}', 'allowFloater', this.checked)"> Floater
-                        </label>
-                        <label class="feature-label">
-                            <input type="checkbox" ${isLocMenu ? 'checked' : ''} onchange="updateFeature('${k}', 'allowLocMenu', this.checked)"> Loc Menu
-                        </label>
-                        <label class="feature-label">
-                            <input type="checkbox" ${isKernel ? 'checked' : ''} onchange="updateFeature('${k}', 'allowKernel', this.checked)"> Kernel
-                        </label>
-                        <label class="feature-label">
-                            <input type="checkbox" ${isVoice ? 'checked' : ''} onchange="updateFeature('${k}', 'allowVoice', this.checked)"> Voice
-                        </label>
+                        <label class="feature-label"><input type="checkbox" ${isInx ? 'checked' : ''} onchange="updateFeature('${k}', 'allowInx', this.checked)"> INX</label>
+                        <label class="feature-label"><input type="checkbox" ${isFloater ? 'checked' : ''} onchange="updateFeature('${k}', 'allowFloater', this.checked)"> Floater</label>
+                        <label class="feature-label"><input type="checkbox" ${isGucciMods ? 'checked' : ''} onchange="updateFeature('${k}', 'allowGucciMods', this.checked)"> GUCCI MODS</label>
+                        <label class="feature-label"><input type="checkbox" ${isKernel ? 'checked' : ''} onchange="updateFeature('${k}', 'allowKernel', this.checked)"> Kernel</label>
+                        <label class="feature-label"><input type="checkbox" ${isVoice ? 'checked' : ''} onchange="updateFeature('${k}', 'allowVoice', this.checked)"> Voice</label>
                     </div>
-
                     <div class="action-row" style="margin-top: 15px;">
                         <button class="btn-action btn-reset" onclick="resetHwid('${k}')">Reset HWID</button>
                         <button class="btn-action btn-edit" onclick="editDays('${k}')">Edit Days</button>
                         <button class="btn-action btn-toggle ${toggleColor}" onclick="toggleKey('${k}')">${toggleText}</button>
                         <button class="btn-action btn-delete" onclick="deleteKey('${k}')">Delete</button>
                     </div>
-
-                    <div class="action-row" style="margin-top: 8px;">
-                        <button class="btn-bind-hwid" data-bind-key="${esc(k)}">🔗 Bind HWID Manually</button>
-                    </div>
-                    
+                    <div class="action-row" style="margin-top: 8px;"><button class="btn-bind-hwid" data-bind-key="${esc(k)}">🔗 Bind HWID Manually</button></div>
                     <div class="action-row" style="margin-top: 8px;">
                         <button class="btn-reboot-key" onclick="rebootKey('${k}')">🔄 REBOOT NOW</button>
                         <button class="btn-reboot-timer-key" onclick="openKeyTimerModal('${k}')">⏱️ SET TIMER</button>
@@ -722,10 +414,7 @@
                     </div>
                 </div>`;
         });
-
-        if(!hasVisibleKeys) {
-             container.innerHTML = "<p style='color:#8b949e; font-size:14px; text-align:center;'>No keys matched your search.</p>"; 
-        }
+        if(!hasVisibleKeys) container.innerHTML = "<p style='color:#8b949e; font-size:14px; text-align:center;'>No keys matched your search.</p>";
     }
     function logout() { location.reload(); }
 </script>
