@@ -35,13 +35,14 @@
         .btn-stop-reboot-global { background-color: #333; color: #ff4d4d; border: 1px solid #ff4d4d; flex: 1; font-size: 14px; padding: 12px; }
         
         .bulk-feature-box { background-color: #0e131a; border: 1px solid #3498db; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-        .bulk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; } 
-        @media (max-width: 500px) { .bulk-grid { grid-template-columns: 1fr 1fr; } }
+        /* Updated to 5 columns for the new LOC MENU */
+        .bulk-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; } 
+        @media (max-width: 600px) { .bulk-grid { grid-template-columns: 1fr 1fr; } }
         
         .bulk-col { display: flex; flex-direction: column; gap: 8px; }
-        .bulk-col-title { text-align: center; color: #3498db; font-weight: bold; font-size: 14px; margin-bottom: 5px; }
-        .btn-bulk-on { background-color: #2dd4a7; color: black; }
-        .btn-bulk-off { background-color: #ff4d4d; color: white; }
+        .bulk-col-title { text-align: center; color: #3498db; font-weight: bold; font-size: 13px; margin-bottom: 5px; }
+        .btn-bulk-on { background-color: #2dd4a7; color: black; font-size: 11px; padding: 8px 4px; }
+        .btn-bulk-off { background-color: #ff4d4d; color: white; font-size: 11px; padding: 8px 4px; }
         
         .key-item { background-color: #1a222c; border-radius: 8px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #2dd4a7; }
         .key-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -84,7 +85,7 @@
         .modal-selects { display: flex; gap: 10px; margin-bottom: 20px; }
         .modal-selects select { flex: 1; text-align: center; font-size: 18px; font-weight: bold; }
 
-        /* ===== NEW: device list styles (added below, existing above untouched) ===== */
+        /* device list styles */
         .device-list { margin-top: 8px; }
         .device-row-item {
             display: flex;
@@ -162,6 +163,11 @@
                     <button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowFloater', false)">Disable All</button>
                 </div>
                 <div class="bulk-col">
+                    <div class="bulk-col-title">LOC MENU</div>
+                    <button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowLocMenu', true)">Enable All</button>
+                    <button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowLocMenu', false)">Disable All</button>
+                </div>
+                <div class="bulk-col">
                     <div class="bulk-col-title">KERNEL</div>
                     <button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowKernel', true)">Enable All</button>
                     <button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowKernel', false)">Disable All</button>
@@ -202,7 +208,6 @@
             </select>
         </div>
 
-        <!-- ===== NEW: MAX DEVICES SELECTOR ===== -->
         <div class="input-group">
             <label>Max Devices (For New Keys)</label>
             <select id="maxDevicesSel" onchange="toggleCustomMax()">
@@ -218,7 +223,6 @@
             <label>Custom Device Limit</label>
             <input type="text" id="customMax" value="2">
         </div>
-        <!-- ===== END NEW ===== -->
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <label style="color: #2dd4a7; font-weight: bold; margin: 0;">Select Features for NEW key:</label>
@@ -231,6 +235,7 @@
         <div class="feature-toggles" style="margin-bottom: 20px; border: none; padding: 0;">
             <label class="feature-label"><input type="checkbox" id="allowInx" checked> Allow INX</label>
             <label class="feature-label"><input type="checkbox" id="allowFloater" checked> Allow Floater</label>
+            <label class="feature-label"><input type="checkbox" id="allowLocMenu" checked> Allow Loc Menu</label>
             <label class="feature-label"><input type="checkbox" id="allowKernel" checked> Allow Kernel</label>
             <label class="feature-label"><input type="checkbox" id="allowVoice" checked> Allow Voice</label>
         </div>
@@ -293,7 +298,6 @@
     let token, user, repo, currentSha, currentJson;
     let activeTimerKey = null;
 
-    // ===== NEW HELPER: escape text for safe HTML insertion =====
     function esc(s) {
         return String(s).replace(/[&<>"']/g, function(c) {
             return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
@@ -362,6 +366,7 @@
     function checkAllFeatures() { 
         document.getElementById('allowInx').checked = true; 
         document.getElementById('allowFloater').checked = true; 
+        document.getElementById('allowLocMenu').checked = true; 
         document.getElementById('allowKernel').checked = true; 
         document.getElementById('allowVoice').checked = true; 
     }
@@ -369,6 +374,7 @@
     function uncheckAllFeatures() { 
         document.getElementById('allowInx').checked = false; 
         document.getElementById('allowFloater').checked = false; 
+        document.getElementById('allowLocMenu').checked = false; 
         document.getElementById('allowKernel').checked = false; 
         document.getElementById('allowVoice').checked = false; 
     }
@@ -384,7 +390,6 @@
         saveToGitHub(`Bulk: ${action}d ${featureLabel} for ALL keys`);
     }
 
-    // ===== NEW HELPERS: MAX DEVICES =====
     function toggleCustomMax() {
         const sel = document.getElementById('maxDevicesSel');
         const wrap = document.getElementById('customMaxWrap');
@@ -402,7 +407,6 @@
         return parseInt(sel.value, 10);
     }
 
-    // ===== RESTORED: generateKey() was missing in your file =====
     function generateKey() {
         const days = parseInt(document.getElementById('keyDuration').value);
         const customKey = document.getElementById('customKeyInput').value.trim().toUpperCase();
@@ -413,6 +417,7 @@
 
         const allowInx = document.getElementById('allowInx').checked;
         const allowFloater = document.getElementById('allowFloater').checked;
+        const allowLocMenu = document.getElementById('allowLocMenu').checked;
         const allowKernel = document.getElementById('allowKernel').checked;
         const allowVoice = document.getElementById('allowVoice').checked;
         const expiresAt = days > 0 ? Date.now() + (days * 24 * 60 * 60 * 1000) : 0;
@@ -420,12 +425,13 @@
 
         currentJson.keys[newKey] = { 
             "deviceIds": [], 
-            "hwidNames": {},                 // NEW
-            "maxDevices": maxDevices,        // NEW (0 = unlimited)
+            "hwidNames": {},
+            "maxDevices": maxDevices,
             "revoked": false, 
             "expiresAt": expiresAt,
             "allowInx": allowInx, 
             "allowFloater": allowFloater, 
+            "allowLocMenu": allowLocMenu,
             "allowKernel": allowKernel, 
             "allowVoice": allowVoice,
             "reboot_now_time": 0, 
@@ -435,7 +441,6 @@
         saveToGitHub(`Generated key ${newKey}`, document.getElementById('genMsg'));
     }
 
-    // ===== NEW: BIND / UNBIND HWID =====
     function bindHwid(keyName) {
         const data = currentJson.keys[keyName];
         if(!data) return;
@@ -470,7 +475,6 @@
         saveToGitHub(`Unbound ${hwid} from ${keyName}`);
     }
 
-    // ===== RESTORED: resetAllKeys() was broken in your file (paste-merge bug) =====
     function resetAllKeys() {
         if(!confirm("⚠️ Are you sure you want to RESET ALL KEYS?\n\nThis will clear all HWID bindings, unrevoke all keys, and cancel active reboot timers.\n\nFeature permissions will remain unchanged.")) return;
         if(!currentJson.keys) return;
@@ -529,7 +533,6 @@
         saveToGitHub(`🚨 DELETED ALL KEYS`);
     }
 
-    // --- MODAL TIMER LOGIC ---
     function openGlobalTimerModal() {
         activeTimerKey = "GLOBAL";
         document.getElementById('timerHours').value = "1";
@@ -565,7 +568,6 @@
         closeTimerModal();
     }
 
-    // --- REBOOT COMMANDS ---
     function rebootAllDevices() {
         if(!confirm("⚠️ Are you sure you want to REBOOT ALL DEVICES NOW?\n\nAll active phones will restart immediately.")) return;
         currentJson.reboot_global_time = Date.now();
@@ -592,7 +594,6 @@
         saveToGitHub(`🛑 Reboot Canceled for ${keyName}`);
     }
 
-    // ===== EVENT DELEGATION for new device buttons (safe with any HWID chars) =====
     document.getElementById('keysContainer').addEventListener('click', function(e) {
         const bindBtn = e.target.closest('[data-bind-key]');
         if(bindBtn) { bindHwid(bindBtn.getAttribute('data-bind-key')); return; }
@@ -617,17 +618,14 @@
         keyNames.forEach(k => {
             const data = keys[k];
 
-            // ===== NEW: default new fields for old keys =====
             if(!data.deviceIds) data.deviceIds = [];
             if(!data.hwidNames) data.hwidNames = {};
             if(typeof data.maxDevices !== 'number') data.maxDevices = 1;
 
-            // ===== SEARCH: also include device names =====
             let searchText = (k + ' ' + data.deviceIds.join(' ') + ' ' + Object.values(data.hwidNames).join(' ')).toLowerCase();
             if(searchVal && !searchText.includes(searchVal)) return;
             hasVisibleKeys = true;
 
-            // Timer display (unchanged logic)
             let timerHtml = "";
             if (data.reboot_timer > 0) {
                 let remainingMs = data.reboot_timer - Date.now();
@@ -648,10 +646,10 @@
             
             let isInx = data.allowInx !== false;
             let isFloater = data.allowFloater !== false;
+            let isLocMenu = data.allowLocMenu !== false; // default true for old keys
             let isKernel = data.allowKernel !== false;
             let isVoice = data.allowVoice !== false;
 
-            // ===== NEW: device list with names + unbind buttons =====
             const maxText = data.maxDevices === 0 ? 'Unlimited' : data.maxDevices;
             let deviceListHtml = '';
             if(data.deviceIds.length > 0) {
@@ -696,6 +694,9 @@
                             <input type="checkbox" ${isFloater ? 'checked' : ''} onchange="updateFeature('${k}', 'allowFloater', this.checked)"> Floater
                         </label>
                         <label class="feature-label">
+                            <input type="checkbox" ${isLocMenu ? 'checked' : ''} onchange="updateFeature('${k}', 'allowLocMenu', this.checked)"> Loc Menu
+                        </label>
+                        <label class="feature-label">
                             <input type="checkbox" ${isKernel ? 'checked' : ''} onchange="updateFeature('${k}', 'allowKernel', this.checked)"> Kernel
                         </label>
                         <label class="feature-label">
@@ -710,7 +711,6 @@
                         <button class="btn-action btn-delete" onclick="deleteKey('${k}')">Delete</button>
                     </div>
 
-                    <!-- NEW: Bind HWID button -->
                     <div class="action-row" style="margin-top: 8px;">
                         <button class="btn-bind-hwid" data-bind-key="${esc(k)}">🔗 Bind HWID Manually</button>
                     </div>
