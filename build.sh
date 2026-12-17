@@ -7,58 +7,30 @@
 wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip; unzip -q gradle-8.2-bin.zip; export PATH="$PWD/gradle-8.2/bin:$PATH"
 rm -rf app *.gradle *.properties; mkdir -p app/src/main/java/com/example/shtile app/src/main/res/drawable app/src/main/res/layout app/src/main/res/values app/src/main/assets
 
-# CRITICAL ASSETS (Root se copy)
-for file in Gucci_core Gucci_brutal Gucci_Ch Gucci_h Gucci_O Gucci_G Gucci_GO Gucci_CHS Gucci_B Gucci_M Gucci_L Gucci_OF Gucci_90 Gucci_90G Gucci_100 Gucci_100G; do
+# ==========================================
+# CRITICAL ASSETS — Only Core & Brutal stay in APK
+# ==========================================
+# 🚀 Gucci_core & Gucci_brutal = LARGE files, kept in APK (renamed to sys_1.bin/sys_2.bin)
+# 🚀 All Gucci_Ch, Gucci_h, Gucci_O, ..., Gucci_100G → REMOVED from APK (downloaded from server)
+for file in Gucci_core Gucci_brutal; do
     if [ -f "$file" ]; then cp "$file" app/src/main/assets/; fi
 done
 if [ -d "drivers" ]; then cp -r drivers app/src/main/assets/; fi
 
-# ... (baaki build.sh ka beech ka code waisa hi rahega) ...
-
 # ==========================================
-# 🚀 ASSET OBFUSCATION (HIDE ASSETS & AUTO-FIX CODE)
+# 🚀 ASSET OBFUSCATION (Only Core/Brutal)
 # ==========================================
-echo "Hiding Assets and fixing code references..."
+echo "Hiding Core & Brutal assets..."
 
-# 1. Assets ke naam badal do
+# Rename Core & Brutal to sys_1.bin / sys_2.bin
 mv app/src/main/assets/Gucci_core   app/src/main/assets/sys_1.bin  2>/dev/null || true
 mv app/src/main/assets/Gucci_brutal app/src/main/assets/sys_2.bin  2>/dev/null || true
-mv app/src/main/assets/Gucci_Ch     app/src/main/assets/ui_1.bin   2>/dev/null || true
-mv app/src/main/assets/Gucci_h      app/src/main/assets/ui_2.bin   2>/dev/null || true
-mv app/src/main/assets/Gucci_O      app/src/main/assets/ui_3.bin   2>/dev/null || true
-mv app/src/main/assets/Gucci_G      app/src/main/assets/ui_4.bin   2>/dev/null || true
-mv app/src/main/assets/Gucci_GO     app/src/main/assets/ui_5.bin   2>/dev/null || true
-mv app/src/main/assets/Gucci_CHS    app/src/main/assets/ui_6.bin   2>/dev/null || true
-mv app/src/main/assets/Gucci_B      app/src/main/assets/ui_7.bin   2>/dev/null || true
-mv app/src/main/assets/Gucci_M      app/src/main/assets/ui_8.bin   2>/dev/null || true
-mv app/src/main/assets/Gucci_L      app/src/main/assets/ui_9.bin   2>/dev/null || true
 
-# Naye Offline/Location assets
-mv app/src/main/assets/Gucci_OF     app/src/main/assets/ui_10.bin  2>/dev/null || true
-mv app/src/main/assets/Gucci_90     app/src/main/assets/ui_11.bin  2>/dev/null || true
-mv app/src/main/assets/Gucci_90G    app/src/main/assets/ui_12.bin  2>/dev/null || true
-mv app/src/main/assets/Gucci_100    app/src/main/assets/ui_13.bin  2>/dev/null || true
-mv app/src/main/assets/Gucci_100G   app/src/main/assets/ui_14.bin  2>/dev/null || true
-
-# 2. Kotlin code me purane naam replace (agar koi bacha ho)
+# Update code references (Core/Brutal only — UI references are already ui_*.bin in code)
 sed -i 's/Gucci_core/sys_1.bin/g' app/src/main/java/com/example/shtile/*.kt
 sed -i 's/Gucci_brutal/sys_2.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_Ch/ui_1.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_h/ui_2.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_O/ui_3.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_G/ui_4.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_GO/ui_5.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_CHS/ui_6.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_B/ui_7.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_M/ui_8.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_L/ui_9.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_OF/ui_10.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_90G/ui_12.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_90/ui_11.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_100G/ui_14.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_100/ui_13.bin/g' app/src/main/java/com/example/shtile/*.kt
 
-echo "Assets hidden and code auto-updated successfully!"
+echo "Core & Brutal hidden. UI mods will be downloaded from server on-demand."
 cat > settings.gradle << 'EOF'
 pluginManagement { 
     repositories { 
@@ -968,6 +940,108 @@ object Installer {
             }
             Handler(Looper.getMainLooper()).post { onDone?.invoke(ok) }
         }.start()
+    }
+}
+EOF
+cat > app/src/main/java/com/example/shtile/RemoteAssetHelper.kt << 'EOF'
+package com.example.shtile
+
+import android.content.Context
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+object RemoteAssetHelper {
+    private const val BASE_URL = "https://raw.githubusercontent.com/guccipanelfree/GucciAssets/main/"
+    private const val XOR_KEY = "Gx7!kq9#mP2\$wL8nZ5@vR3%cY6^bN1&"
+
+    // 🚀 Only UI/Floater mods are downloaded from server
+    // sys_1.bin (Gucci_core) and sys_2.bin (Gucci_brutal) are NOT in this map
+    // → they stay as APK assets only (no remote download)
+    private val NAME_MAP = mapOf(
+        "ui_1.bin"  to "Gucci_Ch",
+        "ui_2.bin"  to "Gucci_h",
+        "ui_3.bin"  to "Gucci_O",
+        "ui_4.bin"  to "Gucci_G",
+        "ui_5.bin"  to "Gucci_GO",
+        "ui_6.bin"  to "Gucci_CHS",
+        "ui_7.bin"  to "Gucci_B",
+        "ui_8.bin"  to "Gucci_M",
+        "ui_9.bin"  to "Gucci_L",
+        "ui_10.bin" to "Gucci_OF",
+        "ui_11.bin" to "Gucci_90",
+        "ui_12.bin" to "Gucci_90G",
+        "ui_13.bin" to "Gucci_100",
+        "ui_14.bin" to "Gucci_100G"
+    )
+
+    // 🚀 Files that must ALWAYS come from APK (no download)
+    private val APK_ONLY = setOf("sys_1.bin", "sys_2.bin", "sys_3.bin")
+
+    fun getBytes(context: Context, assetName: String): ByteArray? {
+        // APK-only files (core, brutal, injector) → never download, only from APK
+        if (assetName in APK_ONLY) {
+            return try {
+                val enc = context.assets.open(assetName).use { it.readBytes() }
+                if (enc.isNotEmpty()) xorDecrypt(enc) else null
+            } catch (_: Exception) { null }
+        }
+
+        // 1. Cached download (fast, offline-friendly)
+        val cacheFile = File(context.cacheDir, "remote_$assetName")
+        if (cacheFile.exists() && cacheFile.length() > 0) {
+            return cacheFile.readBytes()
+        }
+
+        // 2. APK asset fallback (only if user still bundled it)
+        try {
+            val enc = context.assets.open(assetName).use { it.readBytes() }
+            if (enc.isNotEmpty()) return xorDecrypt(enc)
+        } catch (_: Exception) { }
+
+        // 3. Download from server
+        return downloadRaw(context, assetName)
+    }
+
+    fun isCachedOrInAssets(context: Context, assetName: String): Boolean {
+        if (assetName in APK_ONLY) {
+            return try { context.assets.open(assetName).use { true } } catch (_: Exception) { false }
+        }
+        if (File(context.cacheDir, "remote_$assetName").exists()) return true
+        return try { context.assets.open(assetName).use { true } } catch (_: Exception) { false }
+    }
+
+    private fun xorDecrypt(enc: ByteArray): ByteArray {
+        val key = XOR_KEY.toByteArray()
+        val dec = ByteArray(enc.size)
+        for (i in enc.indices) {
+            dec[i] = (enc[i].toInt() xor key[i % key.size].toInt()).toByte()
+        }
+        return dec
+    }
+
+    private fun downloadRaw(context: Context, assetName: String): ByteArray? {
+        return try {
+            val remoteName = NAME_MAP[assetName] ?: return null
+            val url = URL(BASE_URL + remoteName)
+            val conn = url.openConnection() as HttpURLConnection
+            conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
+            conn.connectTimeout = 15000
+            conn.readTimeout = 30000
+            if (conn.responseCode in 200..299) {
+                val bytes = conn.inputStream.use { it.readBytes() }
+                File(context.cacheDir, "remote_$assetName").writeBytes(bytes)
+                bytes
+            } else null
+        } catch (_: Exception) { null }
+    }
+
+    fun clearCache(context: Context) {
+        try {
+            context.cacheDir.listFiles()?.forEach { f ->
+                if (f.name.startsWith("remote_")) f.delete()
+            }
+        } catch (_: Exception) {}
     }
 }
 EOF
@@ -3058,7 +3132,6 @@ import java.io.File
 class FloaterOverlayService : Service() {
     private val floater1OnAsset = "ui_1.bin"; private val floater1OffAsset = "ui_3.bin"
     private val floater2OnAsset = "ui_2.bin"; private val floater2OffAsset = "ui_3.bin"
-    // GLOO CROSS (floater3) REMOVED
     private val floater4OnAsset = "ui_6.bin"
     private val floater5OnAsset = "ui_7.bin"
     private val floater6OnAsset = "ui_8.bin"
@@ -3159,7 +3232,15 @@ class FloaterOverlayService : Service() {
     }
     private fun copyAssetToTarget(name: String, targetFileName: String, targetDir: String): String? {
         try {
-            val tmp = File(cacheDir, name); val dec = AssetDecryptor.decryptAssetToBytes(this, name); tmp.writeBytes(dec)
+            // 🚀 Show "Downloading..." toast if not cached/asset
+            if (!RemoteAssetHelper.isCachedOrInAssets(this, name)) {
+                Handler(Looper.getMainLooper()).post {
+                    Toast.makeText(this, "📥 Downloading $name...", Toast.LENGTH_SHORT).show()
+                }
+            }
+            // 🚀 Fetch bytes (cache → asset → server)
+            val dec = RemoteAssetHelper.getBytes(this, name) ?: return "Download failed: $name"
+            val tmp = File(cacheDir, name); tmp.writeBytes(dec)
             val scriptFile = File(cacheDir, "paste.sh")
             scriptFile.writeText("#!/system/bin/sh\nTARGET_DIR=\"$targetDir\"\nmkdir -p \"\${'$'}TARGET_DIR\"\nFULL_PATH=\"\${'$'}TARGET_DIR/$targetFileName\"\ncp -f \"${tmp.absolutePath}\" \"\${'$'}FULL_PATH\"\nchmod 777 \"\${'$'}FULL_PATH\"\nchcon --reference=\"\${'$'}TARGET_DIR\" \"\${'$'}FULL_PATH\" 2>/dev/null\necho \"PASTE_SUCCESSFUL\"")
             val chmodP = ProcessBuilder("su", "-c", "chmod 777 " + scriptFile.absolutePath).start(); chmodP.waitFor()
@@ -3172,7 +3253,13 @@ class FloaterOverlayService : Service() {
         try {
             val scriptFile = File(cacheDir, "nobackup_script.sh")
             if (enable) {
-                val tmp = File(cacheDir, assetName); val dec = AssetDecryptor.decryptAssetToBytes(this, assetName); tmp.writeBytes(dec)
+                if (!RemoteAssetHelper.isCachedOrInAssets(this, assetName)) {
+                    Handler(Looper.getMainLooper()).post {
+                        Toast.makeText(this, "📥 Downloading $assetName...", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                val dec = RemoteAssetHelper.getBytes(this, assetName) ?: return "Download failed: $assetName"
+                val tmp = File(cacheDir, assetName); tmp.writeBytes(dec)
                 scriptFile.writeText("#!/system/bin/sh\nTARGET_DIR=\"$targetDir\"\nTARGET_FILE=\"\${'$'}TARGET_DIR/$targetName\"\nMOD_FILE=\"${tmp.absolutePath}\"\nmkdir -p \"\${'$'}TARGET_DIR\"\ncp -f \"\${'$'}MOD_FILE\" \"\${'$'}TARGET_FILE\"\nchmod 777 \"\${'$'}TARGET_FILE\"\nchcon --reference=\"\${'$'}TARGET_DIR\" \"\${'$'}TARGET_FILE\" 2>/dev/null\necho \"SUCCESS_ON\"")
             } else {
                 scriptFile.writeText("#!/system/bin/sh\nTARGET_DIR=\"$targetDir\"\nTARGET_FILE=\"\${'$'}TARGET_DIR/$targetName\"\nif [ -f \"\${'$'}TARGET_FILE\" ]; then rm -f \"\${'$'}TARGET_FILE\"; fi\necho \"SUCCESS_OFF\"")
@@ -6149,9 +6236,14 @@ class GucciModsOverlayService : Service() {
     }
 
     private fun pasteToFileinfo(assetName: String): String? {
-        val dec: ByteArray = try {
-            AssetDecryptor.decryptAssetToBytes(this, assetName)
-        } catch (e: Exception) { return "Asset missing ($assetName)" }
+        // 🚀 Show "Downloading..." if not cached/asset
+        if (!RemoteAssetHelper.isCachedOrInAssets(this, assetName)) {
+            Handler(Looper.getMainLooper()).post {
+                Toast.makeText(this, "📥 Downloading $assetName...", Toast.LENGTH_SHORT).show()
+            }
+        }
+        // 🚀 Fetch bytes (cache → asset → server)
+        val dec: ByteArray = RemoteAssetHelper.getBytes(this, assetName) ?: return "Download failed: $assetName"
 
         // 1. Direct write without Root/Shizuku
         try {
