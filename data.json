@@ -49,7 +49,9 @@
       "reboot_timer": 0
     },
     "SUMIT": {
-      "deviceIds": [],
+      "deviceIds": [
+        "ab527c5adbe03501InfinixX6873InfinixInfinixX6873mt6897InfinixX6873X6873INunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
