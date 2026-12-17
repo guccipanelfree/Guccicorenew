@@ -8,24 +8,27 @@ wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip; unzip -q g
 rm -rf app *.gradle *.properties; mkdir -p app/src/main/java/com/example/shtile app/src/main/res/drawable app/src/main/res/layout app/src/main/res/values app/src/main/assets
 
 # ==========================================
-# CRITICAL ASSETS — Sirf Core & Brutal APK me
 # ==========================================
+# CRITICAL ASSETS — Only Core & Brutal in APK
+# ==========================================
+echo "Copying Core & Brutal to assets..."
+mkdir -p app/src/main/assets
+
 for file in Gucci_core Gucci_brutal; do
-    if [ -f "$file" ]; then cp "$file" app/src/main/assets/; fi
+    if [ -f "$file" ]; then
+        cp "$file" app/src/main/assets/
+        echo "✅ Copied: $file"
+    else
+        echo "⚠️ Missing: $file"
+    fi
 done
-if [ -d "drivers" ]; then cp -r drivers app/src/main/assets/; fi
+[ -d "drivers" ] && cp -r drivers app/src/main/assets/ && echo "✅ Copied: drivers/"
 
-# ==========================================
-# 🚀 ASSET OBFUSCATION (Only Core & Brutal)
-# ==========================================
-echo "Hiding Core & Brutal assets..."
-mv app/src/main/assets/Gucci_core   app/src/main/assets/sys_1.bin  2>/dev/null || true
-mv app/src/main/assets/Gucci_brutal app/src/main/assets/sys_2.bin  2>/dev/null || true
+# Rename to sys_1.bin / sys_2.bin (before encryption step runs later)
+mv app/src/main/assets/Gucci_core   app/src/main/assets/sys_1.bin 2>/dev/null || true
+mv app/src/main/assets/Gucci_brutal app/src/main/assets/sys_2.bin 2>/dev/null || true
 
-sed -i 's/Gucci_core/sys_1.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_brutal/sys_2.bin/g' app/src/main/java/com/example/shtile/*.kt
-
-echo "Core & Brutal hidden. UI files server se download honge."
+echo "Core & Brutal ready in assets as sys_1.bin / sys_2.bin"
 cat > settings.gradle << 'EOF'
 pluginManagement { 
     repositories { 
@@ -5896,7 +5899,6 @@ import java.net.URI
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.cert.X509Certificate
-import javax.net.ssl.X509TrustManager
 
 object SecurityUtils {
 
@@ -5924,9 +5926,8 @@ object SecurityUtils {
         return true
     }
 
-    // 🚀 Called before every network request (VPN allowed, Capture/Proxy blocked)
     fun isNetworkSafe(context: Context): Boolean {
-        if (isProxyActive()) return false
+        if (isProxyActive(context)) return false
         if (isCaptureAppInstalled(context)) return false
         if (hasCaptureCAInstalled()) return false
         return true
@@ -5973,10 +5974,9 @@ object SecurityUtils {
         return false
     }
 
-    // 🚀 Only HTTP Proxy block (VPN/TUN allowed for normal users)
-    private fun isProxyActive(): Boolean {
+    private fun isProxyActive(context: Context): Boolean {
         try {
-            val globalProxy = Settings.Global.getString(android.app.ActivityThread.currentApplication().contentResolver, Settings.Global.HTTP_PROXY)
+            val globalProxy = Settings.Global.getString(context.contentResolver, Settings.Global.HTTP_PROXY)
             if (!globalProxy.isNullOrBlank() && globalProxy != ":0") return true
         } catch (_: Exception) {}
         for (p in listOf("http.proxyHost", "https.proxyHost", "http.proxyPort", "https.proxyPort")) {
