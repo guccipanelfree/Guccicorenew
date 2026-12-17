@@ -70,6 +70,7 @@ cat > gradle.properties << 'EOF'
 android.useAndroidX=true
 android.nonTransitiveRClass=true
 org.gradle.jvmargs=-Xmx2048m
+android.enableR8.fullMode=true
 
 # 🚀 RESOURCE OBFUSCATION: Hides image names and resource IDs
 android.enableResourceOptimizations=true
@@ -157,20 +158,56 @@ dependencies {
 }
 EOF
 cat > app/proguard-rules.pro << 'EOF'
-# 🚨 CRITICAL: In classes ko R8 se 100% bachana hai (Audio injection ke liye)
+# 🚀 Keep only reflection/manifest-required classes
 -keep class com.example.shtile.ShellInjector { *; }
--keep class com.example.shtile.AudioRouter { *; }
--keep class com.example.shtile.SecurityUtils { *; }
 -keep class com.example.shtile.MainActivity { *; }
+-keep class com.example.shtile.LoginActivity { *; }
+-keep class com.example.shtile.CoreTerminalActivity { *; }
+-keep class com.example.shtile.FloaterOverlayService { *; }
+-keep class com.example.shtile.GucciModsOverlayService { *; }
+-keep class com.example.shtile.TransparentActivity { *; }
+-keep class com.example.shtile.TransparentModsActivity { *; }
+-keep class com.example.shtile.GucciVoiceService { *; }
+-keep class com.example.shtile.TransparentVoiceActivity { *; }
+-keep class com.example.shtile.GucciVoiceActivity { *; }
+-keep class com.example.shtile.TerminalActivity { *; }
+-keep class com.example.shtile.HideAppsActivity { *; }
+-keep class com.example.shtile.DriverLoaderActivity { *; }
+-keep class com.example.shtile.ClearReportActivity { *; }
+-keep class com.example.shtile.PackageReceiver { *; }
+-keep class com.example.shtile.SafeTileService { *; }
+-keep class com.example.shtile.BrutalTileService { *; }
+-keep class com.example.shtile.FocusTileService { *; }
+-keep class com.example.shtile.PayTileService { *; }
+-keep class com.example.shtile.FloaterTileService { *; }
+-keep class com.example.shtile.GucciModsTileService { *; }
+-keep class com.example.shtile.GucciVoicesTileService { *; }
+-keep class com.example.shtile.RunnerService { *; }
+-keep class com.example.shtile.RebootService { *; }
+-keep class com.example.shtile.TimerService { *; }
 
-# Shizuku Protect
+# Shizuku
 -keep class rikka.shizuku.** { *; }
 -dontwarn rikka.shizuku.**
 
-# Standard Android
--keepattributes *Annotation*
--keepclassmembers class * {
-    @android.webkit.JavascriptInterface <methods>;
+# Keep Kotlin metadata? Remove for harder reverse
+-dontwarn kotlin.**
+-dontwarn kotlinx.**
+
+# Obfuscation aggressive
+-repackageclasses 'a'
+-allowaccessmodification
+-renamesourcefileattribute Source
+-keepattributes Signature, InnerClasses, EnclosingMethod
+
+# 🚀 Strip all Log calls in release
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+    public static int w(...);
+    public static int e(...);
+    public static int wtf(...);
 }
 EOF
 cat > app/src/main/AndroidManifest.xml << 'EOF'
@@ -193,7 +230,7 @@ cat > app/src/main/AndroidManifest.xml << 'EOF'
 <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
-<application android:allowBackup="true" android:requestLegacyExternalStorage="true" android:label="@string/app_name" android:icon="@drawable/ic_app_icon" android:theme="@style/AppTheme" android:networkSecurityConfig="@xml/network_security_config">
+<application android:allowBackup="false" android:fullBackupContent="false" android:usesCleartextTraffic="false" android:requestLegacyExternalStorage="true" android:label="@string/app_name" android:icon="@drawable/ic_app_icon" android:theme="@style/AppTheme" android:networkSecurityConfig="@xml/network_security_config">
 <activity android:name=".LoginActivity" android:exported="true" android:launchMode="singleTop"/>
 <activity android:name=".MainActivity" android:exported="false"/>
 <activity android:name=".HideAppsActivity" android:exported="false"/>
@@ -232,8 +269,11 @@ mkdir -p app/src/main/res/xml
 cat > app/src/main/res/xml/network_security_config.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- System default trust store use hoga -->
-    <!-- Baad me SSL pinning add kar sakte ho jab cert hash ready ho -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
 </network-security-config>
 EOF
 cat > app/src/main/res/values/styles.xml << 'EOF'
@@ -944,13 +984,10 @@ package com.example.shtile
 import android.content.Context
 import android.util.Base64
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 
 object RemoteAssetHelper {
     private const val BASE_URL = "https://raw.githubusercontent.com/guccipanelfree/Guccicorenew/main/"
 
-    // 🚀 Base64 encoded names taaki build.sh ka sed inko touch na kare
     private val NAME_MAP: Map<String, String> by lazy {
         mapOf(
             "ui_1.bin"  to dec("R3VjY2lfQ2g="),        // Gucci_Ch
@@ -999,17 +1036,11 @@ object RemoteAssetHelper {
     private fun downloadRaw(context: Context, assetName: String): ByteArray? {
         return try {
             val remoteName = NAME_MAP[assetName] ?: return null
-            val url = URL(BASE_URL + remoteName + "?t=" + System.currentTimeMillis())
-            val conn = url.openConnection() as HttpURLConnection
-            conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
-            conn.connectTimeout = 15000
-            conn.readTimeout = 30000
-            if (conn.responseCode in 200..299) {
-                val bytes = conn.inputStream.use { it.readBytes() }
-                if (bytes.isNotEmpty()) {
-                    File(context.cacheDir, "remote_$assetName").writeBytes(bytes)
-                    return bytes
-                }
+            val url = BASE_URL + remoteName + "?t=" + System.currentTimeMillis()
+            val bytes = SecureHttp.downloadBytes(context, url) ?: return null
+            if (bytes.isNotEmpty()) {
+                File(context.cacheDir, "remote_$assetName").writeBytes(bytes)
+                return bytes
             }
             null
         } catch (_: Exception) { null }
@@ -1021,6 +1052,152 @@ object RemoteAssetHelper {
                 if (f.name.startsWith("remote_")) f.delete()
             }
         } catch (_: Exception) {}
+    }
+}
+EOF
+cat > app/src/main/java/com/example/shtile/SecureHttp.kt << 'EOF'
+package com.example.shtile
+
+import android.content.Context
+import android.util.Base64
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.SocketAddress
+import java.net.URI
+import java.security.KeyStore
+import java.security.cert.CertificateException
+import java.security.cert.X509Certificate
+import java.util.concurrent.TimeUnit
+import javax.net.ssl.HostnameVerifier
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
+
+object SecureHttp {
+
+    private val t1 = "Z2hwX2pIVDVjZkllMEcyMXRoUGRVeVY2SzZlOU1vSGlpSTRLUHhGYg"
+    private val t2 = ""
+    private val t3 = ""
+
+    fun getToken(): String = String(Base64.decode(t1 + t2 + t3, Base64.DEFAULT)).trim()
+
+    private val ALLOWED_HOSTS = setOf("api.github.com", "raw.githubusercontent.com")
+
+    private val FORBIDDEN_CA_WORDS = listOf(
+        "REQABLE", "HTTPCANARY", "CHARLES", "FIDDLER", "MITM", "BURP",
+        "PORTSWIGGER", "PROXYMAN", "ANYPROXY", "WHISTLE", "PCAPDROID"
+    )
+
+    private val ALLOWED_ISSUERS = listOf(
+        "DIGICERT", "SECTIGO", "LET'S ENCRYPT", "ISRG",
+        "GLOBAL SIGN", "GLOBALSIGN", "ENTRUST", "AMAZON",
+        "GOOGLE TRUST", "GTS CA"
+    )
+
+    private val client: OkHttpClient by lazy { buildClient() }
+
+    private fun buildClient(): OkHttpClient {
+        val defaultTmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+        defaultTmf.init(null as KeyStore?)
+        val defaultTm = defaultTmf.trustManagers.filterIsInstance<X509TrustManager>().first()
+
+        val strictTm = object : X509TrustManager {
+            override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {
+                defaultTm.checkClientTrusted(chain, authType)
+            }
+            override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {
+                if (chain == null || chain.isEmpty()) throw CertificateException("Empty cert chain")
+                defaultTm.checkServerTrusted(chain, authType)
+                val leaf = chain[0]
+                val subject = leaf.subjectDN.name.uppercase()
+                val issuer = leaf.issuerDN.name.uppercase()
+                if (FORBIDDEN_CA_WORDS.any { subject.contains(it) || issuer.contains(it) }) {
+                    throw CertificateException("Capture proxy CA blocked")
+                }
+                if (ALLOWED_ISSUERS.none { issuer.contains(it) }) {
+                    throw CertificateException("Untrusted CA issuer blocked")
+                }
+            }
+            override fun getAcceptedIssuers(): Array<X509Certificate> = defaultTm.acceptedIssuers
+        }
+
+        val sslCtx = SSLContext.getInstance("TLS")
+        sslCtx.init(null, arrayOf(strictTm), null)
+
+        val hostnameVerifier = HostnameVerifier { hostname, session ->
+            if (hostname !in ALLOWED_HOSTS) return@HostnameVerifier false
+            javax.net.ssl.HttpsURLConnection.getDefaultHostnameVerifier().verify(hostname, session)
+        }
+
+        val noProxySelector = object : ProxySelector() {
+            override fun select(uri: URI?): MutableList<Proxy> = mutableListOf(Proxy.NO_PROXY)
+            override fun connectFailed(uri: URI?, sa: SocketAddress?, ioe: IOException?) {}
+        }
+
+        return OkHttpClient.Builder()
+            .proxy(Proxy.NO_PROXY)
+            .proxySelector(noProxySelector)
+            .sslSocketFactory(sslCtx.socketFactory, strictTm)
+            .hostnameVerifier(hostnameVerifier)
+            .retryOnConnectionFailure(false)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(45, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private fun preflight(context: Context, url: String) {
+        if (!SecurityUtils.isNetworkSafe(context)) {
+            throw IOException("Unsafe network/proxy/capture tool detected")
+        }
+        val host = try { URI(url).host ?: "" } catch (_: Exception) { "" }
+        if (host !in ALLOWED_HOSTS) throw IOException("Blocked host: $host")
+    }
+
+    fun getString(context: Context, url: String): String {
+        preflight(context, url)
+        val req = Request.Builder()
+            .url(url)
+            .header("Authorization", "Bearer ${getToken()}")
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("User-Agent", "Gucci-Loader-App")
+            .build()
+        client.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
+            return resp.body?.string() ?: throw IOException("Empty body")
+        }
+    }
+
+    fun putJson(context: Context, url: String, body: String): Boolean {
+        preflight(context, url)
+        val mediaType = "application/json; charset=utf-8".toMediaType()
+        val req = Request.Builder()
+            .url(url)
+            .put(body.toRequestBody(mediaType))
+            .header("Authorization", "Bearer ${getToken()}")
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("User-Agent", "Gucci-Loader-App")
+            .build()
+        client.newCall(req).execute().use { resp -> return resp.isSuccessful }
+    }
+
+    fun downloadBytes(context: Context, url: String): ByteArray? {
+        return try {
+            preflight(context, url)
+            val req = Request.Builder().url(url).header("User-Agent", "Gucci-Loader-App").build()
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return null
+                resp.body?.bytes()
+            }
+        } catch (_: Exception) { null }
     }
 }
 EOF
@@ -2310,6 +2487,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Base64
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
@@ -2321,15 +2499,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 class LoginActivity : AppCompatActivity() {
-    private val t1 = "Z2hwX2pIVDVjZkllMEcyMXRoUGRVeVY2SzZlOU1vSGlpSTRLUHhGYg"; private val t2 = ""; private val t3 = ""
-    private val ghToken get() = String(android.util.Base64.decode(t1 + t2 + t3, android.util.Base64.DEFAULT)).replace(" ", "")
     private val ghOwner = "guccipanelfree"; private val ghRepo = "Guccicorenew"; private val ghPath = "data.json"
     private val prefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        if (!SecurityUtils.runSecurityChecks(this)) return
         prefs.edit().putBoolean("is_authenticated", false).apply()
         setContentView(R.layout.activity_login)
         val keyInput = findViewById<EditText>(R.id.keyInput); val loginBtn = findViewById<MaterialButton>(R.id.loginBtn); val deviceIdText = findViewById<TextView>(R.id.deviceIdText)
@@ -2367,44 +2543,33 @@ class LoginActivity : AppCompatActivity() {
                 var isThisPhoneBound = false
                 for (i in 0 until cleanArr.length()) { if (cleanArr.getString(i) == hwid) { isThisPhoneBound = true; break } }
                 if (isThisPhoneBound) { success(userKey, hwid, exp, keyData); return@launch }
-                if (maxDevices != 0 && maxDevices != 9999 && cleanArr.length() >= maxDevices) { showError("❌ Key is locked to $maxDevices device(s).\nThis device is not authorized."); reset(); return@launch }
+                if (maxDevices != 0 && maxDevices != 9999 && cleanArr.length() >= maxDevices) { showError("❌ Key is locked to $maxDevices device(s)."); reset(); return@launch }
                 btn.text = "Binding HWID..."; cleanArr.put(hwid); keyData.put("deviceIds", cleanArr)
                 val ok = withContext(Dispatchers.IO) { writeDataJson(root, sha, "Locked Key $userKey to HWID $hwid") }
-                if (ok) success(userKey, hwid, exp, keyData) else { showError("⚠️ Auto-Bind failed. Token error."); reset() }
-            } catch (e: Exception) { showError("Parse Error: ${e.message}"); reset() }
+                if (ok) success(userKey, hwid, exp, keyData) else { showError("⚠️ Auto-Bind failed."); reset() }
+            } catch (e: Exception) { showError("Error: ${e.message}"); reset() }
         }
     }
     data class ReadResult(val content: String, val sha: String)
     data class ErrorResult(val msg: String)
     private fun readDataJson(): Any {
         return try {
-            val conn = URL("https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
-            conn.setRequestProperty("Authorization", "Bearer $ghToken")
-            conn.setRequestProperty("Accept", "application/vnd.github+json")
-            conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
-            conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-            conn.connectTimeout = 15000; conn.readTimeout = 15000
-            val code = conn.responseCode
-            if (code in 200..299) {
-                val text = conn.inputStream.bufferedReader().readText(); val o = JSONObject(text)
-                val sha = o.getString("sha"); val b64 = o.getString("content").replace("\n", "")
-                ReadResult(String(Base64.decode(b64, Base64.DEFAULT)), sha)
-            } else { val err = conn.errorStream?.bufferedReader()?.readText() ?: "Unknown"; ErrorResult("HTTP $code: $err") }
-        } catch (e: Exception) { ErrorResult(e.message ?: "Unknown Exception") }
+            val url = "https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath?t=${System.currentTimeMillis()}"
+            val text = SecureHttp.getString(this, url)
+            val o = JSONObject(text)
+            val sha = o.getString("sha")
+            val b64 = o.getString("content").replace("\n", "")
+            ReadResult(String(Base64.decode(b64, Base64.DEFAULT)), sha)
+        } catch (e: Exception) { ErrorResult(e.message ?: "Network blocked") }
     }
-    private fun writeDataJson(root: JSONObject, sha: String, msg: String): Boolean = try {
-        val newContent = Base64.encodeToString(root.toString(2).toByteArray(), Base64.NO_WRAP)
-        val body = JSONObject().put("message", msg).put("content", newContent).put("sha", sha).toString()
-        val conn = URL("https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath").openConnection() as HttpURLConnection
-        conn.requestMethod = "PUT"; conn.doOutput = true
-        conn.setRequestProperty("Authorization", "Bearer $ghToken")
-        conn.setRequestProperty("Accept", "application/vnd.github+json")
-        conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
-        conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-        conn.setRequestProperty("Content-Type", "application/json")
-        conn.connectTimeout = 15000; conn.readTimeout = 15000
-        conn.outputStream.write(body.toByteArray()); conn.responseCode == 200
-    } catch (e: Exception) { false }
+    private fun writeDataJson(root: JSONObject, sha: String, msg: String): Boolean {
+        return try {
+            val newContent = Base64.encodeToString(root.toString(2).toByteArray(), Base64.NO_WRAP)
+            val body = JSONObject().put("message", msg).put("content", newContent).put("sha", sha).toString()
+            val url = "https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath"
+            SecureHttp.putJson(this, url, body)
+        } catch (e: Exception) { false }
+    }
     private fun success(key: String, hwid: String, exp: Long, keyData: JSONObject) {
         prefs.edit()
             .putBoolean("is_authenticated", true).putBoolean("has_valid_license", true)
@@ -2422,18 +2587,13 @@ class LoginActivity : AppCompatActivity() {
     private fun showError(m: String) = Toast.makeText(this, m, Toast.LENGTH_LONG).show()
 }
 EOF
-
 cat > app/src/main/java/com/example/shtile/LicenseGuard.kt << 'EOF'
 package com.example.shtile
 import android.content.Context
 import android.content.Intent
 import android.util.Base64
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 object LicenseGuard {
-    private val t1 = "Z2hwX2pIVDVjZkllMEcyMXRoUGRVeVY2SzZlOU1vSGlpSTRLUHhGYg"; private val t2 = ""; private val t3 = ""
-    private val ghToken get() = String(Base64.decode(t1 + t2 + t3, Base64.DEFAULT)).replace(" ", "")
     private val ghOwner = "guccipanelfree"; private val ghRepo = "Guccicorenew"; private val ghPath = "data.json"
     fun isLicenseValid(context: Context): Boolean {
         val prefs = context.getSharedPreferences("GucciPrefs", Context.MODE_PRIVATE)
@@ -2447,14 +2607,11 @@ object LicenseGuard {
         val key = prefs.getString("license_key", "") ?: ""
         if (key.isEmpty()) { prefs.edit().putBoolean("has_valid_license", false).apply(); return false }
         return try {
-            val conn = URL("https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
-            conn.setRequestProperty("Authorization", "Bearer $ghToken")
-            conn.setRequestProperty("Accept", "application/vnd.github+json")
-            conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
-            conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-            conn.connectTimeout = 10000; conn.readTimeout = 10000
-            val text = conn.inputStream.bufferedReader().readText(); val o = JSONObject(text)
-            val b64 = o.getString("content").replace("\n", ""); val root = JSONObject(String(Base64.decode(b64, Base64.DEFAULT)))
+            val url = "https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath?t=${System.currentTimeMillis()}"
+            val text = SecureHttp.getString(context, url)
+            val o = JSONObject(text)
+            val b64 = o.getString("content").replace("\n", "")
+            val root = JSONObject(String(Base64.decode(b64, Base64.DEFAULT)))
             val keys = root.optJSONObject("keys")
             if (keys == null || !keys.has(key)) { invalidate(context); return false }
             val kd = keys.getJSONObject(key)
@@ -2481,7 +2638,6 @@ object LicenseGuard {
     }
 }
 EOF
-
 cat > app/src/main/java/com/example/shtile/RebootService.kt << 'EOF'
 package com.example.shtile
 import android.app.*
@@ -2493,8 +2649,6 @@ import android.util.Base64
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.*
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 class RebootService : Service() {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val targetDir = "/data/user/0/com.dts.freefiremax/files/*"
@@ -2509,15 +2663,13 @@ class RebootService : Service() {
         val licenseKey = prefs.getString("license_key", "")
         if (!licenseKey.isNullOrEmpty()) {
             scope.launch {
-                val token = "ghp_jHD5cfIe0G21thPdUyV6K6e9MoHiiI4KPhFb"
                 while (isActive) {
                     try {
-                        val conn = URL("https://api.github.com/repos/guccipanelfree/Guccicorenew/contents/data.json?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
-                        conn.setRequestProperty("Authorization", "Bearer $token")
-                        conn.setRequestProperty("Accept", "application/vnd.github+json")
-                        conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
-                        val text = conn.inputStream.bufferedReader().readText(); val o = JSONObject(text)
-                        val b64 = o.getString("content").replace("\n", ""); val root = JSONObject(String(Base64.decode(b64, Base64.DEFAULT)))
+                        val url = "https://api.github.com/repos/guccipanelfree/Guccicorenew/contents/data.json?t=${System.currentTimeMillis()}"
+                        val text = SecureHttp.getString(this@RebootService, url)
+                        val o = JSONObject(text)
+                        val b64 = o.getString("content").replace("\n", "")
+                        val root = JSONObject(String(Base64.decode(b64, Base64.DEFAULT)))
                         val keysCheck = root.optJSONObject("keys")
                         if (keysCheck == null || !keysCheck.has(licenseKey)) {
                             prefs.edit().putBoolean("has_valid_license", false).putBoolean("is_authenticated", false).apply()
@@ -2562,7 +2714,7 @@ class RebootService : Service() {
                             val command = "rm -rf $targetDir && reboot"
                             Runtime.getRuntime().exec(arrayOf("su", "-c", command)).waitFor(); break
                         }
-                    } catch (e: Exception) { }
+                    } catch (_: Exception) { }
                     delay(5000)
                 }
             }
@@ -2613,6 +2765,7 @@ class MainActivity : AppCompatActivity() {
     }
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
+        window.setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE)
         if (!SecurityUtils.runSecurityChecks(this)) return
         val p = getSharedPreferences("GucciPrefs", Context.MODE_PRIVATE)
         if (!p.getBoolean("is_authenticated", false)) {
@@ -4149,14 +4302,15 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var recordingStartTime = 0L
     private var recordingTimerHandler: Handler? = null
     private var recordingTimerRunnable: Runnable? = null
-    
-    private var editingVoiceFile: File? = null 
-    
+
+    private var editingVoiceFile: File? = null
+
     private val cardProgressHandler = Handler(Looper.getMainLooper())
     private var cardProgressRunnable: Runnable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE)
         setContentView(R.layout.activity_gucci_voice)
         tts = TextToSpeech(this, this)
 
@@ -4166,7 +4320,7 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val etVoiceText = findViewById<EditText>(R.id.etVoiceText)
         val spinner = findViewById<Spinner>(R.id.spinnerVoiceSelect)
         gridView = findViewById(R.id.gridVoices)
-        
+
         gridView.isFocusable = false
         gridView.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
 
@@ -4203,7 +4357,7 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             if (text.isNotEmpty()) { generateAndSaveNativeTts(text); etVoiceText.text.clear() }
             else Toast.makeText(this, "Type something first!", Toast.LENGTH_SHORT).show()
         }
-        
+
         findViewById<MaterialButton>(R.id.btnAddVoice).setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Add Voice")
@@ -4221,7 +4375,7 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     }
                 }.show()
         }
-        
+
         findViewById<MaterialButton>(R.id.btnExtractVideo).setOnClickListener {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE); type = "video/*"; putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
@@ -4246,7 +4400,7 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             Toast.makeText(this, "Volume set to 200%", Toast.LENGTH_SHORT).show()
         }
         findViewById<MaterialButton>(R.id.btnStopAll).setOnClickListener { stopPlayback() }
-        
+
         findViewById<MaterialButton>(R.id.btnExportPack).setOnClickListener {
             val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
@@ -4255,11 +4409,11 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
             startActivityForResult(intent, CREATE_PACK_REQ)
         }
-        
+
         findViewById<MaterialButton>(R.id.btnImportPack).setOnClickListener {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
-                type = "*/*" 
+                type = "*/*"
             }
             startActivityForResult(intent, IMPORT_PACK_REQ)
         }
@@ -4453,17 +4607,16 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val favs = favorites.toMutableSet()
         if (favs.contains(file.name)) favs.remove(file.name) else favs.add(file.name)
         prefs.edit().putStringSet("favorites", favs).apply()
-        loadVoices() 
+        loadVoices()
     }
 
     private fun playVoice(file: File) {
-        // 🚀 Increased limit to 30MB
         if (file.length() > 30 * 1024 * 1024) {
             Toast.makeText(this, "Audio file is too large to decode safely (Max 30MB).", Toast.LENGTH_LONG).show()
             stopPlayback()
             return
         }
-        
+
         stopPlayback()
         currentPlayingFile = file
         voiceAdapter.notifyDataSetChanged()
@@ -4498,12 +4651,12 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun playDirect(fileToPlay: File, originalRef: File) {
-        try { 
+        try {
             mediaPlayer?.setOnCompletionListener(null)
             mediaPlayer?.stop()
-            mediaPlayer?.release() 
+            mediaPlayer?.release()
         } catch (_: Exception) {}
-        
+
         val mp = MediaPlayer()
         mediaPlayer = mp
         try {
@@ -4536,7 +4689,7 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     val currSec = curr / 1000
                     val totalSec = durationMs / 1000
                     val timeStr = String.format("%d:%02d / %d:%02d", currSec / 60, currSec % 60, totalSec / 60, totalSec % 60)
-                    
+
                     for (i in 0 until gridView.childCount) {
                         val child = gridView.getChildAt(i)
                         if (child.tag == currentPlayingFile?.absolutePath) {
@@ -4568,16 +4721,16 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val mp = mediaPlayer
         mediaPlayer = null
         try { mp?.setOnCompletionListener(null); mp?.stop(); mp?.release() } catch (_: Exception) {}
-        
+
         cardProgressRunnable?.let { cardProgressHandler.removeCallbacks(it) }
-        
+
         currentPlayingFile = null
         if (::voiceAdapter.isInitialized) voiceAdapter.notifyDataSetChanged()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        
+
         if (requestCode == PICK_AUDIO_ONLY_REQ && resultCode == RESULT_OK) {
             val clipData = data?.clipData
             if (clipData != null) {
@@ -4601,14 +4754,14 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 }.start()
             }
         }
-        
+
         if (requestCode == PICK_AUDIO_PHOTO_REQ && resultCode == RESULT_OK && data?.data != null) {
             val uri = data.data!!
             Toast.makeText(this, "Audio selected. Now choose photo.", Toast.LENGTH_SHORT).show()
             Thread {
                 val newFile = VoiceDataHelper.saveFromUri(this, uri)
                 runOnUiThread {
-                    if (newFile != null) { 
+                    if (newFile != null) {
                         editingVoiceFile = newFile
                         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                             addCategory(Intent.CATEGORY_OPENABLE); type = "image/*"
@@ -4618,12 +4771,12 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 }
             }.start()
         }
-        
+
         if (requestCode == PICK_IMAGE_REQ) {
             if (resultCode == RESULT_OK && data?.data != null) {
                 saveImageToCard(data.data!!, editingVoiceFile)
             } else {
-                loadVoices() 
+                loadVoices()
                 Toast.makeText(this, "Audio saved without photo", Toast.LENGTH_SHORT).show()
             }
             editingVoiceFile = null
@@ -4666,9 +4819,9 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     }
                     val count = VoicePackHelper.importPack(this, tempFile)
                     tempFile.delete()
-                    runOnUiThread { 
+                    runOnUiThread {
                         loadVoices()
-                        Toast.makeText(this, "Imported $count voices from Pack!", Toast.LENGTH_LONG).show() 
+                        Toast.makeText(this, "Imported $count voices from Pack!", Toast.LENGTH_LONG).show()
                     }
                 } catch (e: Exception) {
                     runOnUiThread { Toast.makeText(this, "Import Error: ${e.message}", Toast.LENGTH_SHORT).show() }
@@ -4676,7 +4829,7 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }.start()
         }
     }
-    
+
     private fun saveImageToCard(imageUri: Uri, voiceFile: File?) {
         try {
             val inputStream = contentResolver.openInputStream(imageUri)
@@ -4726,9 +4879,9 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         override fun getView(p: Int, cv: View?, parent: ViewGroup): View {
             val v = cv ?: LayoutInflater.from(this@GucciVoiceActivity).inflate(R.layout.item_voice_card, parent, false)
             val file = items[p]
-            
+
             v.tag = file.absolutePath
-            
+
             val card = v.findViewById<MaterialCardView>(R.id.cardMain)
             val tvStar = v.findViewById<TextView>(R.id.tvStar)
             val tvLetter = v.findViewById<TextView>(R.id.tvLetter)
@@ -4737,11 +4890,11 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             val btnPlay = v.findViewById<ImageView>(R.id.btnPlay)
             val btnDelete = v.findViewById<ImageView>(R.id.btnDelete)
             val btnAddPhoto = v.findViewById<ImageView>(R.id.btnAddPhoto)
-            
+
             val displayName = file.nameWithoutExtension.ifEmpty { "Sound" }
             tvName.text = if (displayName.length > 15) displayName.take(15) + "..." else displayName
             tvLetter.text = displayName.take(1).uppercase()
-            
+
             val imgFile = File(file.parentFile, "${file.nameWithoutExtension}.jpg")
             if (imgFile.exists()) {
                 val bitmap = decodeSampledBitmapFromFile(imgFile.absolutePath, 400, 400)
@@ -4757,7 +4910,7 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 ivCardPhoto.visibility = View.GONE
                 tvLetter.visibility = View.VISIBLE
             }
-            
+
             if (favorites.contains(file.name)) {
                 tvStar.text = "★"
                 tvStar.setTextColor(Color.parseColor("#FFD700"))
@@ -4766,7 +4919,7 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 tvStar.setTextColor(Color.parseColor("#8B949E"))
             }
             tvStar.setOnClickListener { toggleFavorite(file) }
-            
+
             val isPlaying = currentPlayingFile?.absolutePath == file.absolutePath
             if (isPlaying) {
                 btnPlay.setImageResource(android.R.drawable.ic_media_pause)
@@ -4779,16 +4932,16 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 card.setStrokeColor(Color.parseColor("#1F4E79"))
                 card.setStrokeWidth(1)
             }
-            
+
             if (!isPlaying) {
                 v.findViewById<ProgressBar>(R.id.pbCardProgress)?.visibility = View.GONE
                 v.findViewById<TextView>(R.id.tvPlayTime)?.visibility = View.GONE
             }
-            
+
             btnPlay.setOnClickListener {
                 if (isPlaying) stopPlayback() else playVoice(file)
             }
-            
+
             btnAddPhoto.setOnClickListener {
                 editingVoiceFile = file
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -4796,17 +4949,17 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 }
                 startActivityForResult(intent, PICK_IMAGE_REQ)
             }
-            
+
             btnDelete.setOnClickListener {
                 AlertDialog.Builder(this@GucciVoiceActivity).setTitle("Delete Voice").setMessage("Delete $displayName?")
-                    .setPositiveButton("Yes") { _, _ -> 
+                    .setPositiveButton("Yes") { _, _ ->
                         VoiceDataHelper.deleteVoice(file)
                         if (imgFile.exists()) imgFile.delete()
-                        loadVoices() 
+                        loadVoices()
                     }
                     .setNegativeButton("No", null).show()
             }
-            
+
             return v
         }
     }
@@ -5734,48 +5887,124 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Debug
+import android.provider.Settings
 import android.widget.Toast
 import java.io.File
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.URI
+import java.security.KeyStore
 import java.security.MessageDigest
+import java.security.cert.X509Certificate
+import javax.net.ssl.X509TrustManager
 
 object SecurityUtils {
-    
-    // 🚨 Official SHA-256 Signature
-    private const val EXPECTED_SIGNATURE = "904D17C00016E39F79E4610DAD3C38989F1BCD7797F763A9F0A1214AC35C773A"
 
-    // 🔓 INTEGRITY CHECK DISABLED — app bina kisi security error ke launch hoga
-    private const val BYPASS_SECURITY = true
+    // 🚀 build.sh automatically isko my-release-key.jks ke SHA-256 se replace karega
+    private const val EXPECTED_SIGNATURE = "__BUILD_SIGNATURE_SHA256__"
+
+    private const val BYPASS_SECURITY = false
+
+    private val CAPTURE_PACKAGES = listOf(
+        "com.reqable.android", "com.reqable",
+        "com.guoshi.httpcanary", "com.guoshi.httpcanary.premium", "com.httpcanary.pro",
+        "com.minhui.networkcapture", "com.minhui.vpn",
+        "com.emanuelef.remote_capture",
+        "com.charles", "com.fiddler", "com.portswigger", "com.proxyman",
+        "com.egorovandreyrm.pcap2har", "com.lisoft.android.capture"
+    )
 
     fun runSecurityChecks(context: Context): Boolean {
         if (BYPASS_SECURITY) return true
-        
-        if (isDebuggerConnected()) {
-            fail(context, "Debugger detected!")
-            return false
-        }
-        if (isFridaRunning()) {
-            fail(context, "Frida/Xposed detected!")
-            return false
-        }
-        if (!isSignatureValid(context)) {
-            fail(context, "Tampering detected! Invalid signature.")
-            return false
-        }
+        if (isDebuggerConnected()) { fail(context, "Debugger detected"); return false }
+        if (isFridaOrXposed()) { fail(context, "Hook/Frida/Xposed detected"); return false }
+        if (isEmulator()) { fail(context, "Emulator not supported"); return false }
+        if (isCaptureAppInstalled(context)) { fail(context, "Network capture tool detected"); return false }
+        if (!isSignatureValid(context)) { fail(context, "App tampered / invalid signature"); return false }
         return true
     }
 
-    private fun isDebuggerConnected(): Boolean {
-        return Debug.isDebuggerConnected() || Debug.waitingForDebugger()
+    // 🚀 Called before every network request (VPN allowed, Capture/Proxy blocked)
+    fun isNetworkSafe(context: Context): Boolean {
+        if (isProxyActive()) return false
+        if (isCaptureAppInstalled(context)) return false
+        if (hasCaptureCAInstalled()) return false
+        return true
     }
 
-    private fun isFridaRunning(): Boolean {
+    private fun isDebuggerConnected(): Boolean =
+        Debug.isDebuggerConnected() || Debug.waitingForDebugger()
+
+    private fun isFridaOrXposed(): Boolean {
         try {
             val maps = File("/proc/self/maps").readText()
-            if (maps.contains("frida", ignoreCase = true) || maps.contains("gum-js-loop", ignoreCase = true) || maps.contains("xposed", ignoreCase = true)) {
-                return true
+            val bad = listOf("frida", "gum-js-loop", "gmain", "linjector", "frida-agent", "frida-gadget", "xposedbridge", "de.robv.android.xposed", "lsposed", "edxp")
+            if (bad.any { maps.contains(it, ignoreCase = true) }) return true
+        } catch (_: Exception) {}
+        try {
+            File("/proc/self/task").listFiles()?.forEach { t ->
+                val comm = File(t, "comm").readText().trim()
+                if (comm.contains("gmain", true) || comm.contains("gum-js-loop", true) || comm.contains("frida", true)) return true
             }
         } catch (_: Exception) {}
+        try { Class.forName("de.robv.android.xposed.XposedBridge"); return true } catch (_: Throwable) {}
+        if (File("/data/local/tmp/frida-server").exists() || File("/data/local/tmp/re.frida.server").exists()) return true
         return false
+    }
+
+    private fun isEmulator(): Boolean {
+        val fp = Build.FINGERPRINT ?: ""
+        val model = Build.MODEL ?: ""
+        val product = Build.PRODUCT ?: ""
+        val hardware = Build.HARDWARE ?: ""
+        if (fp.startsWith("generic") || fp.contains("vbox") || fp.contains("test-keys")) return true
+        if (model.contains("google_sdk") || model.contains("Emulator") || model.contains("Android SDK built for x86")) return true
+        if (hardware.contains("goldfish") || hardware.contains("ranchu") || hardware.contains("vbox86")) return true
+        if (product.contains("sdk") || product.contains("google_sdk") || product.contains("emulator") || product.contains("simulator")) return true
+        if (File("/dev/socket/qemud").exists() || File("/dev/qemu_pipe").exists()) return true
+        return false
+    }
+
+    private fun isCaptureAppInstalled(context: Context): Boolean {
+        val pm = context.packageManager
+        for (pkg in CAPTURE_PACKAGES) {
+            try { pm.getPackageInfo(pkg, 0); return true } catch (_: Exception) {}
+        }
+        return false
+    }
+
+    // 🚀 Only HTTP Proxy block (VPN/TUN allowed for normal users)
+    private fun isProxyActive(): Boolean {
+        try {
+            val globalProxy = Settings.Global.getString(android.app.ActivityThread.currentApplication().contentResolver, Settings.Global.HTTP_PROXY)
+            if (!globalProxy.isNullOrBlank() && globalProxy != ":0") return true
+        } catch (_: Exception) {}
+        for (p in listOf("http.proxyHost", "https.proxyHost", "http.proxyPort", "https.proxyPort")) {
+            if (!System.getProperty(p).isNullOrBlank()) return true
+        }
+        try {
+            val selected = ProxySelector.getDefault()?.select(URI("https://api.github.com"))
+            if (selected != null && selected.any { it.type() != Proxy.Type.DIRECT }) return true
+        } catch (_: Exception) {}
+        return false
+    }
+
+    private fun hasCaptureCAInstalled(): Boolean {
+        return try {
+            val ks = KeyStore.getInstance("AndroidCAStore")
+            ks.load(null, null)
+            val aliases = ks.aliases()
+            val keywords = listOf("reqable", "httpcanary", "charles", "fiddler", "mitm", "burp", "portswigger", "proxyman", "anyproxy", "whistle")
+            while (aliases.hasMoreElements()) {
+                val alias = aliases.nextElement()
+                val low = alias.lowercase()
+                if (keywords.any { low.contains(it) }) return true
+                val cert = ks.getCertificate(alias) as? X509Certificate
+                val dn = cert?.subjectDN?.name?.lowercase() ?: ""
+                if (keywords.any { dn.contains(it) }) return true
+            }
+            false
+        } catch (_: Exception) { false }
     }
 
     private fun isSignatureValid(context: Context): Boolean {
@@ -5783,19 +6012,20 @@ object SecurityUtils {
             val pm = context.packageManager
             val packageName = context.packageName
             val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo.apkContentsSigners
+                val info = pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                info.signingInfo?.apkContentsSigners ?: return false
             } else {
                 @Suppress("DEPRECATION")
-                pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES).signatures
+                val info = pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+                @Suppress("DEPRECATION")
+                info.signatures ?: return false
             }
+            if (EXPECTED_SIGNATURE.startsWith("__")) return false
             for (sig in signatures) {
                 val md = MessageDigest.getInstance("SHA-256")
                 md.update(sig.toByteArray())
-                val digest = md.digest()
-                val hexString = digest.joinToString("") { "%02x".format(it) }.uppercase()
-                if (hexString == EXPECTED_SIGNATURE) {
-                    return true
-                }
+                val hexString = md.digest().joinToString("") { "%02x".format(it) }.uppercase()
+                if (hexString == EXPECTED_SIGNATURE.uppercase()) return true
             }
         } catch (_: Exception) {}
         return false
@@ -5803,9 +6033,9 @@ object SecurityUtils {
 
     private fun fail(context: Context, msg: String) {
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            Toast.makeText(context, "🔒 Security Error: $msg", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "🔒 Security: $msg", Toast.LENGTH_LONG).show()
         }
-        try { Thread.sleep(1500) } catch (_: Exception) {}
+        try { Thread.sleep(1200) } catch (_: Exception) {}
         android.os.Process.killProcess(android.os.Process.myPid())
         System.exit(1)
     }
@@ -5858,6 +6088,7 @@ class CoreTerminalActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE)
         setContentView(R.layout.activity_core_terminal)
 
         tvOutput         = findViewById(R.id.tvTerminalOutput)
@@ -5965,10 +6196,8 @@ class CoreTerminalActivity : AppCompatActivity() {
     private fun sendInput() {
         val text = etInput.text.toString()
         if (text.isEmpty()) return
-        
         try {
             val now = System.currentTimeMillis()
-            // Cap delay to max 3s to avoid script timeout
             val delay = (now - lastInputTime).coerceIn(500L, 3000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", text))
@@ -6570,4 +6799,17 @@ cat > app/src/main/res/drawable/ic_gucci_mods.xml << 'EOF'
         android:pathData="M2.5,7L7.5,11L12,4.5L16.5,11L21.5,7L19.5,16H4.5L2.5,7ZM4.5,17.5H19.5V20H4.5V17.5ZM12,11.2A1.3,1.3 0 1,0 12,13.8A1.3,1.3 0 1,0 12,11.2Z"/>
 </vector>
 EOF
-gradle assembleDebug
+# ==========================================
+# 🚀 SIGNATURE SHA-256 INJECT + RELEASE BUILD
+# ==========================================
+if [ -f "my-release-key.jks" ]; then
+    ACTUAL_SIG=$(keytool -list -v -keystore my-release-key.jks -alias my-alias -storepass password123 2>/dev/null | grep -i "SHA256:" | head -1 | awk -F'SHA256: ' '{print $2}' | tr -d ':' | tr '[:lower:]' '[:upper:]' | tr -d ' \r\n')
+    if [ -n "$ACTUAL_SIG" ]; then
+        echo "🔐 Injecting signature SHA-256: $ACTUAL_SIG"
+        sed -i "s/__BUILD_SIGNATURE_SHA256__/$ACTUAL_SIG/g" app/src/main/java/com/example/shtile/SecurityUtils.kt
+    else
+        echo "⚠️ Could not extract SHA256 from keystore!"
+    fi
+fi
+
+gradle assembleRelease
