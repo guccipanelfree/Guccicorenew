@@ -8,29 +8,24 @@ wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip; unzip -q g
 rm -rf app *.gradle *.properties; mkdir -p app/src/main/java/com/example/shtile app/src/main/res/drawable app/src/main/res/layout app/src/main/res/values app/src/main/assets
 
 # ==========================================
-# CRITICAL ASSETS — Only Core & Brutal stay in APK
+# CRITICAL ASSETS — Sirf Core & Brutal APK me
 # ==========================================
-# 🚀 Gucci_core & Gucci_brutal = LARGE files, kept in APK (renamed to sys_1.bin/sys_2.bin)
-# 🚀 All Gucci_Ch, Gucci_h, Gucci_O, ..., Gucci_100G → REMOVED from APK (downloaded from server)
 for file in Gucci_core Gucci_brutal; do
     if [ -f "$file" ]; then cp "$file" app/src/main/assets/; fi
 done
 if [ -d "drivers" ]; then cp -r drivers app/src/main/assets/; fi
 
 # ==========================================
-# 🚀 ASSET OBFUSCATION (Only Core/Brutal)
+# 🚀 ASSET OBFUSCATION (Only Core & Brutal)
 # ==========================================
 echo "Hiding Core & Brutal assets..."
-
-# Rename Core & Brutal to sys_1.bin / sys_2.bin
 mv app/src/main/assets/Gucci_core   app/src/main/assets/sys_1.bin  2>/dev/null || true
 mv app/src/main/assets/Gucci_brutal app/src/main/assets/sys_2.bin  2>/dev/null || true
 
-# Update code references (Core/Brutal only — UI references are already ui_*.bin in code)
 sed -i 's/Gucci_core/sys_1.bin/g' app/src/main/java/com/example/shtile/*.kt
 sed -i 's/Gucci_brutal/sys_2.bin/g' app/src/main/java/com/example/shtile/*.kt
 
-echo "Core & Brutal hidden. UI mods will be downloaded from server on-demand."
+echo "Core & Brutal hidden. UI files server se download honge."
 cat > settings.gradle << 'EOF'
 pluginManagement { 
     repositories { 
@@ -952,12 +947,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object RemoteAssetHelper {
-    private const val BASE_URL = "https://raw.githubusercontent.com/guccipanelfree/GucciAssets/main/"
+    // 🚀 Abhi ke liye Guccicorenew repo se hi download karega
+    private const val BASE_URL = "https://raw.githubusercontent.com/guccipanelfree/Guccicorenew/main/"
     private const val XOR_KEY = "Gx7!kq9#mP2\$wL8nZ5@vR3%cY6^bN1&"
 
-    // 🚀 Only UI/Floater mods are downloaded from server
-    // sys_1.bin (Gucci_core) and sys_2.bin (Gucci_brutal) are NOT in this map
-    // → they stay as APK assets only (no remote download)
+    // Server par jo original file name hai
     private val NAME_MAP = mapOf(
         "ui_1.bin"  to "Gucci_Ch",
         "ui_2.bin"  to "Gucci_h",
@@ -975,11 +969,11 @@ object RemoteAssetHelper {
         "ui_14.bin" to "Gucci_100G"
     )
 
-    // 🚀 Files that must ALWAYS come from APK (no download)
+    // Ye files APK ke andar hi XOR-encrypted form me rahengi
     private val APK_ONLY = setOf("sys_1.bin", "sys_2.bin", "sys_3.bin")
 
     fun getBytes(context: Context, assetName: String): ByteArray? {
-        // APK-only files (core, brutal, injector) → never download, only from APK
+        // 1. Core/Brutal/Injector -> APK se decrypt karke do
         if (assetName in APK_ONLY) {
             return try {
                 val enc = context.assets.open(assetName).use { it.readBytes() }
@@ -987,19 +981,13 @@ object RemoteAssetHelper {
             } catch (_: Exception) { null }
         }
 
-        // 1. Cached download (fast, offline-friendly)
+        // 2. Cached UI file -> seedha read karo
         val cacheFile = File(context.cacheDir, "remote_$assetName")
         if (cacheFile.exists() && cacheFile.length() > 0) {
             return cacheFile.readBytes()
         }
 
-        // 2. APK asset fallback (only if user still bundled it)
-        try {
-            val enc = context.assets.open(assetName).use { it.readBytes() }
-            if (enc.isNotEmpty()) return xorDecrypt(enc)
-        } catch (_: Exception) { }
-
-        // 3. Download from server
+        // 3. Server se raw download karo (bina XOR decrypt ke, kyunki repo me raw padi hai)
         return downloadRaw(context, assetName)
     }
 
@@ -1007,8 +995,7 @@ object RemoteAssetHelper {
         if (assetName in APK_ONLY) {
             return try { context.assets.open(assetName).use { true } } catch (_: Exception) { false }
         }
-        if (File(context.cacheDir, "remote_$assetName").exists()) return true
-        return try { context.assets.open(assetName).use { true } } catch (_: Exception) { false }
+        return File(context.cacheDir, "remote_$assetName").exists()
     }
 
     private fun xorDecrypt(enc: ByteArray): ByteArray {
