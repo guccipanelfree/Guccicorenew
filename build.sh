@@ -3202,7 +3202,7 @@ class FloaterOverlayService : Service() {
     
     private val cacheResName = "cache_res.0fNB3oXqZOJRyvBVnID6F8UK2IM~3D"
     private val pdcacheName = "split_asset_pack_install_time.apk.pdcache"
-    private val assetIndexerName = "assetindexer.U0jVgfPVdG5YZ2HvIuO5tFkQcCM~3D"
+    private val assetIndexerName = "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D"
     
     private lateinit var wm: WindowManager; private var panel: View? = null; private var bubble: View? = null
     private val prefs by lazy { getSharedPreferences("FloaterPrefs", MODE_PRIVATE) }
