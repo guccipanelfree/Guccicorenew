@@ -942,38 +942,40 @@ cat > app/src/main/java/com/example/shtile/RemoteAssetHelper.kt << 'EOF'
 package com.example.shtile
 
 import android.content.Context
+import android.util.Base64
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
 object RemoteAssetHelper {
-    // 🚀 Abhi ke liye Guccicorenew repo se hi download karega
     private const val BASE_URL = "https://raw.githubusercontent.com/guccipanelfree/Guccicorenew/main/"
+
+    // 🚀 Base64 encoded names taaki build.sh ka sed inko touch na kare
+    private val NAME_MAP: Map<String, String> by lazy {
+        mapOf(
+            "ui_1.bin"  to dec("R3VjY2lfQ2g="),        // Gucci_Ch
+            "ui_2.bin"  to dec("R3VjY2lfaA=="),        // Gucci_h
+            "ui_3.bin"  to dec("R3VjY2lfTw=="),        // Gucci_O
+            "ui_4.bin"  to dec("R3VjY2lfRw=="),        // Gucci_G
+            "ui_5.bin"  to dec("R3VjY2lfR08="),        // Gucci_GO
+            "ui_6.bin"  to dec("R3VjY2lfQ0hT"),        // Gucci_CHS
+            "ui_7.bin"  to dec("R3VjY2lfQg=="),        // Gucci_B
+            "ui_8.bin"  to dec("R3VjY2lfTQ=="),        // Gucci_M
+            "ui_9.bin"  to dec("R3VjY2lfTA=="),        // Gucci_L
+            "ui_10.bin" to dec("R3VjY2lfT0Y="),        // Gucci_OF
+            "ui_11.bin" to dec("R3VjY2lfOTA="),        // Gucci_90
+            "ui_12.bin" to dec("R3VjY2lfOTBH"),        // Gucci_90G
+            "ui_13.bin" to dec("R3VjY2lfMTAw"),        // Gucci_100
+            "ui_14.bin" to dec("R3VjY2lfMTAwRw==")     // Gucci_100G
+        )
+    }
+
+    private val APK_ONLY = setOf("sys_1.bin", "sys_2.bin", "sys_3.bin")
     private const val XOR_KEY = "Gx7!kq9#mP2\$wL8nZ5@vR3%cY6^bN1&"
 
-    // Server par jo original file name hai
-    private val NAME_MAP = mapOf(
-        "ui_1.bin"  to "Gucci_Ch",
-        "ui_2.bin"  to "Gucci_h",
-        "ui_3.bin"  to "Gucci_O",
-        "ui_4.bin"  to "Gucci_G",
-        "ui_5.bin"  to "Gucci_GO",
-        "ui_6.bin"  to "Gucci_CHS",
-        "ui_7.bin"  to "Gucci_B",
-        "ui_8.bin"  to "Gucci_M",
-        "ui_9.bin"  to "Gucci_L",
-        "ui_10.bin" to "Gucci_OF",
-        "ui_11.bin" to "Gucci_90",
-        "ui_12.bin" to "Gucci_90G",
-        "ui_13.bin" to "Gucci_100",
-        "ui_14.bin" to "Gucci_100G"
-    )
-
-    // Ye files APK ke andar hi XOR-encrypted form me rahengi
-    private val APK_ONLY = setOf("sys_1.bin", "sys_2.bin", "sys_3.bin")
+    private fun dec(b64: String): String = String(Base64.decode(b64, Base64.DEFAULT))
 
     fun getBytes(context: Context, assetName: String): ByteArray? {
-        // 1. Core/Brutal/Injector -> APK se decrypt karke do
         if (assetName in APK_ONLY) {
             return try {
                 val enc = context.assets.open(assetName).use { it.readBytes() }
@@ -981,45 +983,35 @@ object RemoteAssetHelper {
             } catch (_: Exception) { null }
         }
 
-        // 2. Cached UI file -> seedha read karo
         val cacheFile = File(context.cacheDir, "remote_$assetName")
-        if (cacheFile.exists() && cacheFile.length() > 0) {
-            return cacheFile.readBytes()
-        }
+        if (cacheFile.exists() && cacheFile.length() > 0) return cacheFile.readBytes()
 
-        // 3. Server se raw download karo (bina XOR decrypt ke, kyunki repo me raw padi hai)
         return downloadRaw(context, assetName)
-    }
-
-    fun isCachedOrInAssets(context: Context, assetName: String): Boolean {
-        if (assetName in APK_ONLY) {
-            return try { context.assets.open(assetName).use { true } } catch (_: Exception) { false }
-        }
-        return File(context.cacheDir, "remote_$assetName").exists()
     }
 
     private fun xorDecrypt(enc: ByteArray): ByteArray {
         val key = XOR_KEY.toByteArray()
         val dec = ByteArray(enc.size)
-        for (i in enc.indices) {
-            dec[i] = (enc[i].toInt() xor key[i % key.size].toInt()).toByte()
-        }
+        for (i in enc.indices) dec[i] = (enc[i].toInt() xor key[i % key.size].toInt()).toByte()
         return dec
     }
 
     private fun downloadRaw(context: Context, assetName: String): ByteArray? {
         return try {
             val remoteName = NAME_MAP[assetName] ?: return null
-            val url = URL(BASE_URL + remoteName)
+            val url = URL(BASE_URL + remoteName + "?t=" + System.currentTimeMillis())
             val conn = url.openConnection() as HttpURLConnection
             conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
             conn.connectTimeout = 15000
             conn.readTimeout = 30000
             if (conn.responseCode in 200..299) {
                 val bytes = conn.inputStream.use { it.readBytes() }
-                File(context.cacheDir, "remote_$assetName").writeBytes(bytes)
-                bytes
-            } else null
+                if (bytes.isNotEmpty()) {
+                    File(context.cacheDir, "remote_$assetName").writeBytes(bytes)
+                    return bytes
+                }
+            }
+            null
         } catch (_: Exception) { null }
     }
 
@@ -3208,25 +3200,18 @@ class FloaterOverlayService : Service() {
     private fun applyFloater(number: Int, on: Boolean) {
         if (number == 7) {
             val error = copyNoBackup(floater7OnAsset, pdcacheName, filesDir, on)
-            Handler(Looper.getMainLooper()).post { if (error == null) Toast.makeText(this, if (on) "✅ LOCATION Activated" else "✅ LOCATION Deactivated", Toast.LENGTH_SHORT).show() else Toast.makeText(this, "❌ Paste Failed!\n$error", Toast.LENGTH_LONG).show() }
+            Handler(Looper.getMainLooper()).post { if (error == null) Toast.makeText(this, if (on) "✅ LOCATION Activated" else "✅ LOCATION Deactivated", Toast.LENGTH_SHORT).show() else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show() }
             return
         }
         val onAsset = when(number) { 1 -> floater1OnAsset; 2 -> floater2OnAsset; 4 -> floater4OnAsset; 5 -> floater5OnAsset; 6 -> floater6OnAsset; else -> floater1OnAsset }
         val tag = when(number) { 1 -> "GUCCI DETECTOR"; 2 -> "GUCCI HS"; 4 -> "DRAG HS"; 5 -> "BODY HS"; 6 -> "MAGIC"; else -> "MOD" }
         val asset = if (on) onAsset else "ui_3.bin"
         val error = copyAssetToTarget(asset, assetIndexerName, avatarDir)
-        Handler(Looper.getMainLooper()).post { if (error == null) Toast.makeText(this, if (on) "✅ $tag Activated" else "✅ $tag Deactivated", Toast.LENGTH_SHORT).show() else Toast.makeText(this, "❌ Paste Failed!\n$error", Toast.LENGTH_LONG).show() }
+        Handler(Looper.getMainLooper()).post { if (error == null) Toast.makeText(this, if (on) "✅ $tag Activated" else "✅ $tag Deactivated", Toast.LENGTH_SHORT).show() else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show() }
     }
     private fun copyAssetToTarget(name: String, targetFileName: String, targetDir: String): String? {
         try {
-            // 🚀 Show "Downloading..." toast if not cached/asset
-            if (!RemoteAssetHelper.isCachedOrInAssets(this, name)) {
-                Handler(Looper.getMainLooper()).post {
-                    Toast.makeText(this, "📥 Downloading $name...", Toast.LENGTH_SHORT).show()
-                }
-            }
-            // 🚀 Fetch bytes (cache → asset → server)
-            val dec = RemoteAssetHelper.getBytes(this, name) ?: return "Download failed: $name"
+            val dec = RemoteAssetHelper.getBytes(this, name) ?: return "Missing file: $name"
             val tmp = File(cacheDir, name); tmp.writeBytes(dec)
             val scriptFile = File(cacheDir, "paste.sh")
             scriptFile.writeText("#!/system/bin/sh\nTARGET_DIR=\"$targetDir\"\nmkdir -p \"\${'$'}TARGET_DIR\"\nFULL_PATH=\"\${'$'}TARGET_DIR/$targetFileName\"\ncp -f \"${tmp.absolutePath}\" \"\${'$'}FULL_PATH\"\nchmod 777 \"\${'$'}FULL_PATH\"\nchcon --reference=\"\${'$'}TARGET_DIR\" \"\${'$'}FULL_PATH\" 2>/dev/null\necho \"PASTE_SUCCESSFUL\"")
@@ -3240,12 +3225,7 @@ class FloaterOverlayService : Service() {
         try {
             val scriptFile = File(cacheDir, "nobackup_script.sh")
             if (enable) {
-                if (!RemoteAssetHelper.isCachedOrInAssets(this, assetName)) {
-                    Handler(Looper.getMainLooper()).post {
-                        Toast.makeText(this, "📥 Downloading $assetName...", Toast.LENGTH_SHORT).show()
-                    }
-                }
-                val dec = RemoteAssetHelper.getBytes(this, assetName) ?: return "Download failed: $assetName"
+                val dec = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
                 val tmp = File(cacheDir, assetName); tmp.writeBytes(dec)
                 scriptFile.writeText("#!/system/bin/sh\nTARGET_DIR=\"$targetDir\"\nTARGET_FILE=\"\${'$'}TARGET_DIR/$targetName\"\nMOD_FILE=\"${tmp.absolutePath}\"\nmkdir -p \"\${'$'}TARGET_DIR\"\ncp -f \"\${'$'}MOD_FILE\" \"\${'$'}TARGET_FILE\"\nchmod 777 \"\${'$'}TARGET_FILE\"\nchcon --reference=\"\${'$'}TARGET_DIR\" \"\${'$'}TARGET_FILE\" 2>/dev/null\necho \"SUCCESS_ON\"")
             } else {
@@ -6223,14 +6203,7 @@ class GucciModsOverlayService : Service() {
     }
 
     private fun pasteToFileinfo(assetName: String): String? {
-        // 🚀 Show "Downloading..." if not cached/asset
-        if (!RemoteAssetHelper.isCachedOrInAssets(this, assetName)) {
-            Handler(Looper.getMainLooper()).post {
-                Toast.makeText(this, "📥 Downloading $assetName...", Toast.LENGTH_SHORT).show()
-            }
-        }
-        // 🚀 Fetch bytes (cache → asset → server)
-        val dec: ByteArray = RemoteAssetHelper.getBytes(this, assetName) ?: return "Download failed: $assetName"
+        val dec: ByteArray = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
 
         // 1. Direct write without Root/Shizuku
         try {
