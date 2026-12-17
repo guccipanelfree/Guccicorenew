@@ -57,7 +57,7 @@
       "allowInx": true,
       "allowFloater": true,
       "allowGucciMods": true,
-      "allowKernel": true,
+      "allowKernel": false,
       "allowVoice": false,
       "reboot_now_time": 0,
       "reboot_timer": 0
