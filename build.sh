@@ -1445,28 +1445,22 @@ object PasteEngine {
         Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
     } catch (_: Throwable) { false }
 
-    private fun newShizukuProcess(cmd: String): Process? {
+    private fun shizukuProcess(cmd: String): Process? {
         return try {
-            val methods = Shizuku::class.java.methods
-            for (m in methods) {
-                if (m.name == "newProcess" && m.parameterTypes.size == 3) {
-                    m.isAccessible = true
-                    val res = m.invoke(null, arrayOf("sh", "-c", cmd), null, null)
-                    if (res is Process) return res
-                }
-            }
-            null
+            val m = Shizuku::class.java.getDeclaredMethod(
+                "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
+            m.isAccessible = true
+            m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as? Process
         } catch (_: Throwable) { null }
     }
 
-    // Returns null on success, error string on failure
     fun pasteBytes(context: Context, dec: ByteArray, targetDir: String, targetFileName: String): String? {
         val dir = if (targetDir.endsWith("/")) targetDir else "$targetDir/"
         val refDir = dir.trimEnd('/')
         val fullTarget = "$dir$targetFileName"
         var lastErr: String? = null
 
-        // 1. Direct write (Android <=10 or writable path)
+        // 1. Direct write (Android 10 / writable paths)
         try {
             val dirFile = File(dir)
             if (dirFile.exists() || dirFile.mkdirs()) {
@@ -1478,37 +1472,53 @@ object PasteEngine {
             }
         } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
 
-        // 2. Shizuku (non-root ADB)
+        // 2. Shizuku (2-step working method: cat > tmp, then cp -f)
         if (isShizukuAvailable()) {
             try {
                 val tmpPath = "/data/local/tmp/.gucci_${UUID.randomUUID().toString().replace("-", "")}"
-                val cmd = "(mkdir -p '$dir' && cat > '$tmpPath' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && (chcon --reference='$refDir' '$fullTarget' 2>/dev/null || true) && rm -f '$tmpPath' && echo PASTE_OK) 2>&1"
-                val p = newShizukuProcess(cmd)
-                if (p != null) {
-                    p.outputStream.write(dec)
-                    p.outputStream.flush()
-                    p.outputStream.close()
-                    val out = p.inputStream.bufferedReader().readText()
-                    val code = p.waitFor()
-                    if (out.contains("PASTE_OK") && code == 0) return null
-                    lastErr = "Shizuku: $out"
-                } else {
-                    lastErr = "Shizuku newProcess null"
-                }
+                val p1 = shizukuProcess("cat > '$tmpPath'") ?: throw Exception("Shizuku write fail")
+                p1.outputStream.write(dec)
+                p1.outputStream.flush()
+                p1.outputStream.close()
+                p1.waitFor()
+
+                val cmd = "mkdir -p '$dir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && (chcon --reference='$refDir' '$fullTarget' 2>/dev/null || true) && rm -f '$tmpPath' && echo PASTE_OK"
+                val p2 = shizukuProcess(cmd) ?: throw Exception("Shizuku copy fail")
+                val out = p2.inputStream.bufferedReader().readText()
+                val code = p2.waitFor()
+                if (out.contains("PASTE_OK") && code == 0) return null
+                lastErr = "Shizuku: $out"
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        // 3. Root (su)
+        // 3. Root (script file method - no quote/syntax error)
         try {
             val tmp = File(context.cacheDir, ".gucci_root_${UUID.randomUUID().toString().replace("-", "")}")
             tmp.writeBytes(dec)
-            val cmd = "mkdir -p '$dir' && cp -f '${tmp.absolutePath}' '$fullTarget' && chmod 777 '$fullTarget' && (chcon --reference='$refDir' '$fullTarget' 2>/dev/null || true) && rm -f '${tmp.absolutePath}' && echo PASTE_OK"
-            val p = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
-            val out = p.inputStream.bufferedReader().readText()
-            val code = p.waitFor()
+
+            val scriptFile = File(context.cacheDir, ".paste_${UUID.randomUUID().toString().replace("-", "")}.sh")
+            scriptFile.writeText("""
+                #!/system/bin/sh
+                TARGET_DIR="$dir"
+                mkdir -p "${'$'}TARGET_DIR"
+                FULL_PATH="${'$'}TARGET_DIR$targetFileName"
+                cp -f "${tmp.absolutePath}" "${'$'}FULL_PATH"
+                chmod 777 "${'$'}FULL_PATH"
+                chcon --reference="${'$'}TARGET_DIR" "${'$'}FULL_PATH" 2>/dev/null
+                echo "PASTE_SUCCESSFUL"
+            """.trimIndent())
+
+            val chmodP = ProcessBuilder("su", "-c", "chmod 777 " + scriptFile.absolutePath).start()
+            chmodP.waitFor()
+
+            val pr = ProcessBuilder("su", "-mm", "-c", "sh " + scriptFile.absolutePath).redirectErrorStream(true).start()
+            val output = pr.inputStream.bufferedReader().readText()
+            val code = pr.waitFor()
             tmp.delete()
-            if (out.contains("PASTE_OK") && code == 0) return null
-            lastErr = "Root: $out"
+            scriptFile.delete()
+
+            if (output.contains("PASTE_SUCCESSFUL") && code == 0) return null
+            lastErr = "Root: $output"
         } catch (e: Exception) { lastErr = "Root: ${e.message}" }
 
         return lastErr ?: "All methods failed"
@@ -1526,10 +1536,9 @@ object PasteEngine {
 
         if (isShizukuAvailable()) {
             try {
-                val cmd = "(rm -f '$fullTarget' && echo DELETE_OK) 2>&1"
-                val p = newShizukuProcess(cmd)
+                val cmd = "rm -f '$fullTarget' && echo DELETE_OK"
+                val p = shizukuProcess(cmd)
                 if (p != null) {
-                    p.outputStream.close()
                     val out = p.inputStream.bufferedReader().readText()
                     val code = p.waitFor()
                     if (out.contains("DELETE_OK") && code == 0) return null
@@ -1539,7 +1548,7 @@ object PasteEngine {
         }
 
         try {
-            val p = ProcessBuilder("su", "-c", "rm -f '$fullTarget' && echo DELETE_OK").redirectErrorStream(true).start()
+            val p = ProcessBuilder("su", "-mm", "-c", "rm -f '$fullTarget' && echo DELETE_OK").redirectErrorStream(true).start()
             val out = p.inputStream.bufferedReader().readText()
             val code = p.waitFor()
             if (out.contains("DELETE_OK") && code == 0) return null
