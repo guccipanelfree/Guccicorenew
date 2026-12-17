@@ -2508,7 +2508,7 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
-        if (!SecurityUtils.runSecurityChecks(this)) return
+        if (!SecurityUtils.runSecurityChecks(this)) { finish(); return }
         prefs.edit().putBoolean("is_authenticated", false).apply()
         setContentView(R.layout.activity_login)
         val keyInput = findViewById<EditText>(R.id.keyInput); val loginBtn = findViewById<MaterialButton>(R.id.loginBtn); val deviceIdText = findViewById<TextView>(R.id.deviceIdText)
@@ -2769,7 +2769,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
         window.setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE)
-        if (!SecurityUtils.runSecurityChecks(this)) return
+        if (!SecurityUtils.runSecurityChecks(this)) { finish(); return }
         val p = getSharedPreferences("GucciPrefs", Context.MODE_PRIVATE)
         if (!p.getBoolean("is_authenticated", false)) {
             startActivity(Intent(this, LoginActivity::class.java)); finish(); return
@@ -5919,13 +5919,13 @@ object SecurityUtils {
     fun runSecurityChecks(context: Context): Boolean {
         if (BYPASS_SECURITY) return true
         if (isDebuggerConnected()) { fail(context, "Debugger detected"); return false }
-        if (isFridaOrXposed()) { fail(context, "Hook/Frida/Xposed detected"); return false }
+        if (isFridaDetected()) { fail(context, "Frida hook detected"); return false }
         if (isEmulator()) { fail(context, "Emulator not supported"); return false }
-        if (isCaptureAppInstalled(context)) { fail(context, "Network capture tool detected"); return false }
         if (!isSignatureValid(context)) { fail(context, "App tampered / invalid signature"); return false }
         return true
     }
 
+    // 🚀 Called before network requests (blocks Reqable/Proxy/CA)
     fun isNetworkSafe(context: Context): Boolean {
         if (isProxyActive(context)) return false
         if (isCaptureAppInstalled(context)) return false
@@ -5936,20 +5936,20 @@ object SecurityUtils {
     private fun isDebuggerConnected(): Boolean =
         Debug.isDebuggerConnected() || Debug.waitingForDebugger()
 
-    private fun isFridaOrXposed(): Boolean {
+    private fun isFridaDetected(): Boolean {
         try {
             val maps = File("/proc/self/maps").readText()
-            val bad = listOf("frida", "gum-js-loop", "gmain", "linjector", "frida-agent", "frida-gadget", "xposedbridge", "de.robv.android.xposed", "lsposed", "edxp")
+            val bad = listOf("frida", "gum-js-loop", "linjector", "frida-agent", "frida-gadget", "re.frida")
             if (bad.any { maps.contains(it, ignoreCase = true) }) return true
         } catch (_: Exception) {}
         try {
             File("/proc/self/task").listFiles()?.forEach { t ->
                 val comm = File(t, "comm").readText().trim()
-                if (comm.contains("gmain", true) || comm.contains("gum-js-loop", true) || comm.contains("frida", true)) return true
+                if (comm.contains("gum-js-loop", true) || comm.contains("frida", true)) return true
             }
         } catch (_: Exception) {}
-        try { Class.forName("de.robv.android.xposed.XposedBridge"); return true } catch (_: Throwable) {}
-        if (File("/data/local/tmp/frida-server").exists() || File("/data/local/tmp/re.frida.server").exists()) return true
+        if (File("/data/local/tmp/frida-server").exists() ||
+            File("/data/local/tmp/re.frida.server").exists()) return true
         return false
     }
 
@@ -5958,10 +5958,16 @@ object SecurityUtils {
         val model = Build.MODEL ?: ""
         val product = Build.PRODUCT ?: ""
         val hardware = Build.HARDWARE ?: ""
-        if (fp.startsWith("generic") || fp.contains("vbox") || fp.contains("test-keys")) return true
-        if (model.contains("google_sdk") || model.contains("Emulator") || model.contains("Android SDK built for x86")) return true
         if (hardware.contains("goldfish") || hardware.contains("ranchu") || hardware.contains("vbox86")) return true
         if (product.contains("sdk") || product.contains("google_sdk") || product.contains("emulator") || product.contains("simulator")) return true
+        if (model.contains("Emulator") || model.contains("Android SDK built for x86") || model.contains("google_sdk")) return true
+        if (fp.contains("generic") && (fp.contains("sdk") || fp.contains("emulator"))) return true
+        try {
+            val qemu = Class.forName("android.os.SystemProperties")
+                .getMethod("get", String::class.java)
+                .invoke(null, "ro.kernel.qemu") as String?
+            if (qemu == "1") return true
+        } catch (_: Throwable) {}
         if (File("/dev/socket/qemud").exists() || File("/dev/qemu_pipe").exists()) return true
         return false
     }
@@ -6032,12 +6038,14 @@ object SecurityUtils {
     }
 
     private fun fail(context: Context, msg: String) {
+        val appCtx = context.applicationContext
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            Toast.makeText(context, "🔒 Security: $msg", Toast.LENGTH_LONG).show()
+            Toast.makeText(appCtx, "🔒 Security: $msg", Toast.LENGTH_LONG).show()
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                android.os.Process.killProcess(android.os.Process.myPid())
+                System.exit(1)
+            }, 1500)
         }
-        try { Thread.sleep(1200) } catch (_: Exception) {}
-        android.os.Process.killProcess(android.os.Process.myPid())
-        System.exit(1)
     }
 }
 EOF
