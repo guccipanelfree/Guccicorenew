@@ -164,6 +164,7 @@ cat > app/src/main/AndroidManifest.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 <uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -176,9 +177,10 @@ cat > app/src/main/AndroidManifest.xml << 'EOF'
 <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
 <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
-<application android:allowBackup="true" android:label="@string/app_name" android:icon="@drawable/ic_app_icon" android:theme="@style/AppTheme" android:networkSecurityConfig="@xml/network_security_config">
+<application android:allowBackup="true" android:requestLegacyExternalStorage="true" android:label="@string/app_name" android:icon="@drawable/ic_app_icon" android:theme="@style/AppTheme" android:networkSecurityConfig="@xml/network_security_config">
 <activity android:name=".LoginActivity" android:exported="true" android:launchMode="singleTop"/>
 <activity android:name=".MainActivity" android:exported="false"/>
 <activity android:name=".HideAppsActivity" android:exported="false"/>
@@ -199,7 +201,7 @@ cat > app/src/main/AndroidManifest.xml << 'EOF'
 <service android:name=".BrutalTileService" android:exported="true" android:icon="@drawable/ic_tile_brutal" android:label="Turbo Mode" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
 <service android:name=".FocusTileService" android:exported="true" android:icon="@drawable/ic_tile_focus" android:label="Focus Mode" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
 <service android:name=".PayTileService" android:exported="true" android:icon="@drawable/ic_tile_pay" android:label="Payment Protection" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-<service android:name=".FloaterTileService" android:exported="true" android:icon="@drawable/ic_tile_floater" android:label="Floater" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+<service android:name=".FloaterTileService" android:exported="true" android:icon="@drawable/ic_gucci_mods" android:label="GUCCI MODS" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
 <service android:name=".GucciVoicesTileService" android:exported="true" android:icon="@drawable/ic_voice" android:label="Gucci Voices" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
 <receiver android:name=".PackageReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.PACKAGE_ADDED"/><action android:name="android.intent.action.PACKAGE_REPLACED"/><data android:scheme="package"/></intent-filter></receiver>
 <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:enabled="true" android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
@@ -323,14 +325,14 @@ cat > app/src/main/res/layout/dialog_root.xml << 'EOF'
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/card_bg" app:cardCornerRadius="24dp">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="32dp" android:gravity="center">
 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ROOT / ADB REQUIRED" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_marginBottom="12dp"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="GUCCI LOADER requires Root Permission or Shizuku (ADB) to function properly." android:textColor="@color/text_secondary" android:textSize="15sp" android:gravity="center" android:layout_marginBottom="32dp"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="GUCCI LOADER requires Root Permission or Shizuku (ADB) to function properly." android:textColor="@color/text_secondary" android:textSize="15sp" android:gravity="center" android:layout_marginBottom="24dp"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/btnGrant" android:layout_width="match_parent" android:layout_height="56dp" android:text="GRANT ROOT" android:textColor="#000000" app:backgroundTint="@color/accent_green" app:cornerRadius="16dp" android:layout_marginBottom="12dp" android:textStyle="bold"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/btnShizuku" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="56dp" android:text="USE SHIZUKU (ADB)" app:strokeColor="@color/accent_green" app:cornerRadius="16dp" android:textColor="@color/accent_green" android:textStyle="bold" android:layout_marginBottom="12dp"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/btnNoRoot" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="56dp" android:text="CONTINUE WITHOUT ROOT" app:strokeColor="#F59E0B" app:cornerRadius="16dp" android:textColor="#F59E0B" android:textStyle="bold" android:layout_marginBottom="12dp"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/btnExit" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="56dp" android:text="EXIT" app:strokeColor="@color/accent_red" app:cornerRadius="16dp" android:textColor="@color/accent_red" android:textStyle="bold"/>
 </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
 EOF
-
 cat > app/src/main/res/layout/activity_login.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0a0e14">
@@ -542,7 +544,6 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
         android:orientation="vertical" 
         android:padding="6dp">
         
-        <!-- Header -->
         <LinearLayout 
             android:id="@+id/dragHandleTop" 
             android:layout_width="match_parent" 
@@ -578,7 +579,6 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                 app:tint="#FF4D4D"/>
         </LinearLayout>
         
-        <!-- Status -->
         <LinearLayout 
             android:layout_width="match_parent" 
             android:layout_height="wrap_content" 
@@ -608,7 +608,6 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
             android:background="#1F2633" 
             android:layout_marginBottom="4dp"/>
             
-        <!-- Scrollable items -->
         <ScrollView 
             android:layout_width="match_parent" 
             android:layout_height="wrap_content" 
@@ -619,219 +618,57 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                 android:layout_height="wrap_content" 
                 android:orientation="vertical">
                 
-                <!-- Item 1 -->
-                <LinearLayout 
-                    android:layout_width="match_parent" 
-                    android:layout_height="28dp" 
-                    android:orientation="horizontal" 
-                    android:gravity="center_vertical" 
-                    android:layout_marginBottom="3dp" 
-                    android:background="#151A22" 
-                    android:paddingStart="4dp" 
-                    android:paddingEnd="2dp">
-                    <TextView 
-                        android:layout_width="0dp" 
-                        android:layout_weight="1" 
-                        android:layout_height="wrap_content" 
-                        android:text="GUCCI DETECTOR" 
-                        android:textColor="#FFFFFF" 
-                        android:textSize="10sp" 
-                        android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch 
-                        android:id="@+id/switchFloater1" 
-                        android:layout_width="wrap_content" 
-                        android:layout_height="wrap_content" 
-                        android:scaleX="0.65" 
-                        android:scaleY="0.65" 
-                        app:thumbTint="#8B949E" 
-                        app:trackTint="#1F2633"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
+                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="GUCCI DETECTOR" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
                 </LinearLayout>
                 
-                <!-- Item 2 -->
-                <LinearLayout 
-                    android:layout_width="match_parent" 
-                    android:layout_height="28dp" 
-                    android:orientation="horizontal" 
-                    android:gravity="center_vertical" 
-                    android:layout_marginBottom="3dp" 
-                    android:background="#151A22" 
-                    android:paddingStart="4dp" 
-                    android:paddingEnd="2dp">
-                    <TextView 
-                        android:layout_width="0dp" 
-                        android:layout_weight="1" 
-                        android:layout_height="wrap_content" 
-                        android:text="GUCCI HS" 
-                        android:textColor="#FFFFFF" 
-                        android:textSize="10sp" 
-                        android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch 
-                        android:id="@+id/switchFloater2" 
-                        android:layout_width="wrap_content" 
-                        android:layout_height="wrap_content" 
-                        android:scaleX="0.65" 
-                        android:scaleY="0.65" 
-                        app:thumbTint="#8B949E" 
-                        app:trackTint="#1F2633"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
+                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="GUCCI HS" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
                 </LinearLayout>
                 
-                <!-- Item 3 -->
-                <LinearLayout 
-                    android:layout_width="match_parent" 
-                    android:layout_height="28dp" 
-                    android:orientation="horizontal" 
-                    android:gravity="center_vertical" 
-                    android:layout_marginBottom="3dp" 
-                    android:background="#151A22" 
-                    android:paddingStart="4dp" 
-                    android:paddingEnd="2dp">
-                    <TextView 
-                        android:layout_width="0dp" 
-                        android:layout_weight="1" 
-                        android:layout_height="wrap_content" 
-                        android:text="GLOO CROSS" 
-                        android:textColor="#FFFFFF" 
-                        android:textSize="10sp" 
-                        android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch 
-                        android:id="@+id/switchFloater3" 
-                        android:layout_width="wrap_content" 
-                        android:layout_height="wrap_content" 
-                        android:scaleX="0.65" 
-                        android:scaleY="0.65" 
-                        app:thumbTint="#8B949E" 
-                        app:trackTint="#1F2633"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
+                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="DRAG HS" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
                 </LinearLayout>
                 
-                <!-- Item 4 -->
-                <LinearLayout 
-                    android:layout_width="match_parent" 
-                    android:layout_height="28dp" 
-                    android:orientation="horizontal" 
-                    android:gravity="center_vertical" 
-                    android:layout_marginBottom="3dp" 
-                    android:background="#151A22" 
-                    android:paddingStart="4dp" 
-                    android:paddingEnd="2dp">
-                    <TextView 
-                        android:layout_width="0dp" 
-                        android:layout_weight="1" 
-                        android:layout_height="wrap_content" 
-                        android:text="DRAG HS" 
-                        android:textColor="#FFFFFF" 
-                        android:textSize="10sp" 
-                        android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch 
-                        android:id="@+id/switchFloater4" 
-                        android:layout_width="wrap_content" 
-                        android:layout_height="wrap_content" 
-                        android:scaleX="0.65" 
-                        android:scaleY="0.65" 
-                        app:thumbTint="#8B949E" 
-                        app:trackTint="#1F2633"/>
-                </LinearLayout>
-                
-                <!-- Item 5 (Body HS) -->
-                <LinearLayout 
-                    android:layout_width="match_parent" 
-                    android:layout_height="wrap_content" 
-                    android:orientation="vertical" 
-                    android:layout_marginBottom="3dp" 
-                    android:background="#151A22" 
-                    android:paddingStart="4dp" 
-                    android:paddingEnd="2dp">
-                    <LinearLayout 
-                        android:layout_width="match_parent" 
-                        android:layout_height="28dp" 
-                        android:orientation="horizontal" 
-                        android:gravity="center_vertical">
-                        <TextView 
-                            android:layout_width="0dp" 
-                            android:layout_weight="1" 
-                            android:layout_height="wrap_content" 
-                            android:text="BODY HS" 
-                            android:textColor="#FFFFFF" 
-                            android:textSize="10sp" 
-                            android:textStyle="bold"/>
-                        <com.google.android.material.materialswitch.MaterialSwitch 
-                            android:id="@+id/switchFloater5" 
-                            android:layout_width="wrap_content" 
-                            android:layout_height="wrap_content" 
-                            android:scaleX="0.65" 
-                            android:scaleY="0.65" 
-                            app:thumbTint="#8B949E" 
-                            app:trackTint="#1F2633"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical">
+                        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="BODY HS" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
+                        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
                     </LinearLayout>
-                    <TextView 
-                        android:layout_width="wrap_content" 
-                        android:layout_height="wrap_content" 
-                        android:text="⚠️ Use only In Custom" 
-                        android:textColor="#FF4D4D" 
-                        android:textSize="7sp" 
-                        android:textStyle="bold" 
-                        android:paddingBottom="2dp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⚠️ Use only In Custom" android:textColor="#FF4D4D" android:textSize="7sp" android:textStyle="bold" android:paddingBottom="2dp"/>
                 </LinearLayout>
                 
-                <!-- Item 6 -->
-                <LinearLayout 
-                    android:layout_width="match_parent" 
-                    android:layout_height="28dp" 
-                    android:orientation="horizontal" 
-                    android:gravity="center_vertical" 
-                    android:layout_marginBottom="3dp" 
-                    android:background="#151A22" 
-                    android:paddingStart="4dp" 
-                    android:paddingEnd="2dp">
-                    <TextView 
-                        android:layout_width="0dp" 
-                        android:layout_weight="1" 
-                        android:layout_height="wrap_content" 
-                        android:text="MAGIC" 
-                        android:textColor="#FFFFFF" 
-                        android:textSize="10sp" 
-                        android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch 
-                        android:id="@+id/switchFloater6" 
-                        android:layout_width="wrap_content" 
-                        android:layout_height="wrap_content" 
-                        android:scaleX="0.65" 
-                        android:scaleY="0.65" 
-                        app:thumbTint="#8B949E" 
-                        app:trackTint="#1F2633"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
+                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="MAGIC" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
                 </LinearLayout>
                 
-                <!-- Item 7 -->
-                <LinearLayout 
-                    android:layout_width="match_parent" 
-                    android:layout_height="28dp" 
-                    android:orientation="horizontal" 
-                    android:gravity="center_vertical" 
-                    android:layout_marginBottom="3dp" 
-                    android:background="#151A22" 
-                    android:paddingStart="4dp" 
-                    android:paddingEnd="2dp">
-                    <TextView 
-                        android:layout_width="0dp" 
-                        android:layout_weight="1" 
-                        android:layout_height="wrap_content" 
-                        android:text="LOCATION" 
-                        android:textColor="#FFFFFF" 
-                        android:textSize="10sp" 
-                        android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch 
-                        android:id="@+id/switchFloater7" 
-                        android:layout_width="wrap_content" 
-                        android:layout_height="wrap_content" 
-                        android:scaleX="0.65" 
-                        android:scaleY="0.65" 
-                        app:thumbTint="#8B949E" 
-                        app:trackTint="#1F2633"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
+                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="LOCATION" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater7" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
                 </LinearLayout>
+
+                <!-- NEW MENU BUTTON -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenLocationMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:text="📂 OFFLINE / LOCATION MENU"
+                    android:textColor="#000000"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#00E5A0"
+                    app:cornerRadius="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:padding="0dp"/>
                 
             </LinearLayout>
         </ScrollView>
         
-        <!-- Footer -->
         <View 
             android:layout_width="match_parent" 
             android:layout_height="1dp" 
@@ -2080,12 +1917,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object LicenseGuard {
-    // 🚨 NEW SECURED TOKEN
     private val t1 = "Z2hwX2pIVDVjZkllMEcyMXRoUGRVeVY2SzZlOU1vSGlpSTRLUHhGYg"
     private val t2 = ""
     private val t3 = ""
     private val ghToken get() = String(Base64.decode(t1 + t2 + t3, Base64.DEFAULT)).replace(" ", "")
-    
+
     private val ghOwner = "guccipanelfree"
     private val ghRepo = "Guccicorenew"
     private val ghPath = "data.json"
@@ -2109,6 +1945,8 @@ object LicenseGuard {
             val conn = URL("https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
             conn.setRequestProperty("Authorization", "Bearer $ghToken")
             conn.setRequestProperty("Accept", "application/vnd.github+json")
+            conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
+            conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
             conn.connectTimeout = 10000
             conn.readTimeout = 10000
             val text = conn.inputStream.bufferedReader().readText()
@@ -2129,6 +1967,7 @@ object LicenseGuard {
                 .putBoolean("allow_floater", kd.optBoolean("allowFloater", true))
                 .putBoolean("allow_kernel", kd.optBoolean("allowKernel", true))
                 .putBoolean("allow_voice", kd.optBoolean("allowVoice", true))
+                .putBoolean("allow_loc_menu", kd.optBoolean("allowLocMenu", true)) // 🚀 NEW
                 .apply()
             true
         } catch (e: Exception) { isLicenseValid(context) }
@@ -2474,17 +2313,16 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 class LoginActivity : AppCompatActivity() {
-    // 🚨 NEW SECURED TOKEN
     private val t1 = "Z2hwX2pIVDVjZkllMEcyMXRoUGRVeVY2SzZlOU1vSGlpSTRLUHhGYg"
     private val t2 = ""
     private val t3 = ""
     private val ghToken get() = String(android.util.Base64.decode(t1 + t2 + t3, android.util.Base64.DEFAULT)).replace(" ", "")
-    
+
     private val ghOwner = "guccipanelfree"
     private val ghRepo  = "Guccicorenew"
     private val ghPath  = "data.json"
     private val prefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
-    
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs.edit().putBoolean("is_authenticated", false).apply()
@@ -2492,97 +2330,82 @@ class LoginActivity : AppCompatActivity() {
         val keyInput = findViewById<EditText>(R.id.keyInput)
         val loginBtn = findViewById<MaterialButton>(R.id.loginBtn)
         val deviceIdText = findViewById<TextView>(R.id.deviceIdText)
-        
+
         val androidId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown"
         val hardware = Build.BOARD + Build.BRAND + Build.DEVICE + Build.HARDWARE + Build.MODEL + Build.PRODUCT
         val serial = if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.O) {
             try { Build.SERIAL } catch (e: Exception) { "unknown" }
         } else "unknown"
-        
+
         val hwid = ("$androidId$hardware$serial").replace("[^a-zA-Z0-9]".toRegex(), "")
-        
+
         deviceIdText.text = "Device ID: ${hwid.take(8)}...${hwid.takeLast(4)}"
         val savedKey = prefs.getString("license_key", "")
         if (!savedKey.isNullOrEmpty()) { keyInput.setText(savedKey) }
-        
+
         loginBtn.setOnClickListener {
             val userKey = keyInput.text.toString().trim()
             if (userKey.isEmpty()) { Toast.makeText(this, "Enter a key", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
             verifyKey(userKey, hwid)
         }
     }
-    
+
     private fun verifyKey(userKey: String, hwid: String) {
         val btn = findViewById<MaterialButton>(R.id.loginBtn)
         btn.isEnabled = false; btn.text = "Checking HWID..."
         lifecycleScope.launch {
             try {
                 val readResult = withContext(Dispatchers.IO) { readDataJson() }
-                
-                if (readResult is ErrorResult) { 
-                    showError("API Error: ${readResult.msg}"); reset(); return@launch 
+                if (readResult is ErrorResult) {
+                    showError("API Error: ${readResult.msg}"); reset(); return@launch
                 }
-                
                 val content = (readResult as? ReadResult)?.content ?: ""
                 val sha = (readResult as? ReadResult)?.sha ?: ""
-                
                 val root = JSONObject(content)
                 val keys = root.optJSONObject("keys")
                 if (keys == null || !keys.has(userKey)) { showError("❌ Invalid Key."); reset(); return@launch }
-                
                 val keyData = keys.getJSONObject(userKey)
                 if (keyData.optBoolean("revoked", false)) { showError("❌ Key Revoked."); reset(); return@launch }
-                
                 val exp = keyData.optLong("expiresAt", 0L)
                 if (exp > 0L && System.currentTimeMillis() > exp) { showError("❌ Key Expired."); reset(); return@launch }
-                
                 val maxDevices = keyData.optInt("maxDevices", 1)
                 val cleanArr = JSONArray()
                 val deviceIdsObj = keyData.opt("deviceIds")
                 if (deviceIdsObj is JSONArray) {
-                    for (i in 0 until deviceIdsObj.length()) {
-                        cleanArr.put(deviceIdsObj.getString(i))
-                    }
+                    for (i in 0 until deviceIdsObj.length()) cleanArr.put(deviceIdsObj.getString(i))
                 } else if (deviceIdsObj is String) {
                     val parts = deviceIdsObj.split(",")
                     for (part in parts) if (part.trim().isNotEmpty()) cleanArr.put(part.trim())
                 }
-                
                 var isThisPhoneBound = false
-                for (i in 0 until cleanArr.length()) { 
-                    if (cleanArr.getString(i) == hwid) { isThisPhoneBound = true; break } 
+                for (i in 0 until cleanArr.length()) {
+                    if (cleanArr.getString(i) == hwid) { isThisPhoneBound = true; break }
                 }
-                
-                if (isThisPhoneBound) { 
-                    success(userKey, hwid, exp, keyData); 
-                    return@launch 
+                if (isThisPhoneBound) { success(userKey, hwid, exp, keyData); return@launch }
+                if (cleanArr.length() >= maxDevices) {
+                    showError("❌ Key is locked to $maxDevices device(s).\nThis device is not authorized.")
+                    reset(); return@launch
                 }
-                
-                if (cleanArr.length() >= maxDevices) { 
-                    showError("❌ Key is locked to $maxDevices device(s).\nThis device is not authorized."); 
-                    reset(); return@launch 
-                }
-                
                 btn.text = "Binding HWID..."
                 cleanArr.put(hwid)
                 keyData.put("deviceIds", cleanArr)
-                
                 val ok = withContext(Dispatchers.IO) { writeDataJson(root, sha, "Locked Key $userKey to HWID $hwid") }
                 if (ok) { success(userKey, hwid, exp, keyData) } else { showError("⚠️ Auto-Bind failed. Token error."); reset() }
             } catch (e: Exception) { showError("Parse Error: ${e.message}"); reset() }
         }
     }
-    
+
     data class ReadResult(val content: String, val sha: String)
     data class ErrorResult(val msg: String)
-    
+
     private fun readDataJson(): Any {
         return try {
             val conn = URL("https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
             conn.setRequestProperty("Authorization", "Bearer $ghToken")
             conn.setRequestProperty("Accept", "application/vnd.github+json")
+            conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
+            conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
             conn.connectTimeout = 15000; conn.readTimeout = 15000
-            
             val code = conn.responseCode
             if (code in 200..299) {
                 val text = conn.inputStream.bufferedReader().readText()
@@ -2594,11 +2417,9 @@ class LoginActivity : AppCompatActivity() {
                 val err = conn.errorStream?.bufferedReader()?.readText() ?: "Unknown"
                 ErrorResult("HTTP $code: $err")
             }
-        } catch (e: Exception) { 
-            ErrorResult(e.message ?: "Unknown Exception") 
-        }
+        } catch (e: Exception) { ErrorResult(e.message ?: "Unknown Exception") }
     }
-    
+
     private fun writeDataJson(root: JSONObject, sha: String, msg: String): Boolean = try {
         val newContent = Base64.encodeToString(root.toString(2).toByteArray(), Base64.NO_WRAP)
         val body = JSONObject().put("message", msg).put("content", newContent).put("sha", sha).toString()
@@ -2606,12 +2427,14 @@ class LoginActivity : AppCompatActivity() {
         conn.requestMethod = "PUT"; conn.doOutput = true
         conn.setRequestProperty("Authorization", "Bearer $ghToken")
         conn.setRequestProperty("Accept", "application/vnd.github+json")
+        conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
+        conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
         conn.setRequestProperty("Content-Type", "application/json")
         conn.connectTimeout = 15000; conn.readTimeout = 15000
         conn.outputStream.write(body.toByteArray())
         conn.responseCode == 200
     } catch (e: Exception) { false }
-    
+
     private fun success(key: String, hwid: String, exp: Long, keyData: JSONObject) {
         prefs.edit()
             .putBoolean("is_authenticated", true).putBoolean("has_valid_license", true)
@@ -2620,6 +2443,7 @@ class LoginActivity : AppCompatActivity() {
             .putBoolean("allow_floater", keyData.optBoolean("allowFloater", true))
             .putBoolean("allow_kernel", keyData.optBoolean("allowKernel", true))
             .putBoolean("allow_voice", keyData.optBoolean("allowVoice", true))
+            .putBoolean("allow_loc_menu", keyData.optBoolean("allowLocMenu", true)) // 🚀 NEW
             .apply()
         Toast.makeText(this, "Login Successful!", Toast.LENGTH_SHORT).show()
         startActivity(Intent(this, MainActivity::class.java)); finish()
@@ -2638,6 +2462,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -2666,21 +2491,29 @@ class MainActivity : AppCompatActivity() {
     }
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
-        
-        // 🚨 INTEGRITY CHECK ACTIVE
-        if (!SecurityUtils.runSecurityChecks(this)) {
-            return
-        }
+        if (!SecurityUtils.runSecurityChecks(this)) return
 
         val p = getSharedPreferences("GucciPrefs", Context.MODE_PRIVATE)
         if (!p.getBoolean("is_authenticated", false)) {
             startActivity(Intent(this, LoginActivity::class.java)); finish(); return
         }
         setContentView(R.layout.activity_main)
-        
+
+        // 🚀 Request MANAGE_EXTERNAL_STORAGE for direct paste attempts
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (!Environment.isExternalStorageManager()) {
+                try {
+                    val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    try { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) } catch (_: Exception) {}
+                }
+            }
+        }
+
         val serviceIntent = Intent(this, RebootService::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(serviceIntent) else startService(serviceIntent)
-        
+
         if (Build.VERSION.SDK_INT >= 33) {
             val permissions = mutableListOf<String>()
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) permissions.add(Manifest.permission.POST_NOTIFICATIONS)
@@ -2691,25 +2524,25 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (!Settings.canDrawOverlays(this)) { Toast.makeText(this, "Please enable 'Display over other apps' for Floater", Toast.LENGTH_LONG).show(); startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
-        
+
         val title = findViewById<TextView>(R.id.titleText)
         val sub = findViewById<TextView>(R.id.subtitleText)
         val ca = findViewById<TextView>(R.id.contactAdminText)
         val timerText = findViewById<TextView>(R.id.licenseTimerText)
         val keyInput = findViewById<EditText>(R.id.keyInput)
-        
+
         val allowInx = p.getBoolean("allow_inx", true)
         val allowFloater = p.getBoolean("allow_floater", true)
         val allowKernel = p.getBoolean("allow_kernel", true)
         val allowVoice = p.getBoolean("allow_voice", true)
-        
+
         if (!allowInx) {
             Thread { try { Runtime.getRuntime().exec(arrayOf("su", "-c", "rm -f /data/local/tmp/Gucci_core /data/local/tmp/Gucci_brutal")).waitFor() } catch (e: Exception) {} }.start()
         }
-        
+
         keyInput.setText(p.getString("game_key", ""))
         sub.text = android.text.Html.fromHtml("Premium Panel By <font color='#00E5A0'>GUCCI</font>", android.text.Html.FROM_HTML_MODE_LEGACY)
-        
+
         val exp = p.getLong("license_expires", 0L)
         if (exp == 0L) {
             timerText.text = "License: Lifetime"
@@ -2739,19 +2572,17 @@ class MainActivity : AppCompatActivity() {
         title.setOnClickListener { openTg() }; sub.setOnClickListener { openTg() }; ca.setOnClickListener { openTg() }
         Shizuku.addRequestPermissionResultListener(shizukuListener)
         checkAccess()
-        
-        // 🚀 SAVE CONFIGURATION (only game_key; brutal_option handled by Core Terminal)
+
         findViewById<Button>(R.id.saveKeyBtn).setOnClickListener {
             p.edit().putString("game_key", keyInput.text.toString().trim()).apply()
             Toast.makeText(this@MainActivity, "Configuration Saved", Toast.LENGTH_SHORT).show()
         }
 
-        // 🚀 OPEN CORE TERMINAL (right below license card)
         findViewById<Button>(R.id.coreTerminalBtn)?.setOnClickListener {
             p.edit().putString("game_key", keyInput.text.toString().trim()).apply()
             startActivity(Intent(this, CoreTerminalActivity::class.java))
         }
-        
+
         val loadFilesBtn = findViewById<Button>(R.id.loadFilesBtn)
         if (!allowInx) {
             loadFilesBtn.text = "🔒 LOAD INX (LOCKED)"
@@ -2762,7 +2593,7 @@ class MainActivity : AppCompatActivity() {
                 Installer.installAll(this) { ok -> Toast.makeText(this@MainActivity, if (ok) "Files Loaded" else "Failed. Check root.", Toast.LENGTH_SHORT).show() }
             }
         }
-        
+
         val launchFloaterBtn = findViewById<Button>(R.id.launchFloaterBtn)
         if (!allowFloater) {
             launchFloaterBtn.text = "🔒 LAUNCH FLOATER (LOCKED)"
@@ -2773,7 +2604,7 @@ class MainActivity : AppCompatActivity() {
                 startActivity(i)
             }
         }
-        
+
         val loadDriverBtn = findViewById<Button>(R.id.loadDriverBtn)
         if (!allowKernel) {
             loadDriverBtn.text = "🔒 KERNEL DRIVER LOADER (LOCKED)"
@@ -2781,11 +2612,11 @@ class MainActivity : AppCompatActivity() {
         } else {
             loadDriverBtn.setOnClickListener { startActivity(Intent(this, DriverLoaderActivity::class.java)) }
         }
-        
+
         findViewById<Button>(R.id.clearReportBtn)?.setOnClickListener { startActivity(Intent(this, ClearReportActivity::class.java)) }
         findViewById<ImageButton>(R.id.hideAppsIcon).setOnClickListener { startActivity(Intent(this, HideAppsActivity::class.java)) }
         findViewById<ImageButton>(R.id.terminalIcon).setOnClickListener { startActivity(Intent(this, TerminalActivity::class.java)) }
-        
+
         val voiceIcon = findViewById<ImageButton>(R.id.voiceIcon)
         if (!allowVoice) {
             voiceIcon.alpha = 0.5f
@@ -2805,6 +2636,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkAccess() {
+        val prefs = getSharedPreferences("GucciPrefs", MODE_PRIVATE)
+        // 🚀 If user chose No-Root mode, allow directly
+        if (prefs.getBoolean("no_root_mode", false)) {
+            activeDialog?.dismiss()
+            return
+        }
         Thread {
             val hasRoot = try { val pr = ProcessBuilder("su", "-c", "id").start(); pr.inputStream.bufferedReader().readText().contains("uid=0") } catch (e: Exception) { false }
             val isShizukuRunning = try { Shizuku.pingBinder() } catch (e: Exception) { false }
@@ -2822,6 +2659,11 @@ class MainActivity : AppCompatActivity() {
                     activeDialog?.window?.setBackgroundDrawableResource(android.R.color.transparent)
                     dialogView.findViewById<Button>(R.id.btnGrant).setOnClickListener { activeDialog?.dismiss(); checkAccess() }
                     dialogView.findViewById<Button>(R.id.btnExit).setOnClickListener { activeDialog?.dismiss(); finish() }
+                    dialogView.findViewById<Button>(R.id.btnNoRoot)?.setOnClickListener {
+                        prefs.edit().putBoolean("no_root_mode", true).apply()
+                        activeDialog?.dismiss()
+                        Toast.makeText(this@MainActivity, "No-Root Mode Active (Direct Paste Enabled)", Toast.LENGTH_LONG).show()
+                    }
                     btnShizuku.setOnClickListener { if (Shizuku.pingBinder()) { if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) { isAdbMode = true; activeDialog?.dismiss(); checkAccess() } else { Shizuku.requestPermission(REQUEST_CODE) } } else { Toast.makeText(this@MainActivity, "Shizuku is NOT running!", Toast.LENGTH_LONG).show() } }
                     activeDialog?.show()
                 }
@@ -3168,6 +3010,7 @@ EOF
 cat > app/src/main/java/com/example/shtile/FloaterOverlayService.kt << 'EOF'
 package com.example.shtile
 import android.app.*
+import android.content.Context
 import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
@@ -3180,77 +3023,315 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.ImageButton
-import android.widget.Toast
+import android.widget.*
 import androidx.appcompat.view.ContextThemeWrapper
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
+import rikka.shizuku.Shizuku
 import java.io.File
+import java.util.UUID
+
 class FloaterOverlayService : Service() {
     private val floater1OnAsset = "ui_1.bin"; private val floater1OffAsset = "ui_3.bin"
     private val floater2OnAsset = "ui_2.bin"; private val floater2OffAsset = "ui_3.bin"
-    private val floater3OnAsset = "ui_4.bin"; private val floater3OffAsset = "ui_5.bin"
-    private val floater4OnAsset = "ui_6.bin"
-    private val floater5OnAsset = "ui_7.bin"
-    private val floater6OnAsset = "ui_8.bin"
-    private val floater7OnAsset = "ui_9.bin"
-    
+    private val floater4OnAsset = "ui_6.bin" // DRAG HS
+    private val floater5OnAsset = "ui_7.bin" // BODY HS
+    private val floater6OnAsset = "ui_8.bin" // MAGIC
+    private val floater7OnAsset = "ui_9.bin" // OLD LOCATION
+
+    private val assetGucciOF    = "ui_10.bin"
+    private val assetGucci90    = "ui_11.bin"
+    private val assetGucci90G   = "ui_12.bin"
+    private val assetGucci100   = "ui_13.bin"
+    private val assetGucci100G  = "ui_14.bin"
+    private val assetGucciG     = "ui_4.bin"
+
     private val glooTargetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/"
-    private val compulsoryDir = "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/"
     private val avatarDir = "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/"
     private val filesDir = "/data/user/0/com.dts.freefiremax/files/"
-    
-    private val cacheResName = "cache_res.0fNB3oXqZOJRyvBVnID6F8UK2IM~3D"
     private val pdcacheName = "split_asset_pack_install_time.apk.pdcache"
-    // ✅ Naya assetindexer naam
     private val assetIndexerName = "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D"
-    
-    private lateinit var wm: WindowManager; private var panel: View? = null; private var bubble: View? = null
+
+    private lateinit var wm: WindowManager
+    private var panel: View? = null
+    private var bubble: View? = null
+    private var locMenuView: View? = null
+    private var locMenuParams: WindowManager.LayoutParams? = null
+
     private val prefs by lazy { getSharedPreferences("FloaterPrefs", MODE_PRIVATE) }
-    
+    private val gucciPrefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
+
     override fun onBind(intent: Intent?): IBinder? = null
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!Settings.canDrawOverlays(this)) { stopSelf(); return START_NOT_STICKY }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            val channel = NotificationChannel("floater_ch", "Floater", NotificationManager.IMPORTANCE_MIN); channel.setShowBadge(false); channel.setSound(null, null); nm.createNotificationChannel(channel)
-            val notification = Notification.Builder(this, "floater_ch").setContentTitle("Gucci Mods").setSmallIcon(android.R.drawable.ic_menu_view).build()
+            val channel = NotificationChannel("floater_ch", "GUCCI MODS", NotificationManager.IMPORTANCE_MIN)
+            channel.setShowBadge(false); channel.setSound(null, null)
+            nm.createNotificationChannel(channel)
+            val notification = Notification.Builder(this, "floater_ch")
+                .setContentTitle("GUCCI MODS")
+                .setSmallIcon(R.drawable.ic_gucci_mods)
+                .build()
             startForeground(1, notification)
         }
-        if (panel == null && bubble == null) { try { showPanel() } catch (e: Exception) { Toast.makeText(this, "Draw Error: ${e.message}", Toast.LENGTH_LONG).show() } }
+        if (panel == null && bubble == null) {
+            try { showPanel() } catch (e: Exception) {
+                Toast.makeText(this, "Draw Error: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
         return START_REDELIVER_INTENT
     }
-    
-    private fun overlayParams(w: Int, h: Int) = WindowManager.LayoutParams(w, h, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.START; x = 100; y = 200 }
-    
+
+    private fun overlayParams(w: Int, h: Int) = WindowManager.LayoutParams(
+        w, h,
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        else WindowManager.LayoutParams.TYPE_PHONE,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+        PixelFormat.TRANSLUCENT
+    ).apply { gravity = Gravity.TOP or Gravity.START; x = 100; y = 200 }
+
     private fun showPanel() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val themedContext = ContextThemeWrapper(this, R.style.AppTheme)
         val v = LayoutInflater.from(themedContext).inflate(R.layout.overlay_floater, null)
         val params = overlayParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT)
-        setupDrag(v.findViewById(R.id.dragHandleTop), v, params); setupDrag(v.findViewById(R.id.dragHandleBottom), v, params)
-        v.findViewById<ImageButton>(R.id.btnMinimize).setOnClickListener { minimize() }; v.findViewById<ImageButton>(R.id.btnClose).setOnClickListener { close() }
-        
-        val sw1 = v.findViewById<MaterialSwitch>(R.id.switchFloater1); val sw2 = v.findViewById<MaterialSwitch>(R.id.switchFloater2)
-        val sw3 = v.findViewById<MaterialSwitch>(R.id.switchFloater3); val sw4 = v.findViewById<MaterialSwitch>(R.id.switchFloater4)
-        val sw5 = v.findViewById<MaterialSwitch>(R.id.switchFloater5); val sw6 = v.findViewById<MaterialSwitch>(R.id.switchFloater6)
+        setupDrag(v.findViewById(R.id.dragHandleTop), v, params)
+        setupDrag(v.findViewById(R.id.dragHandleBottom), v, params)
+        v.findViewById<ImageButton>(R.id.btnMinimize).setOnClickListener { minimize() }
+        v.findViewById<ImageButton>(R.id.btnClose).setOnClickListener { close() }
+
+        val sw1 = v.findViewById<MaterialSwitch>(R.id.switchFloater1)
+        val sw2 = v.findViewById<MaterialSwitch>(R.id.switchFloater2)
+        val sw4 = v.findViewById<MaterialSwitch>(R.id.switchFloater4)
+        val sw5 = v.findViewById<MaterialSwitch>(R.id.switchFloater5)
+        val sw6 = v.findViewById<MaterialSwitch>(R.id.switchFloater6)
         val sw7 = v.findViewById<MaterialSwitch>(R.id.switchFloater7)
 
-        sw1.isChecked = prefs.getBoolean("f1_on", false); sw2.isChecked = prefs.getBoolean("f2_on", false)
-        sw3.isChecked = prefs.getBoolean("f3_on", false); sw4.isChecked = prefs.getBoolean("f4_on", false)
-        sw5.isChecked = prefs.getBoolean("f5_on", false); sw6.isChecked = prefs.getBoolean("f6_on", false)
+        sw1.isChecked = prefs.getBoolean("f1_on", false)
+        sw2.isChecked = prefs.getBoolean("f2_on", false)
+        sw4.isChecked = prefs.getBoolean("f4_on", false)
+        sw5.isChecked = prefs.getBoolean("f5_on", false)
+        sw6.isChecked = prefs.getBoolean("f6_on", false)
         sw7.isChecked = prefs.getBoolean("f7_on", false)
-        
+
         sw1.setOnCheckedChangeListener { _, isChecked -> prefs.edit().putBoolean("f1_on", isChecked).apply(); Thread { applyFloater(1, isChecked) }.start() }
         sw2.setOnCheckedChangeListener { _, isChecked -> prefs.edit().putBoolean("f2_on", isChecked).apply(); Thread { applyFloater(2, isChecked) }.start() }
-        sw3.setOnCheckedChangeListener { _, isChecked -> prefs.edit().putBoolean("f3_on", isChecked).apply(); Thread { applyFloater(3, isChecked) }.start() }
         sw4.setOnCheckedChangeListener { _, isChecked -> prefs.edit().putBoolean("f4_on", isChecked).apply(); Thread { applyFloater(4, isChecked) }.start() }
         sw5.setOnCheckedChangeListener { _, isChecked -> prefs.edit().putBoolean("f5_on", isChecked).apply(); Thread { applyFloater(5, isChecked) }.start() }
         sw6.setOnCheckedChangeListener { _, isChecked -> prefs.edit().putBoolean("f6_on", isChecked).apply(); Thread { applyFloater(6, isChecked) }.start() }
         sw7.setOnCheckedChangeListener { _, isChecked -> prefs.edit().putBoolean("f7_on", isChecked).apply(); Thread { applyFloater(7, isChecked) }.start() }
-        
-        panel = v; wm.addView(v, params)
+
+        // 🚀 ADMIN LOCK CHECK FOR OFFLINE/LOCATION MENU
+        val allowLocMenu = gucciPrefs.getBoolean("allow_loc_menu", true)
+        val btnLocMenu = v.findViewById<MaterialButton>(R.id.btnOpenLocationMenu)
+        if (!allowLocMenu) {
+            btnLocMenu.text = "🔒 LOCATION MENU (LOCKED)"
+            btnLocMenu.setBackgroundColor(0xFF444444.toInt())
+            btnLocMenu.setTextColor(0xFFAAAAAA.toInt())
+            btnLocMenu.setOnClickListener {
+                Toast.makeText(this, "🔒 Offline/Location Menu locked by Admin", Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            btnLocMenu.text = "📂 OFFLINE / LOCATION MENU"
+            btnLocMenu.setOnClickListener {
+                openLocationMenu()
+            }
+        }
+
+        panel = v
+        wm.addView(v, params)
     }
-    
+
+    private fun openLocationMenu() {
+        if (locMenuView != null) return
+        // Double check admin lock
+        if (!gucciPrefs.getBoolean("allow_loc_menu", true)) {
+            Toast.makeText(this, "🔒 Offline/Location Menu locked by Admin", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val themedContext = ContextThemeWrapper(this, R.style.AppTheme)
+        val v = LayoutInflater.from(themedContext).inflate(R.layout.overlay_location_menu, null)
+        val params = overlayParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT).apply {
+            x = 80; y = 300
+        }
+
+        val swMaster = v.findViewById<MaterialSwitch>(R.id.swMasterLocation)
+        val rg = v.findViewById<RadioGroup>(R.id.rgLocationMode)
+
+        val savedMode = prefs.getString("loc_mode", "offline") ?: "offline"
+        val savedOn = prefs.getBoolean("loc_master_on", false)
+
+        when (savedMode) {
+            "offline" -> rg.check(R.id.rbOffline)
+            "90" -> rg.check(R.id.rbLoc90)
+            "90g" -> rg.check(R.id.rbLoc90G)
+            "100" -> rg.check(R.id.rbLoc100)
+            "100g" -> rg.check(R.id.rbLoc100G)
+            "gloo" -> rg.check(R.id.rbGlooOnly)
+        }
+        swMaster.isChecked = savedOn
+
+        swMaster.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean("loc_master_on", isChecked).apply()
+            if (isChecked) {
+                val mode = getSelectedLocMode(rg)
+                applyNewLocationMode(mode, true)
+            } else {
+                applyNewLocationMode("offline", false)
+            }
+        }
+
+        rg.setOnCheckedChangeListener { _, checkedId ->
+            val mode = when (checkedId) {
+                R.id.rbOffline -> "offline"
+                R.id.rbLoc90 -> "90"
+                R.id.rbLoc90G -> "90g"
+                R.id.rbLoc100 -> "100"
+                R.id.rbLoc100G -> "100g"
+                R.id.rbGlooOnly -> "gloo"
+                else -> "offline"
+            }
+            prefs.edit().putString("loc_mode", mode).apply()
+            if (swMaster.isChecked) {
+                applyNewLocationMode(mode, true)
+            } else {
+                applyNewLocationMode("offline", false)
+            }
+        }
+
+        v.findViewById<ImageButton>(R.id.btnCloseLocMenu)?.setOnClickListener {
+            try { wm.removeView(v) } catch (_: Exception) {}
+            locMenuView = null
+            locMenuParams = null
+        }
+
+        locMenuView = v
+        locMenuParams = params
+        try { wm.addView(v, params) } catch (e: Exception) {
+            Toast.makeText(this, "Menu Error: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun getSelectedLocMode(rg: RadioGroup): String {
+        return when (rg.checkedRadioButtonId) {
+            R.id.rbOffline -> "offline"
+            R.id.rbLoc90 -> "90"
+            R.id.rbLoc90G -> "90g"
+            R.id.rbLoc100 -> "100"
+            R.id.rbLoc100G -> "100g"
+            R.id.rbGlooOnly -> "gloo"
+            else -> "offline"
+        }
+    }
+
+    private fun applyNewLocationMode(mode: String, enabled: Boolean) {
+        Thread {
+            val assetToUse = if (!enabled) {
+                assetGucciOF
+            } else {
+                when (mode) {
+                    "offline" -> assetGucciOF
+                    "90" -> assetGucci90
+                    "90g" -> assetGucci90G
+                    "100" -> assetGucci100
+                    "100g" -> assetGucci100G
+                    "gloo" -> assetGucciG
+                    else -> assetGucciOF
+                }
+            }
+            val label = if (!enabled) "GUCCI OFFLINE (OFF)" else when (mode) {
+                "offline" -> "GUCCI OFFLINE"
+                "90" -> "GUCCI LOCATION (90%)"
+                "90g" -> "GUCCI LOCATION (90%)+GLOO"
+                "100" -> "GUCCI LOCATION (100%)"
+                "100g" -> "GUCCI LOCATION (100%)+GLOO"
+                "gloo" -> "GUCCI GLOO ONLY"
+                else -> "GUCCI OFFLINE"
+            }
+            val err = pasteToFileinfo(assetToUse, glooTargetDir, "fileinfo")
+            Handler(Looper.getMainLooper()).post {
+                if (err == null) Toast.makeText(this, "✅ $label Activated", Toast.LENGTH_SHORT).show()
+                else Toast.makeText(this, "❌ Failed: $err", Toast.LENGTH_LONG).show()
+            }
+        }.start()
+    }
+
+    private fun pasteToFileinfo(assetName: String, targetDir: String, targetFileName: String): String? {
+        val dec: ByteArray = try {
+            AssetDecryptor.decryptAssetToBytes(this, assetName)
+        } catch (e: Exception) {
+            return "Asset missing ($assetName)"
+        }
+
+        // 1. Direct write (No Root/Shizuku)
+        try {
+            val targetFile = File(targetDir, targetFileName)
+            targetFile.parentFile?.mkdirs()
+            targetFile.writeBytes(dec)
+            try { targetFile.setReadable(true, false) } catch (_: Exception) {}
+            try { Runtime.getRuntime().exec(arrayOf("chmod", "777", targetFile.absolutePath)).waitFor() } catch (_: Exception) {}
+            if (targetFile.exists() && targetFile.length() > 0L) {
+                return null
+            }
+        } catch (_: Exception) {}
+
+        // 2. Shizuku
+        if (isShizukuAvailable()) {
+            try {
+                val tmpPath = "/data/local/tmp/.tmp_${UUID.randomUUID().toString().replace("-", "")}"
+                val p = shizukuProcess("cat > '$tmpPath'") ?: throw Exception("Shizuku write fail")
+                p.outputStream.write(dec); p.outputStream.close(); p.waitFor()
+                val targetPath = "$targetDir$targetFileName"
+                val cmd = "mkdir -p '$targetDir' && cp -f '$tmpPath' '$targetPath' && chmod 777 '$targetPath' && rm -f '$tmpPath' && echo PASTE_OK"
+                val pr = shizukuProcess(cmd)
+                val out = pr?.inputStream?.bufferedReader()?.readText() ?: ""
+                pr?.waitFor()
+                if (out.contains("PASTE_OK")) return null
+            } catch (_: Exception) {}
+        }
+
+        // 3. Root
+        try {
+            val tmp = File(cacheDir, assetName)
+            tmp.writeBytes(dec)
+            val scriptFile = File(cacheDir, "paste_fileinfo.sh")
+            scriptFile.writeText("""
+                #!/system/bin/sh
+                TARGET_DIR="$targetDir"
+                mkdir -p "${'$'}TARGET_DIR"
+                FULL_PATH="${'$'}TARGET_DIR/$targetFileName"
+                cp -f "${tmp.absolutePath}" "${'$'}FULL_PATH"
+                chmod 777 "${'$'}FULL_PATH"
+                chcon --reference="${'$'}TARGET_DIR" "${'$'}FULL_PATH" 2>/dev/null
+                echo "PASTE_SUCCESSFUL"
+            """.trimIndent())
+            val chmodP = ProcessBuilder("su", "-c", "chmod 777 " + scriptFile.absolutePath).start(); chmodP.waitFor()
+            val pr = ProcessBuilder("su", "-mm", "-c", "sh " + scriptFile.absolutePath).redirectErrorStream(true).start()
+            val output = pr.inputStream.bufferedReader().readText(); val code = pr.waitFor()
+            tmp.delete(); scriptFile.delete()
+            if (output.contains("PASTE_SUCCESSFUL") && code == 0) return null
+            return "Root paste failed: $output"
+        } catch (e: Exception) {
+            return "Direct/Shizuku/Root all failed: ${e.message}"
+        }
+    }
+
+    private fun isShizukuAvailable(): Boolean = try {
+        Shizuku.pingBinder() && Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
+    } catch (_: Throwable) { false }
+
+    private fun shizukuProcess(cmd: String): Process? {
+        return try {
+            val m = Shizuku::class.java.getDeclaredMethod(
+                "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
+            m.isAccessible = true
+            m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as? Process
+        } catch (_: Throwable) { null }
+    }
+
     private fun minimize() {
         panel?.let { runCatching { wm.removeView(it) } }; panel = null
         val b = LayoutInflater.from(this).inflate(R.layout.overlay_bubble, null); val params = overlayParams(120, 120)
@@ -3265,7 +3346,7 @@ class FloaterOverlayService : Service() {
         }
         bubble = b; wm.addView(b, params)
     }
-    
+
     private fun setupDrag(handle: View, rootView: View, params: WindowManager.LayoutParams) {
         handle.setOnTouchListener(object : View.OnTouchListener {
             var initialX = 0; var initialY = 0; var initialTouchX = 0f; var initialTouchY = 0f
@@ -3278,28 +3359,25 @@ class FloaterOverlayService : Service() {
             }
         })
     }
-    
-    private fun close() { panel?.let { runCatching { wm.removeView(it) } }; panel = null; bubble?.let { runCatching { wm.removeView(it) } }; bubble = null; stopSelf() }
-    
+
+    private fun close() {
+        panel?.let { runCatching { wm.removeView(it) } }; panel = null
+        bubble?.let { runCatching { wm.removeView(it) } }; bubble = null
+        locMenuView?.let { runCatching { wm.removeView(it) } }; locMenuView = null
+        stopSelf()
+    }
+
     private fun applyFloater(number: Int, on: Boolean) {
-        if (number == 3) { 
-            val error = copyAssetToTarget(if (on) floater3OnAsset else floater3OffAsset, "fileinfo", glooTargetDir)
-            Handler(Looper.getMainLooper()).post {
-                if (error == null) Toast.makeText(this, if (on) "✅ GLOO CROSS Activated" else "✅ GLOO CROSS Deactivated", Toast.LENGTH_SHORT).show() 
-                else Toast.makeText(this, "❌ Paste Failed!\n$error", Toast.LENGTH_LONG).show()
-            }
-            return
-        }
-        if (number == 7) { 
+        if (number == 7) {
             val error = copyNoBackup(floater7OnAsset, pdcacheName, filesDir, on)
             Handler(Looper.getMainLooper()).post {
-                if (error == null) Toast.makeText(this, if (on) "✅ LOCATION Activated" else "✅ LOCATION Deactivated", Toast.LENGTH_SHORT).show() 
+                if (error == null) Toast.makeText(this, if (on) "✅ LOCATION Activated" else "✅ LOCATION Deactivated", Toast.LENGTH_SHORT).show()
                 else Toast.makeText(this, "❌ Paste Failed!\n$error", Toast.LENGTH_LONG).show()
             }
             return
         }
 
-        val onAsset = when(number) {
+        val onAsset = when (number) {
             1 -> floater1OnAsset
             2 -> floater2OnAsset
             4 -> floater4OnAsset
@@ -3307,7 +3385,7 @@ class FloaterOverlayService : Service() {
             6 -> floater6OnAsset
             else -> floater1OnAsset
         }
-        val tag = when(number) {
+        val tag = when (number) {
             1 -> "GUCCI DETECTOR"
             2 -> "GUCCI HS"
             4 -> "DRAG HS"
@@ -3316,11 +3394,11 @@ class FloaterOverlayService : Service() {
             else -> "MOD"
         }
 
-        val asset = if (on) onAsset else "ui_3.bin" 
+        val asset = if (on) onAsset else "ui_3.bin"
         val error = copyAssetToTarget(asset, assetIndexerName, avatarDir)
-        
+
         Handler(Looper.getMainLooper()).post {
-            if (error == null) Toast.makeText(this, if (on) "✅ $tag Activated" else "✅ $tag Deactivated", Toast.LENGTH_SHORT).show() 
+            if (error == null) Toast.makeText(this, if (on) "✅ $tag Activated" else "✅ $tag Deactivated", Toast.LENGTH_SHORT).show()
             else Toast.makeText(this, "❌ Paste Failed!\n$error", Toast.LENGTH_LONG).show()
         }
     }
@@ -3384,7 +3462,12 @@ class FloaterOverlayService : Service() {
         } catch (e: Exception) { return e.message }
     }
 
-    override fun onDestroy() { panel?.let { runCatching { wm.removeView(it) } }; bubble?.let { runCatching { wm.removeView(it) } }; super.onDestroy() }
+    override fun onDestroy() {
+        panel?.let { runCatching { wm.removeView(it) } }
+        bubble?.let { runCatching { wm.removeView(it) } }
+        locMenuView?.let { runCatching { wm.removeView(it) } }
+        super.onDestroy()
+    }
 }
 EOF
 cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
@@ -3514,6 +3597,137 @@ cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
         app:strokeColor="#8B949E"
         app:cornerRadius="12dp"/>
 </LinearLayout>
+EOF
+cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="230dp"
+    android:layout_height="wrap_content"
+    app:cardBackgroundColor="#0B0F17"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="18dp"
+    app:strokeColor="#1F2633"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="🔥 OFFLINE / LOCATION"
+                android:textColor="#00E5A0"
+                android:textSize="12sp"
+                android:textStyle="bold"/>
+            <ImageButton
+                android:id="@+id/btnCloseLocMenu"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:padding="2dp"
+                android:background="@drawable/bg_circle_grey"
+                android:src="@drawable/ic_close"
+                app:tint="#FF4D4D"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="#151A22"
+            android:paddingStart="8dp"
+            android:paddingEnd="6dp"
+            android:layout_marginBottom="8dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="ENABLE MODE"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"/>
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swMasterLocation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:scaleX="0.75"
+                android:scaleY="0.75"/>
+        </LinearLayout>
+
+        <RadioGroup
+            android:id="@+id/rgLocationMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/rbOffline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="GUCCI OFFLINE"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:buttonTint="#00E5A0"/>
+
+            <RadioButton
+                android:id="@+id/rbLoc90"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="GUCCI LOCATION (90%)"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:buttonTint="#00E5A0"/>
+
+            <RadioButton
+                android:id="@+id/rbLoc90G"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="GUCCI LOCATION (90%)+GLOO"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:buttonTint="#00E5A0"/>
+
+            <RadioButton
+                android:id="@+id/rbLoc100"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="GUCCI LOCATION (100%)"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:buttonTint="#00E5A0"/>
+
+            <RadioButton
+                android:id="@+id/rbLoc100G"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="GUCCI LOCATION (100%)+GLOO"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:buttonTint="#00E5A0"/>
+
+            <RadioButton
+                android:id="@+id/rbGlooOnly"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="GUCCI GLOO ONLY"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:buttonTint="#00E5A0"/>
+        </RadioGroup>
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
 EOF
 cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
