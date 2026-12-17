@@ -7,12 +7,58 @@
 wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip; unzip -q gradle-8.2-bin.zip; export PATH="$PWD/gradle-8.2/bin:$PATH"
 rm -rf app *.gradle *.properties; mkdir -p app/src/main/java/com/example/shtile app/src/main/res/drawable app/src/main/res/layout app/src/main/res/values app/src/main/assets
 
-# CRITICAL ASSETS
-for file in Gucci_core Gucci_brutal Gucci_Ch Gucci_h Gucci_O Gucci_G Gucci_GO Gucci_CHS Gucci_B Gucci_M Gucci_L; do
+# CRITICAL ASSETS (Root se copy)
+for file in Gucci_core Gucci_brutal Gucci_Ch Gucci_h Gucci_O Gucci_G Gucci_GO Gucci_CHS Gucci_B Gucci_M Gucci_L Gucci_OF Gucci_90 Gucci_90G Gucci_100 Gucci_100G; do
     if [ -f "$file" ]; then cp "$file" app/src/main/assets/; fi
 done
 if [ -d "drivers" ]; then cp -r drivers app/src/main/assets/; fi
 
+# ... (baaki build.sh ka beech ka code waisa hi rahega) ...
+
+# ==========================================
+# 🚀 ASSET OBFUSCATION (HIDE ASSETS & AUTO-FIX CODE)
+# ==========================================
+echo "Hiding Assets and fixing code references..."
+
+# 1. Assets ke naam badal do
+mv app/src/main/assets/Gucci_core   app/src/main/assets/sys_1.bin  2>/dev/null || true
+mv app/src/main/assets/Gucci_brutal app/src/main/assets/sys_2.bin  2>/dev/null || true
+mv app/src/main/assets/Gucci_Ch     app/src/main/assets/ui_1.bin   2>/dev/null || true
+mv app/src/main/assets/Gucci_h      app/src/main/assets/ui_2.bin   2>/dev/null || true
+mv app/src/main/assets/Gucci_O      app/src/main/assets/ui_3.bin   2>/dev/null || true
+mv app/src/main/assets/Gucci_G      app/src/main/assets/ui_4.bin   2>/dev/null || true
+mv app/src/main/assets/Gucci_GO     app/src/main/assets/ui_5.bin   2>/dev/null || true
+mv app/src/main/assets/Gucci_CHS    app/src/main/assets/ui_6.bin   2>/dev/null || true
+mv app/src/main/assets/Gucci_B      app/src/main/assets/ui_7.bin   2>/dev/null || true
+mv app/src/main/assets/Gucci_M      app/src/main/assets/ui_8.bin   2>/dev/null || true
+mv app/src/main/assets/Gucci_L      app/src/main/assets/ui_9.bin   2>/dev/null || true
+
+# Naye Offline/Location assets
+mv app/src/main/assets/Gucci_OF     app/src/main/assets/ui_10.bin  2>/dev/null || true
+mv app/src/main/assets/Gucci_90     app/src/main/assets/ui_11.bin  2>/dev/null || true
+mv app/src/main/assets/Gucci_90G    app/src/main/assets/ui_12.bin  2>/dev/null || true
+mv app/src/main/assets/Gucci_100    app/src/main/assets/ui_13.bin  2>/dev/null || true
+mv app/src/main/assets/Gucci_100G   app/src/main/assets/ui_14.bin  2>/dev/null || true
+
+# 2. Kotlin code me purane naam replace (agar koi bacha ho)
+sed -i 's/Gucci_core/sys_1.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_brutal/sys_2.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_Ch/ui_1.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_h/ui_2.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_O/ui_3.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_G/ui_4.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_GO/ui_5.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_CHS/ui_6.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_B/ui_7.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_M/ui_8.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_L/ui_9.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_OF/ui_10.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_90G/ui_12.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_90/ui_11.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_100G/ui_14.bin/g' app/src/main/java/com/example/shtile/*.kt
+sed -i 's/Gucci_100/ui_13.bin/g' app/src/main/java/com/example/shtile/*.kt
+
+echo "Assets hidden and code auto-updated successfully!"
 cat > settings.gradle << 'EOF'
 pluginManagement { 
     repositories { 
@@ -584,10 +630,6 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                 <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
                     <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="GUCCI HS" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
                     <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
-                </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
-                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="GLOO CROSS" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
                 </LinearLayout>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
                     <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="DRAG HS" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
@@ -3016,7 +3058,7 @@ import java.io.File
 class FloaterOverlayService : Service() {
     private val floater1OnAsset = "ui_1.bin"; private val floater1OffAsset = "ui_3.bin"
     private val floater2OnAsset = "ui_2.bin"; private val floater2OffAsset = "ui_3.bin"
-    private val floater3OnAsset = "ui_4.bin"; private val floater3OffAsset = "ui_5.bin"
+    // GLOO CROSS (floater3) REMOVED
     private val floater4OnAsset = "ui_6.bin"
     private val floater5OnAsset = "ui_7.bin"
     private val floater6OnAsset = "ui_8.bin"
@@ -3062,16 +3104,14 @@ class FloaterOverlayService : Service() {
         setupDrag(v.findViewById(R.id.dragHandleTop), v, params); setupDrag(v.findViewById(R.id.dragHandleBottom), v, params)
         v.findViewById<ImageButton>(R.id.btnMinimize).setOnClickListener { minimize() }; v.findViewById<ImageButton>(R.id.btnClose).setOnClickListener { close() }
         val sw1 = v.findViewById<MaterialSwitch>(R.id.switchFloater1); val sw2 = v.findViewById<MaterialSwitch>(R.id.switchFloater2)
-        val sw3 = v.findViewById<MaterialSwitch>(R.id.switchFloater3); val sw4 = v.findViewById<MaterialSwitch>(R.id.switchFloater4)
+        val sw4 = v.findViewById<MaterialSwitch>(R.id.switchFloater4)
         val sw5 = v.findViewById<MaterialSwitch>(R.id.switchFloater5); val sw6 = v.findViewById<MaterialSwitch>(R.id.switchFloater6)
         val sw7 = v.findViewById<MaterialSwitch>(R.id.switchFloater7)
         sw1.isChecked = prefs.getBoolean("f1_on", false); sw2.isChecked = prefs.getBoolean("f2_on", false)
-        sw3.isChecked = prefs.getBoolean("f3_on", false); sw4.isChecked = prefs.getBoolean("f4_on", false)
-        sw5.isChecked = prefs.getBoolean("f5_on", false); sw6.isChecked = prefs.getBoolean("f6_on", false)
-        sw7.isChecked = prefs.getBoolean("f7_on", false)
+        sw4.isChecked = prefs.getBoolean("f4_on", false); sw5.isChecked = prefs.getBoolean("f5_on", false)
+        sw6.isChecked = prefs.getBoolean("f6_on", false); sw7.isChecked = prefs.getBoolean("f7_on", false)
         sw1.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f1_on", c).apply(); Thread { applyFloater(1, c) }.start() }
         sw2.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f2_on", c).apply(); Thread { applyFloater(2, c) }.start() }
-        sw3.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f3_on", c).apply(); Thread { applyFloater(3, c) }.start() }
         sw4.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f4_on", c).apply(); Thread { applyFloater(4, c) }.start() }
         sw5.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f5_on", c).apply(); Thread { applyFloater(5, c) }.start() }
         sw6.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f6_on", c).apply(); Thread { applyFloater(6, c) }.start() }
@@ -3106,11 +3146,6 @@ class FloaterOverlayService : Service() {
     }
     private fun close() { panel?.let { runCatching { wm.removeView(it) } }; panel = null; bubble?.let { runCatching { wm.removeView(it) } }; bubble = null; stopSelf() }
     private fun applyFloater(number: Int, on: Boolean) {
-        if (number == 3) {
-            val error = copyAssetToTarget(if (on) floater3OnAsset else floater3OffAsset, "fileinfo", glooTargetDir)
-            Handler(Looper.getMainLooper()).post { if (error == null) Toast.makeText(this, if (on) "✅ GLOO CROSS Activated" else "✅ GLOO CROSS Deactivated", Toast.LENGTH_SHORT).show() else Toast.makeText(this, "❌ Paste Failed!\n$error", Toast.LENGTH_LONG).show() }
-            return
-        }
         if (number == 7) {
             val error = copyNoBackup(floater7OnAsset, pdcacheName, filesDir, on)
             Handler(Looper.getMainLooper()).post { if (error == null) Toast.makeText(this, if (on) "✅ LOCATION Activated" else "✅ LOCATION Deactivated", Toast.LENGTH_SHORT).show() else Toast.makeText(this, "❌ Paste Failed!\n$error", Toast.LENGTH_LONG).show() }
