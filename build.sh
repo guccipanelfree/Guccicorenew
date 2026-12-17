@@ -6813,3 +6813,8 @@ if [ -f "my-release-key.jks" ]; then
 fi
 
 gradle assembleRelease
+
+# 🚀 Release APK ko debug path par bhi copy karo taaki GitHub Actions upload kar sake
+mkdir -p app/build/outputs/apk/debug
+cp -f app/build/outputs/apk/release/*.apk app/build/outputs/apk/debug/app-debug.apk 2>/dev/null || true
+ls -lh app/build/outputs/apk/debug/ app/build/outputs/apk/release/
