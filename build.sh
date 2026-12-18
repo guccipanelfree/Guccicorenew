@@ -1096,12 +1096,6 @@ object SecureHttp {
         "PORTSWIGGER", "PROXYMAN", "ANYPROXY", "WHISTLE", "PCAPDROID"
     )
 
-    private val ALLOWED_ISSUERS = listOf(
-        "DIGICERT", "SECTIGO", "LET'S ENCRYPT", "ISRG",
-        "GLOBAL SIGN", "GLOBALSIGN", "ENTRUST", "AMAZON",
-        "GOOGLE TRUST", "GTS CA"
-    )
-
     private val client: OkHttpClient by lazy { buildClient() }
 
     private fun buildClient(): OkHttpClient {
@@ -1119,11 +1113,9 @@ object SecureHttp {
                 val leaf = chain[0]
                 val subject = leaf.subjectDN.name.uppercase()
                 val issuer = leaf.issuerDN.name.uppercase()
+                // Only block known capture/proxy CAs. User-installed CAs are already rejected by defaultTm on Android N+.
                 if (FORBIDDEN_CA_WORDS.any { subject.contains(it) || issuer.contains(it) }) {
                     throw CertificateException("Capture proxy CA blocked")
-                }
-                if (ALLOWED_ISSUERS.none { issuer.contains(it) }) {
-                    throw CertificateException("Untrusted CA issuer blocked")
                 }
             }
             override fun getAcceptedIssuers(): Array<X509Certificate> = defaultTm.acceptedIssuers
@@ -1155,8 +1147,6 @@ object SecureHttp {
             .build()
     }
 
-    // 🚀 FIX: Only host allowlist check here.
-    // Capture/proxy blocking is handled by strictTm + NO_PROXY (no false positives).
     private fun preflight(context: Context, url: String) {
         val host = try { URI(url).host ?: "" } catch (_: Exception) { "" }
         if (host !in ALLOWED_HOSTS) throw IOException("Blocked host: $host")
@@ -1454,6 +1444,17 @@ object PasteEngine {
         } catch (_: Throwable) { null }
     }
 
+    private fun writeBytesViaSu(tmpPath: String, dec: ByteArray): Boolean {
+        return try {
+            val p = ProcessBuilder("su", "-c", "cat > '$tmpPath'").start()
+            p.outputStream.write(dec)
+            p.outputStream.flush()
+            p.outputStream.close()
+            val code = p.waitFor()
+            code == 0
+        } catch (_: Exception) { false }
+    }
+
     fun pasteBytes(context: Context, dec: ByteArray, targetDir: String, targetFileName: String): String? {
         val dir = if (targetDir.endsWith("/")) targetDir else "$targetDir/"
         val refDir = dir.trimEnd('/')
@@ -1472,7 +1473,7 @@ object PasteEngine {
             }
         } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
 
-        // 2. Shizuku (2-step working method: cat > tmp, then cp -f)
+        // 2. Shizuku (2-step via /data/local/tmp)
         if (isShizukuAvailable()) {
             try {
                 val tmpPath = "/data/local/tmp/.gucci_${UUID.randomUUID().toString().replace("-", "")}"
@@ -1491,34 +1492,21 @@ object PasteEngine {
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        // 3. Root (script file method - no quote/syntax error)
+        // 3. Root — via /data/local/tmp (no app cache namespace issue) + strict && checks
         try {
-            val tmp = File(context.cacheDir, ".gucci_root_${UUID.randomUUID().toString().replace("-", "")}")
-            tmp.writeBytes(dec)
-
-            val scriptFile = File(context.cacheDir, ".paste_${UUID.randomUUID().toString().replace("-", "")}.sh")
-            scriptFile.writeText("""
-                #!/system/bin/sh
-                TARGET_DIR="$dir"
-                mkdir -p "${'$'}TARGET_DIR"
-                FULL_PATH="${'$'}TARGET_DIR$targetFileName"
-                cp -f "${tmp.absolutePath}" "${'$'}FULL_PATH"
-                chmod 777 "${'$'}FULL_PATH"
-                chcon --reference="${'$'}TARGET_DIR" "${'$'}FULL_PATH" 2>/dev/null
-                echo "PASTE_SUCCESSFUL"
-            """.trimIndent())
-
-            val chmodP = ProcessBuilder("su", "-c", "chmod 777 " + scriptFile.absolutePath).start()
-            chmodP.waitFor()
-
-            val pr = ProcessBuilder("su", "-mm", "-c", "sh " + scriptFile.absolutePath).redirectErrorStream(true).start()
-            val output = pr.inputStream.bufferedReader().readText()
-            val code = pr.waitFor()
-            tmp.delete()
-            scriptFile.delete()
-
-            if (output.contains("PASTE_SUCCESSFUL") && code == 0) return null
-            lastErr = "Root: $output"
+            val tmpPath = "/data/local/tmp/.gucci_root_${UUID.randomUUID().toString().replace("-", "")}"
+            if (!writeBytesViaSu(tmpPath, dec)) {
+                lastErr = "Root: failed writing tmp file"
+            } else {
+                val cmd = "mkdir -p '$dir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && (chcon --reference='$refDir' '$fullTarget' 2>/dev/null || true) && rm -f '$tmpPath' && echo PASTE_OK"
+                val pr = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
+                val output = pr.inputStream.bufferedReader().readText()
+                val code = pr.waitFor()
+                if (output.contains("PASTE_OK") && code == 0) return null
+                // cleanup tmp on failure
+                try { ProcessBuilder("su", "-c", "rm -f '$tmpPath'").start().waitFor() } catch (_: Exception) {}
+                lastErr = "Root: $output"
+            }
         } catch (e: Exception) { lastErr = "Root: ${e.message}" }
 
         return lastErr ?: "All methods failed"
@@ -1548,7 +1536,7 @@ object PasteEngine {
         }
 
         try {
-            val p = ProcessBuilder("su", "-mm", "-c", "rm -f '$fullTarget' && echo DELETE_OK").redirectErrorStream(true).start()
+            val p = ProcessBuilder("su", "-c", "rm -f '$fullTarget' && echo DELETE_OK").redirectErrorStream(true).start()
             val out = p.inputStream.bufferedReader().readText()
             val code = p.waitFor()
             if (out.contains("DELETE_OK") && code == 0) return null
