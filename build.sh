@@ -1449,19 +1449,12 @@ object PasteEngine {
         val fullTarget = "$dir$targetFileName"
         var lastErr: String? = null
 
-        // Write exact binary bytes in app cache (Kotlin direct write — 100% safe)
-        val tmp = File(context.cacheDir, "gucci_tmp_${UUID.randomUUID().toString().replace("-", "")}")
-        try {
-            tmp.writeBytes(dec)
-        } catch (e: Exception) {
-            return "Temp write failed: ${e.message}"
-        }
-        if (!tmp.exists() || tmp.length() != dec.size.toLong()) {
-            tmp.delete()
-            return "Temp file size mismatch"
-        }
+        // Temp file in app cache (Kotlin direct write = exact bytes)
+        val tmp = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}")
+        try { tmp.writeBytes(dec) } catch (e: Exception) { return "Temp write: ${e.message}" }
+        if (tmp.length() != dec.size.toLong()) { tmp.delete(); return "Temp size mismatch" }
 
-        // 1. Direct write (Android 10 / writable paths)
+        // 1. Direct write (writable paths)
         try {
             val dirFile = File(dir)
             if (dirFile.exists() || dirFile.mkdirs()) {
@@ -1469,53 +1462,59 @@ object PasteEngine {
                 f.writeBytes(dec)
                 try { f.setReadable(true, false) } catch (_: Exception) {}
                 try { Runtime.getRuntime().exec(arrayOf("chmod", "777", f.absolutePath)).waitFor() } catch (_: Exception) {}
-                if (f.exists() && f.length() == dec.size.toLong()) {
-                    tmp.delete()
-                    return null
-                }
+                if (f.exists() && f.length() == dec.size.toLong()) { tmp.delete(); return null }
             }
         } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
 
-        // 2. Shizuku (2-step via /data/local/tmp — works for shell uid 2000 on /storage)
-        if (isShizukuAvailable()) {
+        // 2. Shizuku (only for public storage paths; shell cannot write other app's private /data/user/0/...)
+        if (isShizukuAvailable() && !dir.startsWith("/data/user/0/") && !dir.startsWith("/data/data/")) {
             try {
                 val tmpPath = "/data/local/tmp/.gucci_${UUID.randomUUID().toString().replace("-", "")}"
                 val p1 = shizukuProcess("cat > '$tmpPath'") ?: throw Exception("Shizuku write fail")
-                p1.outputStream.write(dec)
-                p1.outputStream.flush()
-                p1.outputStream.close()
-                val c1 = p1.waitFor()
-
-                if (c1 == 0) {
+                p1.outputStream.write(dec); p1.outputStream.flush(); p1.outputStream.close()
+                if (p1.waitFor() == 0) {
                     val refDir = dir.trimEnd('/')
-                    val cmd = "mkdir -p '$dir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && (chown --reference='$refDir' '$fullTarget' 2>/dev/null || true) && (chcon --reference='$refDir' '$fullTarget' 2>/dev/null || true) && rm -f '$tmpPath' && [ -s '$fullTarget' ] && echo PASTE_OK"
+                    val cmd = "mkdir -p '$dir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && CTX=\$(ls -Zd '$refDir' 2>/dev/null | awk '{print \$1}') && [ -n \"\$CTX\" ] && [ \"\$CTX\" != '?' ] && chcon \"\$CTX\" '$fullTarget' 2>/dev/null; rm -f '$tmpPath' && [ -s '$fullTarget' ] && echo PASTE_OK"
                     val p2 = shizukuProcess(cmd) ?: throw Exception("Shizuku copy fail")
                     val out = p2.inputStream.bufferedReader().readText()
                     val code = p2.waitFor()
-                    if (out.contains("PASTE_OK") && code == 0) {
-                        tmp.delete()
-                        return null
-                    }
+                    if (out.contains("PASTE_OK") && code == 0) { tmp.delete(); return null }
                     lastErr = "Shizuku: $out"
-                } else {
-                    lastErr = "Shizuku cat exit $c1"
                 }
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        // 3. Root (su) — use /data/media/0 instead of /storage/emulated/0 to avoid namespace issue
+        // 3. Root — su -mm (mount master, global namespace) + script + proper SELinux context copy
         try {
             val actualDir = if (dir.startsWith("/storage/emulated/0/"))
                 dir.replaceFirst("/storage/emulated/0/", "/data/media/0/")
             else dir
-            val actualFull = "$actualDir$targetFileName"
             val actualRef = actualDir.trimEnd('/')
 
-            val cmd = "mkdir -p '$actualDir' && cp -f '${tmp.absolutePath}' '$actualFull' && chmod 777 '$actualFull' && (chown --reference='$actualRef' '$actualFull' 2>/dev/null || true) && (chcon --reference='$actualRef' '$actualFull' 2>/dev/null || true) && [ -s '$actualFull' ] && echo PASTE_OK"
-            val pr = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
+            val script = File(context.cacheDir, ".g_paste_${UUID.randomUUID().toString().replace("-", "")}.sh")
+            script.writeText("""
+                #!/system/bin/sh
+                TARGET_DIR="$actualDir"
+                FULL_PATH="$actualDir$targetFileName"
+                SRC="${tmp.absolutePath}"
+                mkdir -p "${'$'}TARGET_DIR" || exit 1
+                cp -f "${'$'}SRC" "${'$'}FULL_PATH" || exit 2
+                chmod 777 "${'$'}FULL_PATH" 2>/dev/null
+                REF=$(stat -c '%u:%g' "${'$'}TARGET_DIR" 2>/dev/null)
+                [ -n "${'$'}REF" ] && chown "${'$'}REF" "${'$'}FULL_PATH" 2>/dev/null
+                CTX=$(ls -Zd "$actualRef" 2>/dev/null | awk '{print ${'$'}1}')
+                if [ -n "${'$'}CTX" ] && [ "${'$'}CTX" != "?" ]; then
+                    chcon "${'$'}CTX" "${'$'}FULL_PATH" 2>/dev/null
+                fi
+                [ -s "${'$'}FULL_PATH" ] || exit 3
+                echo PASTE_OK
+            """.trimIndent())
+
+            ProcessBuilder("su", "-c", "chmod 777 ${script.absolutePath}").start().waitFor()
+            val pr = ProcessBuilder("su", "-mm", "-c", "sh ${script.absolutePath}").redirectErrorStream(true).start()
             val output = pr.inputStream.bufferedReader().readText()
             val code = pr.waitFor()
-            tmp.delete()
+            tmp.delete(); script.delete()
 
             if (output.contains("PASTE_OK") && code == 0) return null
             lastErr = "Root: $output"
@@ -1538,14 +1537,12 @@ object PasteEngine {
             if (!f.exists() || f.delete()) return null
         } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
 
-        if (isShizukuAvailable()) {
+        if (isShizukuAvailable() && !dir.startsWith("/data/user/0/") && !dir.startsWith("/data/data/")) {
             try {
-                val cmd = "rm -f '$fullTarget' && echo DELETE_OK"
-                val p = shizukuProcess(cmd)
+                val p = shizukuProcess("rm -f '$fullTarget' && echo DELETE_OK")
                 if (p != null) {
                     val out = p.inputStream.bufferedReader().readText()
-                    val code = p.waitFor()
-                    if (out.contains("DELETE_OK") && code == 0) return null
+                    if (out.contains("DELETE_OK") && p.waitFor() == 0) return null
                     lastErr = "Shizuku: $out"
                 }
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
@@ -1555,10 +1552,9 @@ object PasteEngine {
             val actualFull = if (fullTarget.startsWith("/storage/emulated/0/"))
                 fullTarget.replaceFirst("/storage/emulated/0/", "/data/media/0/")
             else fullTarget
-            val p = ProcessBuilder("su", "-c", "rm -f '$actualFull' && echo DELETE_OK").redirectErrorStream(true).start()
+            val p = ProcessBuilder("su", "-mm", "-c", "rm -f '$actualFull' && echo DELETE_OK").redirectErrorStream(true).start()
             val out = p.inputStream.bufferedReader().readText()
-            val code = p.waitFor()
-            if (out.contains("DELETE_OK") && code == 0) return null
+            if (out.contains("DELETE_OK") && p.waitFor() == 0) return null
             lastErr = "Root: $out"
         } catch (e: Exception) { lastErr = "Root: ${e.message}" }
 
