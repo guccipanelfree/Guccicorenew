@@ -81,7 +81,9 @@
       "reboot_timer": 0
     },
     "LALA": {
-      "deviceIds": [],
+      "deviceIds": [
+        "9e803c3153d8da24volcanoOnePlusOP6505L1qcomCPH2805CPH2805INunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
