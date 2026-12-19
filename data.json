@@ -97,7 +97,9 @@
       "reboot_timer": 0
     },
     "ANUJ": {
-      "deviceIds": [],
+      "deviceIds": [
+        "5a0389ef846257aba15xsamsunga15xmt6835SMA156Ea15xnndinsunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
