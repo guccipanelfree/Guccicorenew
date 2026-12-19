@@ -1240,23 +1240,35 @@ object ShellInjector {
             while (true) {
                 val cmd = try { input.readLine() } catch (_: Throwable) { null } ?: break
                 when (cmd) {
-                    "PLAY_BYTES" -> {
-                        val dataLen = try { input.readInt() } catch (_: Throwable) { 0 }
-                        if (dataLen > 0) {
-                            val data = ByteArray(dataLen)
-                            try { input.readFully(data) } catch (_: Throwable) { continue }
+                    "PLAY_FILE" -> {
+                        val pathLen = try { input.readInt() } catch (_: Throwable) { 0 }
+                        if (pathLen > 0 && pathLen < 4096) {
+                            val pathBytes = ByteArray(pathLen)
+                            try { input.readFully(pathBytes) } catch (_: Throwable) { continue }
+                            val path = String(pathBytes)
                             isPaused = false
-                            playThread?.interrupt()
+
+                            // 🚀 FIX: Stop old thread cleanly BEFORE starting new one
+                            // Prevents overlap/glitch when switching songs
+                            playThread?.let { old ->
+                                old.interrupt()
+                                try { old.join(500) } catch (_: Throwable) {}
+                            }
+
                             try { finalTrack.pause(); finalTrack.flush(); finalTrack.play() } catch (_: Throwable) {}
-                            val t = Thread { playBuffer(finalTrack, data) }
-                            playThread = t; t.start()
+                            val t = Thread { playFile(finalTrack, path) }
+                            playThread = t
+                            t.start()
                         }
                     }
                     "PAUSE" -> { isPaused = true; try { finalTrack.pause() } catch (_: Throwable) {} }
                     "RESUME" -> { isPaused = false; try { finalTrack.play() } catch (_: Throwable) {} }
                     "STOP" -> {
                         isPaused = false
-                        playThread?.interrupt()
+                        playThread?.let { old ->
+                            old.interrupt()
+                            try { old.join(300) } catch (_: Throwable) {}
+                        }
                         try { finalTrack.pause(); finalTrack.flush(); finalTrack.play() } catch (_: Throwable) {}
                     }
                     "QUIT" -> {
@@ -1400,25 +1412,34 @@ object ShellInjector {
         }
     }
 
-    private fun playBuffer(track: AudioTrack, data: ByteArray) {
+    private fun playFile(track: AudioTrack, path: String) {
+        var f: File? = null
         try {
             Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
-            var written = 0
-            val chunkSize = 8192
-            while (written < data.size && !Thread.currentThread().isInterrupted) {
-                waitIfPaused()
-                if (Thread.currentThread().isInterrupted) return
-                val toWrite = minOf(chunkSize, data.size - written)
-                val r = try { track.write(data, written, toWrite) } catch (_: Throwable) { -1 }
-                if (r > 0) {
-                    written += r
-                } else if (r == AudioTrack.ERROR_DEAD_OBJECT) {
-                    return
-                } else {
-                    Thread.sleep(3)
+            f = File(path)
+            if (!f.exists()) { System.out.println("ERROR: file not found"); return }
+            FileInputStream(f).use { input ->
+                val buf = ByteArray(8192)
+                while (!Thread.currentThread().isInterrupted) {
+                    waitIfPaused()
+                    if (Thread.currentThread().isInterrupted) return
+                    val n = try { input.read(buf) } catch (_: Throwable) { -1 }
+                    if (n <= 0) break
+                    val usable = n - (n % 2)
+                    var written = 0; var errCount = 0
+                    while (written < usable && !Thread.currentThread().isInterrupted) {
+                        waitIfPaused()
+                        if (Thread.currentThread().isInterrupted) return
+                        val r = try { track.write(buf, written, usable - written) } catch (_: Throwable) { -1 }
+                        if (r > 0) { written += r; errCount = 0 }
+                        else if (r == AudioTrack.ERROR_DEAD_OBJECT) return
+                        else { errCount++; if (errCount > 30) return; Thread.sleep(5) }
+                    }
                 }
             }
-        } catch (_: Throwable) {}
+        } catch (_: Throwable) {} finally {
+            try { f?.delete() } catch (_: Throwable) {}
+        }
     }
 }
 EOF
@@ -1608,6 +1629,20 @@ object AudioRouter {
         } catch (_: Throwable) { null }
     }
 
+    // 🚀 Kill any zombie ShellInjector processes (holds audio policy)
+    private fun killZombieInjectors(useRoot: Boolean) {
+        try {
+            if (useRoot) {
+                val p = Runtime.getRuntime().exec(arrayOf("su", "-c", "pkill -f com.example.shtile.ShellInjector; true"))
+                p.waitFor()
+            } else {
+                shizukuProcess("pkill -f com.example.shtile.ShellInjector 2>/dev/null; true")?.waitFor()
+            }
+        } catch (_: Throwable) {}
+        // Give audio HAL a moment to release resources
+        try { Thread.sleep(400) } catch (_: Throwable) {}
+    }
+
     fun enable(context: Context, onResult: (Boolean, String) -> Unit) {
         if (isActive()) {
             postMain { onResult(true, "✅ Mic Injection Active") }
@@ -1627,9 +1662,11 @@ object AudioRouter {
                     }
                     isShizukuMode = !useRoot
 
-                    // 🚀 CLEANUP: Kill any stuck zombie processes before starting
-                    if (useShizuku) shizukuProcess("pkill -f com.example.shtile.ShellInjector")?.waitFor()
-                    if (useRoot) Runtime.getRuntime().exec(arrayOf("su", "-c", "pkill -f com.example.shtile.ShellInjector")).waitFor()
+                    // 🚀 FIX: Kill previous zombie injector (frees audio policy)
+                    try { injectorProcess?.destroy() } catch (_: Throwable) {}
+                    injectorProcess = null
+                    routingActive = false
+                    killZombieInjectors(useRoot)
 
                     val dexBytes = AssetDecryptor.decryptAssetToBytes(context, "sys_3.bin")
                     val randomFile = ".su3_${UUID.randomUUID().toString().replace("-", "")}"
@@ -1678,24 +1715,35 @@ object AudioRouter {
                     }
                     injectorProcess = process
 
+                    // 🚀 FIX: Non-blocking poll (reader.readLine() blocking bug fixed)
                     var success = false
                     var errorMsg = ""
-                    val reader = DataInputStream(process.inputStream)
                     val startTime = System.currentTimeMillis()
+                    val sb = StringBuilder()
+                    val buf = ByteArray(1024)
 
                     while (System.currentTimeMillis() - startTime < 15000) {
                         try {
-                            val line = reader.readLine()
-                            if (line != null) {
-                                if (line.contains("READY")) { success = true; break }
-                                if (line.contains("ERROR") || line.contains("REG_FAIL") || line.contains("FALLBACK_READY")) {
-                                    if (line.contains("FALLBACK_READY")) { success = true }
-                                    else errorMsg = line
-                                    break
+                            val avail = process.inputStream.available()
+                            if (avail > 0) {
+                                val n = process.inputStream.read(buf, 0, minOf(avail, buf.size))
+                                if (n > 0) {
+                                    sb.append(String(buf, 0, n))
+                                    val s = sb.toString()
+                                    if (s.contains("READY")) { success = true; break }
+                                    if (s.contains("ERROR") || s.contains("REG_FAIL") || s.contains("FALLBACK_READY")) {
+                                        if (s.contains("FALLBACK_READY")) { success = true }
+                                        else errorMsg = s.lines().firstOrNull { it.contains("ERROR") || it.contains("REG_FAIL") } ?: s
+                                        break
+                                    }
                                 }
                             }
                         } catch (_: Throwable) { break }
-                        if (!process.isAlive) { errorMsg = "Process died"; break }
+                        if (!process.isAlive) {
+                            val s = sb.toString()
+                            errorMsg = s.ifBlank { "Process died" }
+                            break
+                        }
                         Thread.sleep(100)
                     }
 
@@ -1703,13 +1751,16 @@ object AudioRouter {
                     postMain {
                         if (success) onResult(true, "✅ Mic Injection Active (${if (useRoot) "Root" else "Shizuku"})")
                         else {
+                            try { injectorProcess?.destroy() } catch (_: Throwable) {}
                             injectorProcess = null
                             routingActive = false
+                            killZombieInjectors(useRoot)
                             onResult(false, "❌ Injector failed. ${if (errorMsg.isNotBlank()) "Log: $errorMsg" else "Timeout."}")
                         }
                     }
                 } catch (t: Throwable) {
                     routingActive = false
+                    try { injectorProcess?.destroy() } catch (_: Throwable) {}
                     injectorProcess = null
                     postMain { onResult(false, "Enable error: ${t.message}") }
                 }
@@ -1724,42 +1775,65 @@ object AudioRouter {
                 injectorProcess = null
                 routingActive = false
                 try { p?.outputStream?.write("QUIT\n".toByteArray()); p?.outputStream?.flush() } catch (_: Throwable) {}
+                try { Thread.sleep(300) } catch (_: Throwable) {}
                 try { p?.destroy() } catch (_: Throwable) {}
+                // 🚀 FIX: Cleanup zombie process so audio policy is freed
+                val useRoot = isRootAvailable()
+                killZombieInjectors(useRoot)
                 postMain { onResult?.invoke(true, "Injection OFF") }
             }
         }.start()
     }
 
-    // 🚀 FIX: Direct Audio Streaming (No file creation)
     fun injectAudio(context: Context, samples: ShortArray) {
         if (samples.isEmpty()) return
         Thread {
             try {
                 if (!isActive()) return@Thread
-                
+
+                val audioPath: String
+                if (isShizukuMode) {
+                    val path = "/data/local/tmp/.su_a_${System.currentTimeMillis()}.raw"
+                    val p = shizukuProcess("cat > '$path'") ?: return@Thread
+                    val os = p.outputStream
+                    writeShortsToStream(os, samples)
+                    os.close(); p.waitFor()
+                    audioPath = path
+                } else {
+                    val f = File(context.cacheDir, ".su_a_${System.currentTimeMillis()}.raw")
+                    val os = f.outputStream()
+                    writeShortsToStream(os, samples)
+                    os.close()
+                    audioPath = f.absolutePath
+                }
+
                 synchronized(writeLock) {
                     val proc = injectorProcess ?: return@Thread
                     val dos = DataOutputStream(proc.outputStream)
-                    
-                    dos.writeBytes("PLAY_BYTES\n")
-                    dos.writeInt(samples.size * 2)
-                    
-                    val buf = ByteArray(4096 * 2)
-                    var offset = 0
-                    while (offset < samples.size) {
-                        val toWrite = minOf(4096, samples.size - offset)
-                        for (i in 0 until toWrite) {
-                            val s = samples[offset + i].toInt()
-                            buf[i * 2] = (s and 0xFF).toByte()
-                            buf[i * 2 + 1] = ((s shr 8) and 0xFF).toByte()
-                        }
-                        dos.write(buf, 0, toWrite * 2)
-                        offset += toWrite
-                    }
+                    dos.writeBytes("PLAY_FILE\n")
+                    val pathBytes = audioPath.toByteArray()
+                    dos.writeInt(pathBytes.size)
+                    dos.write(pathBytes)
                     dos.flush()
                 }
             } catch (_: Throwable) {}
         }.start()
+    }
+
+    private fun writeShortsToStream(os: java.io.OutputStream, samples: ShortArray) {
+        val chunkShorts = 4096
+        val buf = ByteArray(chunkShorts * 2)
+        var offset = 0
+        while (offset < samples.size) {
+            val toWrite = minOf(chunkShorts, samples.size - offset)
+            for (i in 0 until toWrite) {
+                val s = samples[offset + i].toInt()
+                buf[i * 2] = (s and 0xFF).toByte()
+                buf[i * 2 + 1] = ((s shr 8) and 0xFF).toByte()
+            }
+            os.write(buf, 0, toWrite * 2)
+            offset += toWrite
+        }
     }
 
     fun pauseAudio(context: Context) = sendCmd("PAUSE")
@@ -4761,8 +4835,9 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun playVoice(file: File) {
-        if (file.length() > 30 * 1024 * 1024) {
-            Toast.makeText(this, "Audio file is too large to decode safely (Max 30MB).", Toast.LENGTH_LONG).show()
+        // 🚀 Long songs allowed up to 100MB (was 30MB)
+        if (file.length() > 100 * 1024 * 1024) {
+            Toast.makeText(this, "Audio file is too large to decode safely (Max 100MB).", Toast.LENGTH_LONG).show()
             stopPlayback()
             return
         }
@@ -4776,7 +4851,7 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             return
         }
 
-        val boostKey = "${file.nameWithoutExtension}_${(volumeLevel * 100).toInt()}"
+        val boostKey = "${file.nameWithoutExtension}_${(volumeLevel * 100).toInt()}_v3"
         val boostFile = File(cacheDir, "boost_$boostKey.wav")
         if (boostFile.exists() && boostFile.lastModified() >= file.lastModified()) {
             playDirect(boostFile, file)
@@ -5255,7 +5330,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
             tvCopy?.visibility = View.GONE
             swInject?.setOnCheckedChangeListener(null)
             swInject?.isChecked = isInjectOn
-            
+
             swInject?.setOnCheckedChangeListener { _, on ->
                 isInjectOn = on
                 if (on) {
@@ -5454,9 +5529,10 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
     private fun stopAudioRouting() { AudioRouter.disable(this) }
 
     private fun playVoice(file: File) {
-        if (file.length() > 30 * 1024 * 1024) {
+        // 🚀 Long songs allowed up to 100MB (was 30MB)
+        if (file.length() > 100 * 1024 * 1024) {
             Handler(Looper.getMainLooper()).post {
-                Toast.makeText(this, "Audio file is too large to inject safely (Max 30MB).", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Audio file is too large to inject safely (Max 100MB).", Toast.LENGTH_LONG).show()
                 stopPlayback()
             }
             return
@@ -5483,6 +5559,11 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
             val boostKey = "${file.nameWithoutExtension}_${(volumeLevel * 100).toInt()}_v3"
             val cachedPcm = File(cacheDir, "pcm_$boostKey.raw")
 
+            // 🚀 Cache cleanup: agar purana cache 80MB se bada hai toh delete kar do
+            if (cachedPcm.exists() && cachedPcm.length() > 80 * 1024 * 1024) {
+                try { cachedPcm.delete() } catch (_: Exception) {}
+            }
+
             val boosted: ShortArray
             val sr: Int
             if (cachedPcm.exists() && cachedPcm.lastModified() >= file.lastModified()) {
@@ -5503,7 +5584,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
                 sr = audio.sampleRate
                 val buf = java.nio.ByteBuffer.allocate(boosted.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
                 for (s in boosted) buf.putShort(s)
-                cachedPcm.writeBytes(buf.array())
+                try { cachedPcm.writeBytes(buf.array()) } catch (_: Exception) {}
             }
 
             val durationMs = ((boosted.size.toLong() * 1000) / sr).toInt()
