@@ -72,7 +72,7 @@
       "maxDevices": 1,
       "revoked": false,
       "expiresAt": 1800169002520,
-      "allowInx": true,
+      "allowInx": false,
       "allowFloater": true,
       "allowGucciMods": true,
       "allowKernel": true,
