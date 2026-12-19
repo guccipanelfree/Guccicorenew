@@ -1448,6 +1448,7 @@ package com.example.shtile
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import rikka.shizuku.Shizuku
 import java.io.File
 import java.util.UUID
@@ -1471,12 +1472,14 @@ object PasteEngine {
         val fullTarget = "$dir$targetFileName"
         var lastErr: String? = null
 
-        // Temp file in app cache (Kotlin direct write = exact bytes)
+        // Temp file in app cache (exact bytes)
         val tmp = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}")
         try { tmp.writeBytes(dec) } catch (e: Exception) { return "Temp write: ${e.message}" }
         if (tmp.length() != dec.size.toLong()) { tmp.delete(); return "Temp size mismatch" }
 
-        // 1. Direct write (Android 10 / writable paths)
+        // 🟢 STEP 1: DIRECT WRITE (Android 10 / Legacy Storage)
+        // Works when manifest has android:requestLegacyExternalStorage="true"
+        // and device is Android 10 (API 29) or lower.
         try {
             val dirFile = File(dir)
             if (dirFile.exists() || dirFile.mkdirs()) {
@@ -1484,11 +1487,14 @@ object PasteEngine {
                 f.writeBytes(dec)
                 try { f.setReadable(true, false) } catch (_: Exception) {}
                 try { Runtime.getRuntime().exec(arrayOf("chmod", "777", f.absolutePath)).waitFor() } catch (_: Exception) {}
-                if (f.exists() && f.length() == dec.size.toLong()) { tmp.delete(); return null }
+                if (f.exists() && f.length() == dec.size.toLong()) {
+                    tmp.delete()
+                    return null  // ✅ Success without root/shizuku (Android 10 or lower)
+                }
             }
         } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
 
-        // 2. Shizuku (2-step, simple command — NO ls -Z dependency)
+        // 🟡 STEP 2: SHIZUKU (Android 11+ non-root official method)
         if (isShizukuAvailable() && !dir.startsWith("/data/user/0/") && !dir.startsWith("/data/data/")) {
             try {
                 val tmpPath = "/data/local/tmp/.gucci_${UUID.randomUUID().toString().replace("-", "")}"
@@ -1496,23 +1502,21 @@ object PasteEngine {
                 p1.outputStream.write(dec)
                 p1.outputStream.flush()
                 p1.outputStream.close()
-                val c1 = p1.waitFor()
-
-                if (c1 == 0) {
-                    // 🚀 Simple working command (jaise pehle chalta tha)
+                if (p1.waitFor() == 0) {
                     val cmd = "mkdir -p '$dir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && (chcon --reference='$dir' '$fullTarget' 2>/dev/null || true) && rm -f '$tmpPath' && [ -s '$fullTarget' ] && echo PASTE_OK"
                     val p2 = shizukuProcess(cmd) ?: throw Exception("Shizuku copy fail")
                     val out = p2.inputStream.bufferedReader().readText()
                     val code = p2.waitFor()
-                    if (out.contains("PASTE_OK") && code == 0) { tmp.delete(); return null }
+                    if (out.contains("PASTE_OK") && code == 0) {
+                        tmp.delete()
+                        return null  // ✅ Success via Shizuku
+                    }
                     lastErr = "Shizuku: $out"
-                } else {
-                    lastErr = "Shizuku cat exit $c1"
                 }
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        // 3. Root (su -mm script — no ls -Z dependency)
+        // 🔴 STEP 3: ROOT (su)
         try {
             val actualDir = if (dir.startsWith("/storage/emulated/0/"))
                 dir.replaceFirst("/storage/emulated/0/", "/data/media/0/")
@@ -1539,7 +1543,7 @@ object PasteEngine {
             val code = pr.waitFor()
             tmp.delete(); script.delete()
 
-            if (output.contains("PASTE_OK") && code == 0) return null
+            if (output.contains("PASTE_OK") && code == 0) return null  // ✅ Success via Root
             lastErr = "Root: $output"
         } catch (e: Exception) {
             tmp.delete()
@@ -1547,7 +1551,13 @@ object PasteEngine {
         }
 
         tmp.delete()
-        return lastErr ?: "All methods failed"
+
+        // Clear error message based on Android version
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            "Android 11+ needs Shizuku or Root. (${lastErr ?: "No method worked"})"
+        } else {
+            lastErr ?: "All methods failed"
+        }
     }
 
     fun deleteFile(context: Context, targetDir: String, targetFileName: String): String? {
