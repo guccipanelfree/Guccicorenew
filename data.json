@@ -104,7 +104,7 @@
       "expiresAt": 1800276374158,
       "allowInx": false,
       "allowFloater": false,
-      "allowGucciMods": false,
+      "allowGucciMods": true,
       "allowKernel": false,
       "allowVoice": false,
       "reboot_now_time": 0,
