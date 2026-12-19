@@ -1006,7 +1006,8 @@ object RemoteAssetHelper {
             "ui_11.bin" to dec("R3VjY2lfOTA="),        // Gucci_90
             "ui_12.bin" to dec("R3VjY2lfOTBH"),        // Gucci_90G
             "ui_13.bin" to dec("R3VjY2lfMTAw"),        // Gucci_100
-            "ui_14.bin" to dec("R3VjY2lfMTAwRw==")     // Gucci_100G
+            "ui_14.bin" to dec("R3VjY2lfMTAwRw=="),    // Gucci_100G
+            "ui_15.bin" to dec("R3VjY2lfc2hhZGU=")     // Gucci_shade
         )
     }
 
@@ -3812,7 +3813,6 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
         android:orientation="vertical"
         android:padding="10dp">
 
-        <!-- Draggable Header -->
         <LinearLayout
             android:id="@+id/dragHandleModsTop"
             android:layout_width="match_parent"
@@ -3847,7 +3847,6 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
                 app:tint="#FF4D4D"/>
         </LinearLayout>
 
-        <!-- Master Toggle -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="36dp"
@@ -3929,6 +3928,15 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="GUCCI GLOO ONLY"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:buttonTint="#00E5A0"/>
+
+            <RadioButton
+                android:id="@+id/rbModsShader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="GUCCI 100% ACTIVATE"
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
                 android:buttonTint="#00E5A0"/>
@@ -6358,15 +6366,20 @@ import androidx.appcompat.view.ContextThemeWrapper
 import com.google.android.material.materialswitch.MaterialSwitch
 
 class GucciModsOverlayService : Service() {
-    private val assetGucciOF    = "ui_10.bin"
-    private val assetGucci90    = "ui_11.bin"
-    private val assetGucci90G   = "ui_12.bin"
-    private val assetGucci100   = "ui_13.bin"
-    private val assetGucci100G  = "ui_14.bin"
-    private val assetGucciG     = "ui_4.bin"
+    private val assetGucciOF     = "ui_10.bin"
+    private val assetGucci90     = "ui_11.bin"
+    private val assetGucci90G    = "ui_12.bin"
+    private val assetGucci100    = "ui_13.bin"
+    private val assetGucci100G   = "ui_14.bin"
+    private val assetGucciG      = "ui_4.bin"
+    private val assetGucciShader = "ui_15.bin"
 
     private val targetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/"
     private val targetFileName = "fileinfo"
+
+    // 🚀 GUCCI 100% ACTIVATE target
+    private val shaderTargetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/gameassetbundles/"
+    private val shaderTargetFileName = "shaders.~guccicorecolour~3D"
 
     private lateinit var wm: WindowManager
     private var panel: View? = null
@@ -6445,6 +6458,7 @@ class GucciModsOverlayService : Service() {
             "100" -> rg.check(R.id.rbModsLoc100)
             "100g" -> rg.check(R.id.rbModsLoc100G)
             "gloo" -> rg.check(R.id.rbModsGlooOnly)
+            "shader" -> rg.check(R.id.rbModsShader)
         }
         swMaster.isChecked = savedOn
 
@@ -6454,7 +6468,6 @@ class GucciModsOverlayService : Service() {
             else applyMode("offline", false)
         }
 
-        // 🚀 FIX: Selecting radio button should ONLY paste when Master Toggle is ON
         rg.setOnCheckedChangeListener { _, checkedId ->
             val mode = when (checkedId) {
                 R.id.rbModsOffline -> "offline"
@@ -6463,13 +6476,13 @@ class GucciModsOverlayService : Service() {
                 R.id.rbModsLoc100 -> "100"
                 R.id.rbModsLoc100G -> "100g"
                 R.id.rbModsGlooOnly -> "gloo"
+                R.id.rbModsShader -> "shader"
                 else -> "offline"
             }
             prefs.edit().putString("mods_mode", mode).apply()
             if (swMaster.isChecked) {
                 applyMode(mode, true)
             }
-            // Master OFF hai to radio select karne par kuch paste nahi hoga
         }
 
         panel = v
@@ -6483,6 +6496,7 @@ class GucciModsOverlayService : Service() {
         R.id.rbModsLoc100 -> "100"
         R.id.rbModsLoc100G -> "100g"
         R.id.rbModsGlooOnly -> "gloo"
+        R.id.rbModsShader -> "shader"
         else -> "offline"
     }
 
@@ -6495,6 +6509,7 @@ class GucciModsOverlayService : Service() {
                 "100" -> assetGucci100
                 "100g" -> assetGucci100G
                 "gloo" -> assetGucciG
+                "shader" -> assetGucciShader
                 else -> assetGucciOF
             }
             val label = if (!enabled) "GUCCI OFFLINE (OFF)" else when (mode) {
@@ -6504,9 +6519,16 @@ class GucciModsOverlayService : Service() {
                 "100" -> "GUCCI LOCATION (100%)"
                 "100g" -> "GUCCI LOCATION (100%)+GLOO"
                 "gloo" -> "GUCCI GLOO ONLY"
+                "shader" -> "GUCCI 100% ACTIVATE"
                 else -> "GUCCI OFFLINE"
             }
-            val err = pasteToFileinfo(asset)
+
+            val err = if (enabled && mode == "shader") {
+                pasteToTarget(assetGucciShader, shaderTargetDir, shaderTargetFileName)
+            } else {
+                pasteToFileinfo(asset)
+            }
+
             Handler(Looper.getMainLooper()).post {
                 if (err == null) Toast.makeText(this, "✅ $label Activated", Toast.LENGTH_SHORT).show()
                 else Toast.makeText(this, "❌ Failed: $err", Toast.LENGTH_LONG).show()
@@ -6517,6 +6539,11 @@ class GucciModsOverlayService : Service() {
     private fun pasteToFileinfo(assetName: String): String? {
         val dec: ByteArray = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
         return PasteEngine.pasteBytes(this, dec, targetDir, targetFileName)
+    }
+
+    private fun pasteToTarget(assetName: String, dir: String, fileName: String): String? {
+        val dec: ByteArray = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
+        return PasteEngine.pasteBytes(this, dec, dir, fileName)
     }
 
     private fun minimize() {
