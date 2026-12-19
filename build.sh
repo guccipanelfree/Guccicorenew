@@ -1448,7 +1448,6 @@ package com.example.shtile
 
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
 import rikka.shizuku.Shizuku
 import java.io.File
 import java.util.UUID
@@ -1467,19 +1466,32 @@ object PasteEngine {
         } catch (_: Throwable) { null }
     }
 
+    // 🚀 Safe root check — non-root device par ugly "su error" nahi aayega
+    private fun isRootAvailable(): Boolean {
+        val suPaths = listOf(
+            "/system/bin/su", "/system/xbin/su", "/sbin/su",
+            "/data/adb/ksu/bin/su", "/data/adb/magisk/su", "/su/bin/su"
+        )
+        for (p in suPaths) if (File(p).exists()) return true
+        return try {
+            val p = ProcessBuilder("su", "-c", "id").redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().readText()
+            val code = p.waitFor()
+            code == 0 && out.contains("uid=0")
+        } catch (_: Throwable) { false }
+    }
+
     fun pasteBytes(context: Context, dec: ByteArray, targetDir: String, targetFileName: String): String? {
         val dir = if (targetDir.endsWith("/")) targetDir else "$targetDir/"
         val fullTarget = "$dir$targetFileName"
         var lastErr: String? = null
 
-        // Temp file in app cache (exact bytes)
+        // Temp file in app cache (Kotlin direct write = exact bytes)
         val tmp = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}")
         try { tmp.writeBytes(dec) } catch (e: Exception) { return "Temp write: ${e.message}" }
         if (tmp.length() != dec.size.toLong()) { tmp.delete(); return "Temp size mismatch" }
 
-        // 🟢 STEP 1: DIRECT WRITE (Android 10 / Legacy Storage)
-        // Works when manifest has android:requestLegacyExternalStorage="true"
-        // and device is Android 10 (API 29) or lower.
+        // 1️⃣ Direct write (Android 10 / patched ROM / writable paths — bina Shizuku/Root)
         try {
             val dirFile = File(dir)
             if (dirFile.exists() || dirFile.mkdirs()) {
@@ -1489,75 +1501,78 @@ object PasteEngine {
                 try { Runtime.getRuntime().exec(arrayOf("chmod", "777", f.absolutePath)).waitFor() } catch (_: Exception) {}
                 if (f.exists() && f.length() == dec.size.toLong()) {
                     tmp.delete()
-                    return null  // ✅ Success without root/shizuku (Android 10 or lower)
+                    return null  // ✅ Success without root/shizuku
                 }
             }
         } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
 
-        // 🟡 STEP 2: SHIZUKU (Android 11+ non-root official method)
+        // 2️⃣ Shizuku (non-root ADB — Android 11+ official method)
         if (isShizukuAvailable() && !dir.startsWith("/data/user/0/") && !dir.startsWith("/data/data/")) {
             try {
                 val tmpPath = "/data/local/tmp/.gucci_${UUID.randomUUID().toString().replace("-", "")}"
                 val p1 = shizukuProcess("cat > '$tmpPath'") ?: throw Exception("Shizuku write fail")
-                p1.outputStream.write(dec)
-                p1.outputStream.flush()
-                p1.outputStream.close()
+                p1.outputStream.write(dec); p1.outputStream.flush(); p1.outputStream.close()
                 if (p1.waitFor() == 0) {
-                    val cmd = "mkdir -p '$dir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && (chcon --reference='$dir' '$fullTarget' 2>/dev/null || true) && rm -f '$tmpPath' && [ -s '$fullTarget' ] && echo PASTE_OK"
+                    val refDir = dir.trimEnd('/')
+                    // 🚀 Working command (same as before): even if ls/chcon fails, PASTE_OK still prints if cp succeeds
+                    val cmd = "mkdir -p '$dir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && CTX=\$(ls -Zd '$refDir' 2>/dev/null | awk '{print \$1}') && [ -n \"\$CTX\" ] && [ \"\$CTX\" != '?' ] && chcon \"\$CTX\" '$fullTarget' 2>/dev/null; rm -f '$tmpPath' && [ -s '$fullTarget' ] && echo PASTE_OK"
                     val p2 = shizukuProcess(cmd) ?: throw Exception("Shizuku copy fail")
                     val out = p2.inputStream.bufferedReader().readText()
                     val code = p2.waitFor()
-                    if (out.contains("PASTE_OK") && code == 0) {
-                        tmp.delete()
-                        return null  // ✅ Success via Shizuku
-                    }
+                    if (out.contains("PASTE_OK") && code == 0) { tmp.delete(); return null }  // ✅ Success via Shizuku
                     lastErr = "Shizuku: $out"
                 }
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        // 🔴 STEP 3: ROOT (su)
-        try {
-            val actualDir = if (dir.startsWith("/storage/emulated/0/"))
-                dir.replaceFirst("/storage/emulated/0/", "/data/media/0/")
-            else dir
+        // 3️⃣ Root (su -mm — only if root actually available)
+        if (isRootAvailable()) {
+            try {
+                val actualDir = if (dir.startsWith("/storage/emulated/0/"))
+                    dir.replaceFirst("/storage/emulated/0/", "/data/media/0/")
+                else dir
+                val actualRef = actualDir.trimEnd('/')
 
-            val script = File(context.cacheDir, ".g_paste_${UUID.randomUUID().toString().replace("-", "")}.sh")
-            script.writeText("""
-                #!/system/bin/sh
-                TARGET_DIR="$actualDir"
-                FULL_PATH="$actualDir$targetFileName"
-                SRC="${tmp.absolutePath}"
-                mkdir -p "${'$'}TARGET_DIR" || exit 1
-                cp -f "${'$'}SRC" "${'$'}FULL_PATH" || exit 2
-                chmod 777 "${'$'}FULL_PATH" 2>/dev/null
-                REF=$(stat -c '%u:%g' "${'$'}TARGET_DIR" 2>/dev/null)
-                [ -n "${'$'}REF" ] && chown "${'$'}REF" "${'$'}FULL_PATH" 2>/dev/null
-                [ -s "${'$'}FULL_PATH" ] || exit 3
-                echo PASTE_OK
-            """.trimIndent())
+                val script = File(context.cacheDir, ".g_paste_${UUID.randomUUID().toString().replace("-", "")}.sh")
+                script.writeText("""
+                    #!/system/bin/sh
+                    TARGET_DIR="$actualDir"
+                    FULL_PATH="$actualDir$targetFileName"
+                    SRC="${tmp.absolutePath}"
+                    mkdir -p "${'$'}TARGET_DIR" || exit 1
+                    cp -f "${'$'}SRC" "${'$'}FULL_PATH" || exit 2
+                    chmod 777 "${'$'}FULL_PATH" 2>/dev/null
+                    REF=$(stat -c '%u:%g' "${'$'}TARGET_DIR" 2>/dev/null)
+                    [ -n "${'$'}REF" ] && chown "${'$'}REF" "${'$'}FULL_PATH" 2>/dev/null
+                    CTX=$(ls -Zd "$actualRef" 2>/dev/null | awk '{print ${'$'}1}')
+                    if [ -n "${'$'}CTX" ] && [ "${'$'}CTX" != "?" ]; then
+                        chcon "${'$'}CTX" "${'$'}FULL_PATH" 2>/dev/null
+                    fi
+                    [ -s "${'$'}FULL_PATH" ] || exit 3
+                    echo PASTE_OK
+                """.trimIndent())
 
-            ProcessBuilder("su", "-c", "chmod 777 ${script.absolutePath}").start().waitFor()
-            val pr = ProcessBuilder("su", "-mm", "-c", "sh ${script.absolutePath}").redirectErrorStream(true).start()
-            val output = pr.inputStream.bufferedReader().readText()
-            val code = pr.waitFor()
-            tmp.delete(); script.delete()
+                ProcessBuilder("su", "-c", "chmod 777 ${script.absolutePath}").start().waitFor()
+                val pr = ProcessBuilder("su", "-mm", "-c", "sh ${script.absolutePath}").redirectErrorStream(true).start()
+                val output = pr.inputStream.bufferedReader().readText()
+                val code = pr.waitFor()
+                tmp.delete(); script.delete()
 
-            if (output.contains("PASTE_OK") && code == 0) return null  // ✅ Success via Root
-            lastErr = "Root: $output"
-        } catch (e: Exception) {
-            tmp.delete()
-            lastErr = "Root: ${e.message}"
+                if (output.contains("PASTE_OK") && code == 0) return null  // ✅ Success via Root
+                lastErr = "Root: $output"
+            } catch (e: Exception) {
+                tmp.delete()
+                lastErr = "Root: ${e.message}"
+            }
         }
 
         tmp.delete()
 
-        // Clear error message based on Android version
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            "Android 11+ needs Shizuku or Root. (${lastErr ?: "No method worked"})"
-        } else {
-            lastErr ?: "All methods failed"
+        // 🚀 Clean error message if nothing worked
+        if (lastErr == null || lastErr!!.contains("su", ignoreCase = true)) {
+            return "Shizuku enable karo ya Root do (Direct write blocked on Android 11+)"
         }
+        return lastErr
     }
 
     fun deleteFile(context: Context, targetDir: String, targetFileName: String): String? {
@@ -1581,15 +1596,17 @@ object PasteEngine {
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        try {
-            val actualFull = if (fullTarget.startsWith("/storage/emulated/0/"))
-                fullTarget.replaceFirst("/storage/emulated/0/", "/data/media/0/")
-            else fullTarget
-            val p = ProcessBuilder("su", "-mm", "-c", "rm -f '$actualFull' && echo DELETE_OK").redirectErrorStream(true).start()
-            val out = p.inputStream.bufferedReader().readText()
-            if (out.contains("DELETE_OK") && p.waitFor() == 0) return null
-            lastErr = "Root: $out"
-        } catch (e: Exception) { lastErr = "Root: ${e.message}" }
+        if (isRootAvailable()) {
+            try {
+                val actualFull = if (fullTarget.startsWith("/storage/emulated/0/"))
+                    fullTarget.replaceFirst("/storage/emulated/0/", "/data/media/0/")
+                else fullTarget
+                val p = ProcessBuilder("su", "-mm", "-c", "rm -f '$actualFull' && echo DELETE_OK").redirectErrorStream(true).start()
+                val out = p.inputStream.bufferedReader().readText()
+                if (out.contains("DELETE_OK") && p.waitFor() == 0) return null
+                lastErr = "Root: $out"
+            } catch (e: Exception) { lastErr = "Root: ${e.message}" }
+        }
 
         return lastErr ?: "Delete failed"
     }
