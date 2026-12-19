@@ -95,6 +95,20 @@
       "allowVoice": false,
       "reboot_now_time": 0,
       "reboot_timer": 0
+    },
+    "ANUJ": {
+      "deviceIds": [],
+      "hwidNames": {},
+      "maxDevices": 1,
+      "revoked": false,
+      "expiresAt": 1800276374158,
+      "allowInx": false,
+      "allowFloater": false,
+      "allowGucciMods": true,
+      "allowKernel": false,
+      "allowVoice": false,
+      "reboot_now_time": 0,
+      "reboot_timer": 0
     }
   },
   "reboot_global_time": 0,
