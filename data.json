@@ -143,6 +143,20 @@
       "allowVoice": false,
       "reboot_now_time": 0,
       "reboot_timer": 0
+    },
+    "KARTIK": {
+      "deviceIds": [],
+      "hwidNames": {},
+      "maxDevices": 1,
+      "revoked": false,
+      "expiresAt": 1800363935000,
+      "allowInx": false,
+      "allowFloater": true,
+      "allowGucciMods": true,
+      "allowKernel": false,
+      "allowVoice": true,
+      "reboot_now_time": 0,
+      "reboot_timer": 0
     }
   },
   "reboot_global_time": 0,
