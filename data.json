@@ -129,7 +129,9 @@
       "reboot_timer": 0
     },
     "RITIK": {
-      "deviceIds": [],
+      "deviceIds": [
+        "03d747ca4e5216a6s5e9945samsungr12ss5e9945SMS721Br12sxinsunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
