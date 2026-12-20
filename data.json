@@ -129,7 +129,9 @@
       "reboot_timer": 0
     },
     "RIJU": {
-      "deviceIds": [],
+      "deviceIds": [
+        "8b1286b9d243a082atollvivo2025qcomV20252025Tunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
