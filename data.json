@@ -127,22 +127,6 @@
       "allowVoice": true,
       "reboot_now_time": 0,
       "reboot_timer": 0
-    },
-    "RITIK": {
-      "deviceIds": [
-        "03d747ca4e5216a6s5e9945samsungr12ss5e9945SMS721Br12sxinsunknown"
-      ],
-      "hwidNames": {},
-      "maxDevices": 1,
-      "revoked": false,
-      "expiresAt": 1800353683536,
-      "allowInx": true,
-      "allowFloater": true,
-      "allowGucciMods": true,
-      "allowKernel": true,
-      "allowVoice": true,
-      "reboot_now_time": 0,
-      "reboot_timer": 0
     }
   },
   "reboot_global_time": 0,
