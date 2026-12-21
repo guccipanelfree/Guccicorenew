@@ -4,6 +4,7 @@
 # For full functionality set them as GitHub Actions secrets / env vars.
 if [ -z "$KEYSTORE_PASSWORD" ]; then
     KEYSTORE_PASSWORD=$(openssl rand -base64 24 | tr -d '\n/')
+    export KEYSTORE_PASSWORD
     echo "WARNING: KEYSTORE_PASSWORD not set - generated a random one (APK signed with it)."
 fi
 if [ -z "$GITHUB_TOKEN" ]; then
@@ -14,9 +15,11 @@ if [ -z "$AZURE_TTS_KEY" ]; then
 fi
 if [ -z "$ASSET_XOR_KEY" ]; then
     ASSET_XOR_KEY=$(openssl rand -base64 24 | tr -d '\n/')
+    export ASSET_XOR_KEY
     echo "WARNING: ASSET_XOR_KEY not set - generated a random one."
 fi
 KEY_ALIAS="${KEY_ALIAS:-my-alias}"
+export KEY_ALIAS
 GH_OWNER="${GH_OWNER:-guccipanelfree}"
 GH_REPO="${GH_REPO:-Guccicorenew}"
 
@@ -1494,15 +1497,11 @@ object PasteEngine {
 
     private fun shizukuProcess(cmd: String): Process? {
         return try {
-            Shizuku.newProcess(arrayOf("sh", "-c", cmd), null, null)
-        } catch (_: Throwable) {
-            try {
-                val m = Shizuku::class.java.getDeclaredMethod(
-                    "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
-                m.isAccessible = true
-                m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as? Process
-            } catch (_: Throwable) { null }
-        }
+            val m = Shizuku::class.java.getDeclaredMethod(
+                "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
+            m.isAccessible = true
+            m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as? Process
+        } catch (_: Throwable) { null }
     }
 
     // Fast check — file path only, no `su -c id` (avoids Magisk prompt on failure)
@@ -1670,11 +1669,15 @@ object AudioRouter {
         Shizuku.pingBinder() && Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
     } catch (_: Throwable) { false }
 
-    fun isActive(): Boolean = try {
-        if (localMode && localOutput != null) return true
-        val p = injectorProcess
-        p != null && routingActive && p.isAlive
-    } catch (_: Throwable) { false }
+    fun isActive(): Boolean {
+        return try {
+            if (localMode && localOutput != null) true
+            else {
+                val p = injectorProcess
+                p != null && routingActive && p.isAlive
+            }
+        } catch (_: Throwable) { false }
+    }
 
     private fun shizukuProcess(cmd: String): Process? {
         return try {
