@@ -1448,7 +1448,6 @@ package com.example.shtile
 
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
 import rikka.shizuku.Shizuku
 import java.io.File
 import java.util.UUID
@@ -1467,13 +1466,11 @@ object PasteEngine {
         } catch (_: Throwable) { null }
     }
 
-    // Fast check — file path only, no `su -c id` (avoids Magisk prompt on failure)
-    private fun hasSuBinary(): Boolean {
-        val paths = listOf(
-            "/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su",
-            "/data/adb/magisk/su", "/data/adb/ksu/bin/su", "/data/adb/ap/bin/su"
-        )
-        return paths.any { File(it).exists() }
+    // Convert /storage/emulated/0/ → /data/media/0/ for root safety across namespaces
+    private fun toMediaPath(path: String): String {
+        return if (path.startsWith("/storage/emulated/0/"))
+            path.replaceFirst("/storage/emulated/0/", "/data/media/0/")
+        else path
     }
 
     fun pasteBytes(context: Context, dec: ByteArray, targetDir: String, targetFileName: String): String? {
@@ -1513,52 +1510,77 @@ object PasteEngine {
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        // 3. Root (script file method)
-        if (hasSuBinary()) {
-            try {
-                val tmp = File(context.cacheDir, ".gucci_root_${UUID.randomUUID().toString().replace("-", "")}")
-                tmp.writeBytes(dec)
+        // 3. Root (always try — hasSuBinary() failed on Magisk/KernelSU due to SELinux, so removed)
+        var rootSuNotFound = false
+        try {
+            val actualDir = toMediaPath(dir)
+            val tmp = File(context.cacheDir, ".gucci_root_${UUID.randomUUID().toString().replace("-", "")}")
+            tmp.writeBytes(dec)
 
-                val scriptFile = File(context.cacheDir, ".paste_${UUID.randomUUID().toString().replace("-", "")}.sh")
-                scriptFile.writeText("""
-                    #!/system/bin/sh
-                    TARGET_DIR="$dir"
-                    mkdir -p "${'$'}TARGET_DIR"
-                    FULL_PATH="${'$'}TARGET_DIR$targetFileName"
-                    cp -f "${tmp.absolutePath}" "${'$'}FULL_PATH"
-                    chmod 777 "${'$'}FULL_PATH"
-                    chcon --reference="${'$'}TARGET_DIR" "${'$'}FULL_PATH" 2>/dev/null
-                    echo "PASTE_SUCCESSFUL"
-                """.trimIndent())
+            val scriptFile = File(context.cacheDir, ".paste_${UUID.randomUUID().toString().replace("-", "")}.sh")
+            scriptFile.writeText("""
+                #!/system/bin/sh
+                TARGET_DIR="$actualDir"
+                mkdir -p "${'$'}TARGET_DIR"
+                FULL_PATH="${'$'}TARGET_DIR$targetFileName"
+                cp -f "${tmp.absolutePath}" "${'$'}FULL_PATH"
+                chmod 777 "${'$'}FULL_PATH"
+                (chcon --reference="${'$'}TARGET_DIR" "${'$'}FULL_PATH" 2>/dev/null || true)
+                [ -s "${'$'}FULL_PATH" ] && echo "PASTE_SUCCESSFUL"
+            """.trimIndent())
 
-                val chmodP = ProcessBuilder("su", "-c", "chmod 777 " + scriptFile.absolutePath).start()
-                chmodP.waitFor()
+            var output = ""
+            var code = -1
+            var suError: String? = null
 
-                val pr = ProcessBuilder("su", "-mm", "-c", "sh " + scriptFile.absolutePath).redirectErrorStream(true).start()
-                val output = pr.inputStream.bufferedReader().readText()
-                val code = pr.waitFor()
-                tmp.delete()
-                scriptFile.delete()
+            // Try su -mm first (Magisk global ns), then su -c (KernelSU/APatch fallback)
+            val attempts = listOf(
+                arrayOf("su", "-mm", "-c", "sh ${scriptFile.absolutePath}"),
+                arrayOf("su", "-c", "sh ${scriptFile.absolutePath}")
+            )
+            for (cmd in attempts) {
+                try {
+                    val pr = ProcessBuilder(*cmd).redirectErrorStream(true).start()
+                    output = pr.inputStream.bufferedReader().readText()
+                    code = pr.waitFor()
+                    if (output.contains("PASTE_SUCCESSFUL") && code == 0) break
+                } catch (e: Exception) {
+                    val msg = e.message ?: ""
+                    if (msg.contains("Cannot run", ignoreCase = true) ||
+                        msg.contains("No such file", ignoreCase = true) ||
+                        msg.contains("error=2", ignoreCase = true)) {
+                        rootSuNotFound = true
+                    }
+                    suError = msg
+                }
+            }
 
-                if (output.contains("PASTE_SUCCESSFUL") && code == 0) return null
-                lastErr = "Root: $output"
-            } catch (e: Exception) { lastErr = "Root: ${e.message}" }
+            tmp.delete()
+            scriptFile.delete()
+
+            if (output.contains("PASTE_SUCCESSFUL") && code == 0) return null
+            lastErr = when {
+                output.isNotBlank() -> "Root: ${output.take(80)}"
+                suError != null -> "Root: $suError"
+                else -> lastErr
+            }
+        } catch (e: Exception) {
+            if (lastErr == null) lastErr = "Root: ${e.message}"
         }
 
-        // 🚀 Clear, actionable error message based on device state
+        // Smart final error message
         val shizukuPing = try { Shizuku.pingBinder() } catch (_: Throwable) { false }
         val shizukuPerm = try { Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED } catch (_: Throwable) { false }
-        val hasRoot = hasSuBinary()
 
         return when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !shizukuPing && !hasRoot ->
-                "Shizuku ON karo ya Root do (Android 11+ me direct paste blocked hai)"
             shizukuPing && !shizukuPerm ->
                 "Shizuku permission nahi hai. Shizuku app me is app ko authorize karo"
-            lastErr != null ->
-                lastErr!!.take(100)
-            else ->
+            rootSuNotFound && !shizukuPing ->
+                "Shizuku ON karo ya Root do (Android 11+ me direct paste blocked hai)"
+            lastErr == null ->
                 "Paste failed. Shizuku ya Root try karo."
+            else ->
+                lastErr!!.take(100)
         }
     }
 
@@ -1585,15 +1607,24 @@ object PasteEngine {
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        if (hasSuBinary()) {
-            try {
-                val p = ProcessBuilder("su", "-mm", "-c", "rm -f '$fullTarget' && echo DELETE_OK").redirectErrorStream(true).start()
-                val out = p.inputStream.bufferedReader().readText()
-                val code = p.waitFor()
-                if (out.contains("DELETE_OK") && code == 0) return null
-                lastErr = "Root: $out"
-            } catch (e: Exception) { lastErr = "Root: ${e.message}" }
-        }
+        // Try root
+        try {
+            val actualFull = toMediaPath(fullTarget)
+            var success = false
+            var out = ""
+            for (cmd in listOf(
+                arrayOf("su", "-mm", "-c", "rm -f '$actualFull' && echo DELETE_OK"),
+                arrayOf("su", "-c", "rm -f '$actualFull' && echo DELETE_OK")
+            )) {
+                try {
+                    val p = ProcessBuilder(*cmd).redirectErrorStream(true).start()
+                    out = p.inputStream.bufferedReader().readText()
+                    if (out.contains("DELETE_OK") && p.waitFor() == 0) { success = true; break }
+                } catch (_: Exception) {}
+            }
+            if (success) return null
+            if (out.isNotBlank()) lastErr = "Root: ${out.take(80)}"
+        } catch (e: Exception) { if (lastErr == null) lastErr = "Root: ${e.message}" }
 
         return lastErr ?: "Delete failed"
     }
