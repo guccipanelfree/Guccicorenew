@@ -1232,6 +1232,20 @@ object SecureHttp {
         client.newCall(req).execute().use { resp -> return resp.isSuccessful }
     }
 
+    fun putJsonCode(context: Context, url: String, body: String): Int {
+        preflight(context, url)
+        val mediaType = "application/json; charset=utf-8".toMediaType()
+        val req = Request.Builder()
+            .url(url)
+            .put(body.toRequestBody(mediaType))
+            .header("Authorization", "Bearer ${getToken()}")
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("User-Agent", "Gucci-Loader-App")
+            .build()
+        client.newCall(req).execute().use { resp -> return resp.code }
+    }
+
     fun downloadBytes(context: Context, url: String): ByteArray? {
         return try {
             preflight(context, url)
@@ -2853,8 +2867,17 @@ class LoginActivity : AppCompatActivity() {
                     reset(); return@launch
                 }
                 btn.text = "Binding HWID..."; cleanArr.put(hwid); keyData.put("deviceIds", cleanArr)
-                val ok = withContext(Dispatchers.IO) { writeDataJson(root, sha, "Locked Key $userKey to HWID $hwid") }
-                if (ok) success(userKey, hwid, exp, keyData) else { showError("⚠️ Auto-Bind failed."); reset() }
+                var ok = withContext(Dispatchers.IO) { writeDataJson(root, sha, "Locked Key $userKey to HWID $hwid") }
+                if (!ok && lastBindError.startsWith("HTTP 409")) {
+                    val rr = withContext(Dispatchers.IO) { readDataJson() }
+                    if (rr is ReadResult) {
+                        val r2 = JSONObject(rr.content)
+                        r2.optJSONObject("keys")?.optJSONObject(userKey)?.put("deviceIds", cleanArr)
+                        ok = withContext(Dispatchers.IO) { writeDataJson(r2, rr.sha, "Locked Key $userKey to HWID $hwid") }
+                    }
+                }
+                if (ok) success(userKey, hwid, exp, keyData)
+                else { showError("⚠️ Auto-Bind failed: ${lastBindError.ifBlank { "unknown" }}"); reset() }
             } catch (e: Exception) { showError("Error: ${e.message}"); reset() }
         }
     }
@@ -2870,13 +2893,16 @@ class LoginActivity : AppCompatActivity() {
             ReadResult(String(Base64.decode(b64, Base64.DEFAULT)), sha)
         } catch (e: Exception) { ErrorResult(e.message ?: "Network blocked") }
     }
+    private var lastBindError = ""
+
     private fun writeDataJson(root: JSONObject, sha: String, msg: String): Boolean {
         return try {
             val newContent = Base64.encodeToString(root.toString(2).toByteArray(), Base64.NO_WRAP)
             val body = JSONObject().put("message", msg).put("content", newContent).put("sha", sha).toString()
             val url = "https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath"
-            SecureHttp.putJson(this, url, body)
-        } catch (e: Exception) { false }
+            val code = SecureHttp.putJsonCode(this, url, body)
+            if (code in 200..299) true else { lastBindError = "HTTP $code"; false }
+        } catch (e: Exception) { lastBindError = e.message ?: "network error"; false }
     }
     private fun success(key: String, hwid: String, exp: Long, keyData: JSONObject) {
         prefs.edit()
