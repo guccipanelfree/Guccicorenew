@@ -2,6 +2,11 @@
 # ===== SECURE BUILD: secrets come from environment, never from repo =====
 # Secrets are optional here for build to succeed.
 # For full functionality set them as GitHub Actions secrets / env vars.
+# Also accept GUCCI_TOKEN as an alias for the GitHub token.
+if [ -z "$GITHUB_TOKEN" ] && [ -n "$GUCCI_TOKEN" ]; then
+    GITHUB_TOKEN="$GUCCI_TOKEN"
+    export GITHUB_TOKEN
+fi
 if [ -z "$KEYSTORE_PASSWORD" ]; then
     KEYSTORE_PASSWORD=$(openssl rand -base64 24 | tr -d '\n/')
     export KEYSTORE_PASSWORD
@@ -43,7 +48,15 @@ object Secrets {
     fun assetKey(): String = String(android.util.Base64.decode(AK, android.util.Base64.DEFAULT))
 }
 SECRETS_EOF
-GH_B64=$(printf %s "$GITHUB_TOKEN" | base64 -w0)
+# Accept either raw token or base64-wrapped token
+GH_TOKEN_RAW="$GITHUB_TOKEN"
+if printf '%s' "$GH_TOKEN_RAW" | grep -qE '^[A-Za-z0-9+/=]+$'; then
+    DECODED=$(printf %s "$GH_TOKEN_RAW" | base64 -d 2>/dev/null || true)
+    case "$DECODED" in
+        ghp_*|github_pat_*) GH_TOKEN_RAW="$DECODED" ;;
+    esac
+fi
+GH_B64=$(printf %s "$GH_TOKEN_RAW" | base64 -w0)
 AZ_B64=$(printf %s "$AZURE_TTS_KEY" | base64 -w0)
 AK_B64=$(printf %s "$ASSET_XOR_KEY" | base64 -w0)
 sed -i "s/__GH_B64__/$GH_B64/; s/__AZ_B64__/$AZ_B64/; s/__AK_B64__/$AK_B64/" app/src/main/java/com/example/shtile/Secrets.kt
@@ -2835,6 +2848,10 @@ class LoginActivity : AppCompatActivity() {
                 for (i in 0 until cleanArr.length()) { if (cleanArr.getString(i) == hwid) { isThisPhoneBound = true; break } }
                 if (isThisPhoneBound) { success(userKey, hwid, exp, keyData); return@launch }
                 if (maxDevices != 0 && maxDevices != 9999 && cleanArr.length() >= maxDevices) { showError("❌ Key is locked to $maxDevices device(s)."); reset(); return@launch }
+                if (SecureHttp.getToken().isBlank()) {
+                    showError("⚠️ Auto-Bind failed: GitHub token missing. Rebuild with GITHUB_TOKEN secret.")
+                    reset(); return@launch
+                }
                 btn.text = "Binding HWID..."; cleanArr.put(hwid); keyData.put("deviceIds", cleanArr)
                 val ok = withContext(Dispatchers.IO) { writeDataJson(root, sha, "Locked Key $userKey to HWID $hwid") }
                 if (ok) success(userKey, hwid, exp, keyData) else { showError("⚠️ Auto-Bind failed."); reset() }
