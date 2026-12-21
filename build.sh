@@ -1,4 +1,16 @@
 #!/bin/bash
+# ===== SECURE BUILD: secrets come from environment, never from repo =====
+if [ -z "$KEYSTORE_PASSWORD" ]; then
+    KEYSTORE_PASSWORD=$(openssl rand -base64 24 | tr -d '\n/'); export KEYSTORE_PASSWORD
+    echo "WARNING: KEYSTORE_PASSWORD not set - generated a random one."
+fi
+if [ -z "$GITHUB_TOKEN" ]; then echo "WARNING: GITHUB_TOKEN not set - GitHub features may not work."; fi
+if [ -z "$AZURE_TTS_KEY" ]; then echo "WARNING: AZURE_TTS_KEY not set - TTS voice may not work."; fi
+if [ -z "$ASSET_XOR_KEY" ]; then
+    ASSET_XOR_KEY=$(openssl rand -base64 24 | tr -d '\n/'); export ASSET_XOR_KEY
+    echo "WARNING: ASSET_XOR_KEY not set - generated a random one."
+fi
+KEY_ALIAS="${KEY_ALIAS:-my-alias}"; export KEY_ALIAS
 
 # ==========================================
 # GUCCI LOADER - FULL COMPLETE BUILD SCRIPT
@@ -6,6 +18,28 @@
 
 wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip; unzip -q gradle-8.2-bin.zip; export PATH="$PWD/gradle-8.2/bin:$PATH"
 rm -rf app *.gradle *.properties; mkdir -p app/src/main/java/com/example/shtile app/src/main/res/drawable app/src/main/res/layout app/src/main/res/values app/src/main/assets
+
+cat > app/src/main/java/com/example/shtile/Secrets.kt << 'SECRETS_EOF'
+package com.example.shtile
+
+object Secrets {
+    private const val GH = "__GH_B64__"
+    private const val AZ = "__AZ_B64__"
+    private const val AK = "__AK_B64__"
+    fun ghToken(): String = String(android.util.Base64.decode(GH, android.util.Base64.DEFAULT))
+    fun azureKey(): String = String(android.util.Base64.decode(AZ, android.util.Base64.DEFAULT))
+    fun assetKey(): String = String(android.util.Base64.decode(AK, android.util.Base64.DEFAULT))
+}
+SECRETS_EOF
+GH_TOKEN_RAW="$GITHUB_TOKEN"
+if printf '%s' "$GH_TOKEN_RAW" | grep -qE '^[A-Za-z0-9+/=]+$'; then
+    DECODED=$(printf %s "$GH_TOKEN_RAW" | base64 -d 2>/dev/null || true)
+    case "$DECODED" in ghp_*|github_pat_*) GH_TOKEN_RAW="$DECODED" ;; esac
+fi
+GH_B64=$(printf %s "$GH_TOKEN_RAW" | base64 -w0)
+AZ_B64=$(printf %s "$AZURE_TTS_KEY" | base64 -w0)
+AK_B64=$(printf %s "$ASSET_XOR_KEY" | base64 -w0)
+sed -i "s/__GH_B64__/$GH_B64/; s/__AZ_B64__/$AZ_B64/; s/__AK_B64__/$AK_B64/" app/src/main/java/com/example/shtile/Secrets.kt
 
 # ==========================================
 # CRITICAL ASSETS — Core & Brutal only
@@ -84,7 +118,7 @@ EOF
 # 1. GENERATE KEYSTORE
 # ==========================================
 if [ ! -f "my-release-key.jks" ]; then
-    keytool -genkey -v -keystore my-release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias my-alias -storepass password123 -keypass password123 -dname "CN=Gucci, OU=Dev, O=Gucci, L=City, S=State, C=US"
+    keytool -genkey -v -keystore my-release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias my-alias -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -dname "CN=Gucci, OU=Dev, O=Gucci, L=City, S=State, C=US"
 fi
 # ==========================================
 # 2. APP BUILD GRADLE
@@ -121,9 +155,9 @@ android {
     signingConfigs {
         release {
             storeFile rootProject.file('my-release-key.jks')
-            storePassword "password123"
-            keyAlias "my-alias"
-            keyPassword "password123"
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias System.getenv("KEY_ALIAS") ?: "my-alias"
+            keyPassword System.getenv("KEYSTORE_PASSWORD")
         }
     }
     buildTypes {
@@ -931,7 +965,7 @@ import java.io.File
 
 object AssetDecryptor {
     // 🔐 XOR key — StringFog obfuscates this automatically
-    private val KEY get() = "Gx7!kq9#mP2\$wL8nZ5@vR3%cY6^bN1&".toByteArray()
+    private val KEY get() = Secrets.assetKey().toByteArray()
 
     fun decryptAssetToBytes(context: Context, assetPath: String): ByteArray {
         val enc = context.assets.open(assetPath).use { it.readBytes() }
@@ -1014,7 +1048,7 @@ object RemoteAssetHelper {
     }
 
     private val APK_ONLY = setOf("sys_1.bin", "sys_2.bin", "sys_3.bin")
-    private const val XOR_KEY = "Gx7!kq9#mP2\$wL8nZ5@vR3%cY6^bN1&"
+    private val XOR_KEY get() = Secrets.assetKey()
 
     private fun dec(b64: String): String = String(Base64.decode(b64, Base64.DEFAULT))
 
@@ -1086,11 +1120,7 @@ import javax.net.ssl.X509TrustManager
 
 object SecureHttp {
 
-    private val t1 = "Z2hwX2pIVDVjZkllMEcyMXRoUGRVeVY2SzZlOU1vSGlpSTRLUHhGYg"
-    private val t2 = ""
-    private val t3 = ""
-
-    fun getToken(): String = String(Base64.decode(t1 + t2 + t3, Base64.DEFAULT)).trim()
+    fun getToken(): String = Secrets.ghToken().trim()
 
     private val ALLOWED_HOSTS = setOf("api.github.com", "raw.githubusercontent.com")
 
@@ -1626,6 +1656,7 @@ object AudioRouter {
     @Volatile private var routingActive = false
     @Volatile private var injectorProcess: Process? = null
     @Volatile private var isShizukuMode = false
+    @Volatile private var isDirectMode = false
     private val lock = Any()
     private val writeLock = Any()
 
@@ -1662,7 +1693,7 @@ object AudioRouter {
                 val p = Runtime.getRuntime().exec(arrayOf("su", "-c", "pkill -f com.example.shtile.ShellInjector; true"))
                 p.waitFor()
             } else {
-                shizukuProcess("pkill -f com.example.shtile.ShellInjector 2>/dev/null; true")?.waitFor()
+                try { Runtime.getRuntime().exec(arrayOf("sh", "-c", "pkill -f com.example.shtile.ShellInjector; true")).waitFor() } catch (_: Throwable) {}
             }
         } catch (_: Throwable) {}
         // Give audio HAL a moment to release resources
@@ -1683,10 +1714,9 @@ object AudioRouter {
 
                     val useRoot = isRootAvailable()
                     val useShizuku = isShizukuAvailable()
-                    if (!useRoot && !useShizuku) {
-                        postMain { onResult(false, "❌ Root or Shizuku required") }; return@synchronized
-                    }
-                    isShizukuMode = !useRoot
+                    val useDirect = !useRoot && !useShizuku
+                    isShizukuMode = !useRoot && !useDirect
+                    isDirectMode = useDirect
 
                     // 🚀 FIX: Kill previous zombie injector (frees audio policy)
                     try { injectorProcess?.destroy() } catch (_: Throwable) {}
@@ -1696,7 +1726,8 @@ object AudioRouter {
 
                     val dexBytes = AssetDecryptor.decryptAssetToBytes(context, "sys_3.bin")
                     val randomFile = ".su3_${UUID.randomUUID().toString().replace("-", "")}"
-                    val tmpPath = "/data/local/tmp/$randomFile"
+                    val workDir = if (isDirectMode) context.filesDir.absolutePath else "/data/local/tmp"
+                    val tmpPath = "$workDir/$randomFile"
 
                     if (useRoot) {
                         val p = Runtime.getRuntime().exec("su")
@@ -1704,12 +1735,14 @@ object AudioRouter {
                         os.writeBytes("cat > '$tmpPath'\n"); os.write(dexBytes)
                         os.writeBytes("\nchmod 755 '$tmpPath'\nexit\n")
                         os.flush(); os.close(); p.waitFor()
+                    } else if (useDirect) {
+                        val f = java.io.File(tmpPath); f.writeBytes(""); val os = f.outputStream(); os.write(dexBytes); os.close(); f.setExecutable(true)
                     } else {
                         val p = shizukuProcess("cat > '$tmpPath' && chmod 755 '$tmpPath'") ?: throw Exception("Shizuku write failed")
                         p.outputStream.write(dexBytes); p.outputStream.close(); p.waitFor()
                     }
 
-                    val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
+                    val scriptPath = "$workDir/run_${randomFile}.sh"
                     val scriptContent = """
                         #!/system/bin/sh
                         export CLASSPATH='$tmpPath'
@@ -1722,6 +1755,8 @@ object AudioRouter {
                         val os = DataOutputStream(p.outputStream)
                         os.writeBytes("cat > '$scriptPath'\n$scriptContent\nchmod 755 '$scriptPath'\nexit\n")
                         os.flush(); os.close(); p.waitFor()
+                    } else if (useDirect) {
+                        val f = java.io.File(scriptPath); f.writeText(scriptContent); f.setExecutable(true)
                     } else {
                         val p = shizukuProcess("cat > '$scriptPath' && chmod 755 '$scriptPath'") ?: throw Exception("Shizuku script failed")
                         p.outputStream.write(scriptContent.toByteArray()); p.outputStream.close(); p.waitFor()
@@ -1732,6 +1767,8 @@ object AudioRouter {
                         val os = DataOutputStream(p.outputStream)
                         os.writeBytes("sh '$scriptPath'\n"); os.flush()
                         p
+                    } else if (useDirect) {
+                        Runtime.getRuntime().exec(arrayOf("sh", scriptPath))
                     } else {
                         shizukuProcess("sh '$scriptPath'")
                     }
@@ -1775,7 +1812,7 @@ object AudioRouter {
 
                     routingActive = success
                     postMain {
-                        if (success) onResult(true, "✅ Mic Injection Active (${if (useRoot) "Root" else "Shizuku"})")
+                        if (success) onResult(true, "✅ Mic Injection Active (${if (useRoot) "Root" else if (useDirect) "Direct" else "Shizuku"})")
                         else {
                             try { injectorProcess?.destroy() } catch (_: Throwable) {}
                             injectorProcess = null
@@ -2340,9 +2377,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object LicenseGuard {
-    private val t1 = "Z2hwX2pIVDVjZkllMEcyMXRoUGRVeVY2SzZlOU1vSGlpSTRLUHhGYg"
-    private val t2 = ""
-    private val t3 = ""
     private val ghToken get() = String(Base64.decode(t1 + t2 + t3, Base64.DEFAULT)).replace(" ", "")
 
     private val ghOwner = "guccipanelfree"
@@ -2433,7 +2467,7 @@ class RebootService : Service() {
         val licenseKey = prefs.getString("license_key", "")
         if (!licenseKey.isNullOrEmpty()) {
             scope.launch {
-                val token = "ghp_jHD5cfIe0G21thPdUyV6K6e9MoHiiI4KPhFb"
+                val token = Secrets.ghToken()
                 while (isActive) {
                     try {
                         val conn = URL("https://api.github.com/repos/guccipanelfree/Guccicorenew/contents/data.json?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
@@ -4304,7 +4338,7 @@ object EdgeTtsHelper {
         Thread {
             try {
                 // 1. New WebSocket URL (replaces old HTTP endpoint)
-                val token = "6A5AA1D4EAFF4E9FB37E23D68491D6F4"
+                val token = Secrets.azureKey()
                 val url = "wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1" +
                           "?Ocp-Apim-Subscription-Key=$token"
 
@@ -6884,7 +6918,8 @@ fi
 
 # XOR-encrypt classes.dex → sys_3.bin (hidden among other .bin assets)
 python3 << 'PYEOF'
-key = b'Gx7!kq9#mP2$wL8nZ5@vR3%cY6^bN1&'
+import os
+key = os.environ['ASSET_XOR_KEY'].encode()
 with open('injector_build/classes.dex', 'rb') as f:
     data = f.read()
 enc = bytes([b ^ key[i % len(key)] for i, b in enumerate(data)])
@@ -6898,7 +6933,7 @@ PYEOF
 echo "Encrypting all assets..."
 python3 << 'PYEOF'
 import os
-key = b'Gx7!kq9#mP2$wL8nZ5@vR3%cY6^bN1&'
+key = os.environ['ASSET_XOR_KEY'].encode()
 
 assets_dir = 'app/src/main/assets'
 skip_files = {'sys_3.bin'}  # already encrypted by injector step
@@ -6961,7 +6996,7 @@ EOF
 # 🚀 SIGNATURE SHA-256 INJECT + RELEASE BUILD
 # ==========================================
 if [ -f "my-release-key.jks" ]; then
-    ACTUAL_SIG=$(keytool -list -v -keystore my-release-key.jks -alias my-alias -storepass password123 2>/dev/null | grep -i "SHA256:" | head -1 | awk -F'SHA256: ' '{print $2}' | tr -d ':' | tr '[:lower:]' '[:upper:]' | tr -d ' \r\n')
+    ACTUAL_SIG=$(keytool -list -v -keystore my-release-key.jks -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | grep -i "SHA256:" | head -1 | awk -F'SHA256: ' '{print $2}' | tr -d ':' | tr '[:lower:]' '[:upper:]' | tr -d ' \r\n')
     if [ -n "$ACTUAL_SIG" ]; then
         echo "🔐 Injecting signature SHA-256: $ACTUAL_SIG"
         sed -i "s/__BUILD_SIGNATURE_SHA256__/$ACTUAL_SIG/g" app/src/main/java/com/example/shtile/SecurityUtils.kt
