@@ -2,8 +2,6 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data: https:; font-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GUCCI Admin Panel</title>
     <style>
@@ -92,7 +90,7 @@
         <h2>Admin Login</h2>
         <div class="input-group"><label>GitHub Username</label><input type="text" id="ghUser" placeholder="guccipanelfree"></div>
         <div class="input-group"><label>Repository Name</label><input type="text" id="ghRepo" placeholder="Guccicorenew"></div>
-        <div class="input-group"><label>GitHub Token (ghp_...)</label><input type="password" id="ghToken" autocomplete="off" spellcheck="false" placeholder="ghp_xxxxxxxxxxxxxxxx"></div>
+        <div class="input-group"><label>GitHub Token (ghp_...)</label><input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxx"></div>
         <button class="btn-main" onclick="connectAdmin()">Connect</button>
         <div id="loginMsg" class="msg error"></div>
     </div>
@@ -263,7 +261,7 @@
         .then(res => { if(!res.ok) throw new Error("Check your Token or Repo name."); return res.json(); })
         .then(data => {
             currentSha = data.sha; currentJson = JSON.parse(atob(data.content));
-            document.getElementById('ghToken').value = ''; document.getElementById('loginCard').classList.add('hidden'); document.getElementById('dashboardCard').classList.remove('hidden'); renderKeys();
+            document.getElementById('loginCard').classList.add('hidden'); document.getElementById('dashboardCard').classList.remove('hidden'); renderKeys();
         }).catch(err => { msg.innerText = "Error: " + err.message; msg.className = "msg error"; });
     }
     function loadKeys() {
@@ -392,34 +390,33 @@
             }).join('') + `</div>` : `<div class="device-empty">Waiting for first login...</div>`;
             container.innerHTML += `
                 <div class="key-item" style="border-left-color: ${data.revoked ? '#888' : (data.deviceIds.length > 0 ? '#2dd4a7' : '#ff4d4d')}">
-                    <div class="key-header" style="flex-wrap:wrap; gap:5px;"><div style="display: flex; align-items: center;"><span class="key-title">${esc(k)}</span><button class="btn-copy" onclick="copyKey('${esc(k)}')">Copy</button></div><div>${statusHtml} ${timerHtml}</div></div>
-                    <div class="key-details"><b>Devices:</b> ${data.deviceIds.length} / ${maxText} <br><b>Expires:</b> ${esc(expiryText)}</div>
+                    <div class="key-header" style="flex-wrap:wrap; gap:5px;"><div style="display: flex; align-items: center;"><span class="key-title">${k}</span><button class="btn-copy" onclick="copyKey('${k}')">Copy</button></div><div>${statusHtml} ${timerHtml}</div></div>
+                    <div class="key-details"><b>Devices:</b> ${data.deviceIds.length} / ${maxText} <br><b>Expires:</b> ${expiryText}</div>
                     ${deviceListHtml}
                     <div class="feature-toggles">
-                        <label class="feature-label"><input type="checkbox" ${isInx ? 'checked' : ''} onchange="updateFeature('${esc(k)}', 'allowInx', this.checked)"> INX</label>
-                        <label class="feature-label"><input type="checkbox" ${isFloater ? 'checked' : ''} onchange="updateFeature('${esc(k)}', 'allowFloater', this.checked)"> Floater</label>
-                        <label class="feature-label"><input type="checkbox" ${isGucciMods ? 'checked' : ''} onchange="updateFeature('${esc(k)}', 'allowGucciMods', this.checked)"> GUCCI MODS</label>
-                        <label class="feature-label"><input type="checkbox" ${isKernel ? 'checked' : ''} onchange="updateFeature('${esc(k)}', 'allowKernel', this.checked)"> Kernel</label>
-                        <label class="feature-label"><input type="checkbox" ${isVoice ? 'checked' : ''} onchange="updateFeature('${esc(k)}', 'allowVoice', this.checked)"> Voice</label>
+                        <label class="feature-label"><input type="checkbox" ${isInx ? 'checked' : ''} onchange="updateFeature('${k}', 'allowInx', this.checked)"> INX</label>
+                        <label class="feature-label"><input type="checkbox" ${isFloater ? 'checked' : ''} onchange="updateFeature('${k}', 'allowFloater', this.checked)"> Floater</label>
+                        <label class="feature-label"><input type="checkbox" ${isGucciMods ? 'checked' : ''} onchange="updateFeature('${k}', 'allowGucciMods', this.checked)"> GUCCI MODS</label>
+                        <label class="feature-label"><input type="checkbox" ${isKernel ? 'checked' : ''} onchange="updateFeature('${k}', 'allowKernel', this.checked)"> Kernel</label>
+                        <label class="feature-label"><input type="checkbox" ${isVoice ? 'checked' : ''} onchange="updateFeature('${k}', 'allowVoice', this.checked)"> Voice</label>
                     </div>
                     <div class="action-row" style="margin-top: 15px;">
-                        <button class="btn-action btn-reset" onclick="resetHwid('${esc(k)}')">Reset HWID</button>
-                        <button class="btn-action btn-edit" onclick="editDays('${esc(k)}')">Edit Days</button>
-                        <button class="btn-action btn-toggle ${toggleColor}" onclick="toggleKey('${esc(k)}')">${toggleText}</button>
-                        <button class="btn-action btn-delete" onclick="deleteKey('${esc(k)}')">Delete</button>
+                        <button class="btn-action btn-reset" onclick="resetHwid('${k}')">Reset HWID</button>
+                        <button class="btn-action btn-edit" onclick="editDays('${k}')">Edit Days</button>
+                        <button class="btn-action btn-toggle ${toggleColor}" onclick="toggleKey('${k}')">${toggleText}</button>
+                        <button class="btn-action btn-delete" onclick="deleteKey('${k}')">Delete</button>
                     </div>
                     <div class="action-row" style="margin-top: 8px;"><button class="btn-bind-hwid" data-bind-key="${esc(k)}">🔗 Bind HWID Manually</button></div>
                     <div class="action-row" style="margin-top: 8px;">
-                        <button class="btn-reboot-key" onclick="rebootKey('${esc(k)}')">🔄 REBOOT NOW</button>
-                        <button class="btn-reboot-timer-key" onclick="openKeyTimerModal('${esc(k)}')">⏱️ SET TIMER</button>
-                        <button class="btn-stop-reboot-key" onclick="stopKeyReboot('${esc(k)}')">🛑 STOP</button>
+                        <button class="btn-reboot-key" onclick="rebootKey('${k}')">🔄 REBOOT NOW</button>
+                        <button class="btn-reboot-timer-key" onclick="openKeyTimerModal('${k}')">⏱️ SET TIMER</button>
+                        <button class="btn-stop-reboot-key" onclick="stopKeyReboot('${k}')">🛑 STOP</button>
                     </div>
                 </div>`;
         });
         if(!hasVisibleKeys) container.innerHTML = "<p style='color:#8b949e; font-size:14px; text-align:center;'>No keys matched your search.</p>";
     }
-    function logout() { token = ''; location.reload(); }
-    window.addEventListener('beforeunload', function(){ token = ''; });
+    function logout() { location.reload(); }
 </script>
 </body>
 </html>
