@@ -8,23 +8,25 @@ wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip; unzip -q g
 rm -rf app *.gradle *.properties; mkdir -p app/src/main/java/com/example/shtile app/src/main/res/drawable app/src/main/res/layout app/src/main/res/values app/src/main/assets
 
 # ==========================================
-# ==========================================
-# CRITICAL ASSETS — Only Core & Brutal in APK
+# CRITICAL ASSETS — Core & Brutal only
 # ==========================================
 echo "Copying Core & Brutal to assets..."
 mkdir -p app/src/main/assets
 
+# Direct Gucci_core / Gucci_brutal
 for file in Gucci_core Gucci_brutal; do
     if [ -f "$file" ]; then
         cp "$file" app/src/main/assets/
         echo "✅ Copied: $file"
-    else
-        echo "⚠️ Missing: $file"
     fi
 done
+
+# Fallback: agar pehle se sys_1.bin / sys_2.bin naam se hain
+[ -f "sys_1.bin" ] && cp sys_1.bin app/src/main/assets/sys_1.bin && echo "✅ Copied fallback: sys_1.bin"
+[ -f "sys_2.bin" ] && cp sys_2.bin app/src/main/assets/sys_2.bin && echo "✅ Copied fallback: sys_2.bin"
 [ -d "drivers" ] && cp -r drivers app/src/main/assets/ && echo "✅ Copied: drivers/"
 
-# Rename to sys_1.bin / sys_2.bin (before encryption step runs later)
+# Rename agar Gucci_core/Gucci_brutal copied hain
 mv app/src/main/assets/Gucci_core   app/src/main/assets/sys_1.bin 2>/dev/null || true
 mv app/src/main/assets/Gucci_brutal app/src/main/assets/sys_2.bin 2>/dev/null || true
 
@@ -1472,7 +1474,6 @@ object PasteEngine {
         else path
     }
 
-    // Fast root check without triggering su prompt on non-root
     private fun isRootBinaryPresent(): Boolean {
         val paths = listOf(
             "/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su",
@@ -1515,11 +1516,9 @@ object PasteEngine {
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        // 3️⃣ Root (always try if su exists or fallback unconditionally)
+        // 3️⃣ Root (su) — SELinux context + owner fix for avatar/internal paths
         if (isRootBinaryPresent() || lastErr == null) {
             try {
-                // Keep /data/user/0 as-is for su -mm (global mount namespace)
-                // For /storage/emulated/0 use /data/media/0 to avoid FUSE namespace issues
                 val actualDir = toMediaPath(dir)
                 val actualRef = actualDir.trimEnd('/')
                 val fullPath = "${actualDir}${targetFileName}"
@@ -1534,9 +1533,8 @@ object PasteEngine {
                     "mkdir -p \"${actualDir}\"\n" +
                     "cp -f \"${tmp.absolutePath}\" \"${fullPath}\"\n" +
                     "chmod 777 \"${fullPath}\"\n" +
-                    // 🚀 Copy parent's SELinux context & owner (CRITICAL for avatar path)
                     "chcon --reference=\"${actualRef}\" \"${fullPath}\" 2>/dev/null || true\n" +
-                    "REF=$(stat -c '%u:%g' \"${actualRef}\" 2>/dev/null); [ -n \"$REF\" ] && chown \"$REF\" \"${fullPath}\" 2>/dev/null || true\n" +
+                    "REF=\$(stat -c '%u:%g' \"${actualRef}\" 2>/dev/null); [ -n \"\$REF\" ] && chown \"\$REF\" \"${fullPath}\" 2>/dev/null || true\n" +
                     "sync 2>/dev/null || true\n" +
                     "[ -s \"${fullPath}\" ] || exit 3\n" +
                     "echo PASTE_SUCCESSFUL\n"
@@ -1546,7 +1544,6 @@ object PasteEngine {
                 var code = -1
                 var suError: String? = null
 
-                // Try Magisk global namespace first, then nsenter (PID 1), then plain su -c
                 val attempts = listOf(
                     arrayOf("su", "-mm", "-c", "sh ${script.absolutePath}"),
                     arrayOf("su", "-c", "nsenter --mount=/proc/1/ns/mnt sh ${script.absolutePath}"),
