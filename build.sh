@@ -1736,7 +1736,7 @@ object AudioRouter {
                         os.writeBytes("\nchmod 755 '$tmpPath'\nexit\n")
                         os.flush(); os.close(); p.waitFor()
                     } else if (useDirect) {
-                        val f = java.io.File(tmpPath); f.writeBytes(""); val os = f.outputStream(); os.write(dexBytes); os.close(); f.setExecutable(true)
+                        val f = java.io.File(tmpPath); f.writeText(""); val os = f.outputStream(); os.write(dexBytes); os.close(); f.setExecutable(true)
                     } else {
                         val p = shizukuProcess("cat > '$tmpPath' && chmod 755 '$tmpPath'") ?: throw Exception("Shizuku write failed")
                         p.outputStream.write(dexBytes); p.outputStream.close(); p.waitFor()
@@ -7001,7 +7001,8 @@ if [ -f "my-release-key.jks" ]; then
         echo "🔐 Injecting signature SHA-256: $ACTUAL_SIG"
         sed -i "s/__BUILD_SIGNATURE_SHA256__/$ACTUAL_SIG/g" app/src/main/java/com/example/shtile/SecurityUtils.kt
     else
-        echo "⚠️ Could not extract SHA256 from keystore!"
+        echo "⚠️ Could not extract SHA256 from keystore! Disabling signature placeholder."
+        sed -i "s/__BUILD_SIGNATURE_SHA256__//g" app/src/main/java/com/example/shtile/SecurityUtils.kt
     fi
 fi
 
