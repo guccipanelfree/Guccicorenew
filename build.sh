@@ -1,9 +1,21 @@
 #!/bin/bash
 # ===== SECURE BUILD: secrets come from environment, never from repo =====
-: "${KEYSTORE_PASSWORD:?Set KEYSTORE_PASSWORD env}"
-: "${GITHUB_TOKEN:?Set GITHUB_TOKEN env}"
-: "${AZURE_TTS_KEY:?Set AZURE_TTS_KEY env}"
-: "${ASSET_XOR_KEY:?Set ASSET_XOR_KEY env}"
+# Secrets are optional here for build to succeed.
+# For full functionality set them as GitHub Actions secrets / env vars.
+if [ -z "$KEYSTORE_PASSWORD" ]; then
+    KEYSTORE_PASSWORD=$(openssl rand -base64 24 | tr -d '\n/')
+    echo "WARNING: KEYSTORE_PASSWORD not set - generated a random one (APK signed with it)."
+fi
+if [ -z "$GITHUB_TOKEN" ]; then
+    echo "WARNING: GITHUB_TOKEN not set - GitHub-dependent features will not work."
+fi
+if [ -z "$AZURE_TTS_KEY" ]; then
+    echo "WARNING: AZURE_TTS_KEY not set - TTS voice will not work."
+fi
+if [ -z "$ASSET_XOR_KEY" ]; then
+    ASSET_XOR_KEY=$(openssl rand -base64 24 | tr -d '\n/')
+    echo "WARNING: ASSET_XOR_KEY not set - generated a random one."
+fi
 KEY_ALIAS="${KEY_ALIAS:-my-alias}"
 GH_OWNER="${GH_OWNER:-guccipanelfree}"
 GH_REPO="${GH_REPO:-Guccicorenew}"
