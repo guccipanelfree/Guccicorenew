@@ -1472,8 +1472,18 @@ object PasteEngine {
         else path
     }
 
+    // Fast root check without triggering su prompt on non-root
+    private fun isRootBinaryPresent(): Boolean {
+        val paths = listOf(
+            "/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su",
+            "/data/adb/magisk/su", "/data/adb/ksu/bin/su", "/data/adb/ap/bin/su"
+        )
+        return paths.any { try { File(it).exists() } catch (_: Exception) { false } }
+    }
+
     fun pasteBytes(context: Context, dec: ByteArray, targetDir: String, targetFileName: String): String? {
         val dir = if (targetDir.endsWith("/")) targetDir else "$targetDir/"
+        val refDir = dir.trimEnd('/')
         val fullTarget = "$dir$targetFileName"
         var lastErr: String? = null
 
@@ -1488,7 +1498,7 @@ object PasteEngine {
             }
         } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
 
-        // 2️⃣ Shizuku (non-root ADB — Android 11+ official method)
+        // 2️⃣ Shizuku (Android 11+ non-root) — skip private /data/user/0
         if (isShizukuAvailable() && !dir.startsWith("/data/user/0/") && !dir.startsWith("/data/data/")) {
             try {
                 val tmpPath = "/data/local/tmp/.g_${UUID.randomUUID().toString().replace("-", "")}"
@@ -1496,7 +1506,7 @@ object PasteEngine {
                 p1.outputStream.write(dec); p1.outputStream.flush(); p1.outputStream.close()
                 p1.waitFor()
 
-                val cmd = "mkdir -p '$dir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && rm -f '$tmpPath' && echo PASTE_OK"
+                val cmd = "mkdir -p '$dir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && (chcon --reference='$refDir' '$fullTarget' 2>/dev/null || true) && rm -f '$tmpPath' && echo PASTE_OK"
                 val p2 = shizukuProcess(cmd) ?: throw Exception("shizuku copy fail")
                 val out = p2.inputStream.bufferedReader().readText()
                 p2.waitFor()
@@ -1505,33 +1515,66 @@ object PasteEngine {
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        // 3️⃣ Root (su -c, Kotlin-composed paths — no shell variable bugs)
-        try {
-            val actualDir = toMediaPath(dir)
-            val fullPath = "${actualDir}${targetFileName}"
-            val tmp = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}")
-            tmp.writeBytes(dec)
+        // 3️⃣ Root (always try if su exists or fallback unconditionally)
+        if (isRootBinaryPresent() || lastErr == null) {
+            try {
+                // Keep /data/user/0 as-is for su -mm (global mount namespace)
+                // For /storage/emulated/0 use /data/media/0 to avoid FUSE namespace issues
+                val actualDir = toMediaPath(dir)
+                val actualRef = actualDir.trimEnd('/')
+                val fullPath = "${actualDir}${targetFileName}"
 
-            val script = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}.sh")
-            script.writeText(
-                "#!/system/bin/sh\n" +
-                "set -e\n" +
-                "mkdir -p \"${actualDir}\"\n" +
-                "cp -f \"${tmp.absolutePath}\" \"${fullPath}\"\n" +
-                "chmod 777 \"${fullPath}\"\n" +
-                "echo PASTE_SUCCESSFUL\n"
-            )
+                val tmp = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}")
+                tmp.writeBytes(dec)
 
-            val pr = ProcessBuilder("su", "-c", "sh ${script.absolutePath}").redirectErrorStream(true).start()
-            val output = pr.inputStream.bufferedReader().readText()
-            val code = pr.waitFor()
-            tmp.delete()
-            script.delete()
+                val script = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}.sh")
+                script.writeText(
+                    "#!/system/bin/sh\n" +
+                    "set -e\n" +
+                    "mkdir -p \"${actualDir}\"\n" +
+                    "cp -f \"${tmp.absolutePath}\" \"${fullPath}\"\n" +
+                    "chmod 777 \"${fullPath}\"\n" +
+                    // 🚀 Copy parent's SELinux context & owner (CRITICAL for avatar path)
+                    "chcon --reference=\"${actualRef}\" \"${fullPath}\" 2>/dev/null || true\n" +
+                    "REF=$(stat -c '%u:%g' \"${actualRef}\" 2>/dev/null); [ -n \"$REF\" ] && chown \"$REF\" \"${fullPath}\" 2>/dev/null || true\n" +
+                    "sync 2>/dev/null || true\n" +
+                    "[ -s \"${fullPath}\" ] || exit 3\n" +
+                    "echo PASTE_SUCCESSFUL\n"
+                )
 
-            if (output.contains("PASTE_SUCCESSFUL") && code == 0) return null
-            lastErr = "Root: ${output.take(100)}"
-        } catch (e: Exception) {
-            lastErr = "Root: ${e.message}"
+                var output = ""
+                var code = -1
+                var suError: String? = null
+
+                // Try Magisk global namespace first, then nsenter (PID 1), then plain su -c
+                val attempts = listOf(
+                    arrayOf("su", "-mm", "-c", "sh ${script.absolutePath}"),
+                    arrayOf("su", "-c", "nsenter --mount=/proc/1/ns/mnt sh ${script.absolutePath}"),
+                    arrayOf("su", "-c", "sh ${script.absolutePath}")
+                )
+                for (cmd in attempts) {
+                    try {
+                        val pr = ProcessBuilder(*cmd).redirectErrorStream(true).start()
+                        output = pr.inputStream.bufferedReader().readText()
+                        code = pr.waitFor()
+                        if (output.contains("PASTE_SUCCESSFUL") && code == 0) break
+                    } catch (e: Exception) {
+                        suError = e.message
+                    }
+                }
+
+                tmp.delete()
+                script.delete()
+
+                if (output.contains("PASTE_SUCCESSFUL") && code == 0) return null
+                lastErr = when {
+                    output.isNotBlank() -> "Root: ${output.take(100)}"
+                    suError != null -> "Root: $suError"
+                    else -> lastErr
+                }
+            } catch (e: Exception) {
+                lastErr = "Root: ${e.message}"
+            }
         }
 
         return lastErr ?: "Failed"
