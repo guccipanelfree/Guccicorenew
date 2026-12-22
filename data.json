@@ -191,7 +191,9 @@
       "reboot_timer": 0
     },
     "ROY2": {
-      "deviceIds": [],
+      "deviceIds": [
+        "89833be073d7194asunvivoV2538qcomV2538V2538iunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
