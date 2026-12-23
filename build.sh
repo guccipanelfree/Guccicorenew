@@ -3259,9 +3259,7 @@ class DriverLoaderActivity : AppCompatActivity() {
         } catch (e: Exception) { e.printStackTrace() }
 
         if (availableDrivers.isEmpty()) { availableDrivers.add("No Drivers Found") }
-        
         availableDrivers.sort()
-        
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, availableDrivers)
         spinnerDriver.adapter = adapter
 
@@ -3353,31 +3351,77 @@ class DriverLoaderActivity : AppCompatActivity() {
                 appendLog("🎯 SELECTED: $foundFile")
                 appendLog("📂 Decrypting to cache...")
                 val cacheFile = File(cacheDir, foundFile)
-                // 🔓 Decrypt the shell script from encrypted assets
                 val dec = AssetDecryptor.decryptAssetToBytes(this, "drivers/$folder/$foundFile")
                 cacheFile.writeBytes(dec)
                 
                 appendLog("🚀 Moving to /data/local/tmp/ with root...")
                 val destPath = "/data/local/tmp/$foundFile"
-                ProcessBuilder("su", "-c", "cp ${cacheFile.absolutePath} $destPath && chmod 777 $destPath").start().waitFor()
+                
+                // 🚀 Copy + chmod 777 + chcon --reference (SELinux context fix for execution)
+                val cpCmd = "cp '${cacheFile.absolutePath}' '$destPath' && chmod 777 '$destPath' && (chcon --reference='/data/local/tmp' '$destPath' 2>/dev/null || true)"
+                ProcessBuilder("su", "-c", cpCmd).start().waitFor()
                 cacheFile.delete()
                 
-                appendLog("🔐 Setting Root Permissions...")
-                ProcessBuilder("su", "-c", "chmod 777 $destPath").start().waitFor()
+                appendLog("🔐 Permissions + SELinux context set")
                 
                 appendLog("🚀 Injecting Driver...")
-                val runProc = ProcessBuilder("su", "-c", "sh $destPath").redirectErrorStream(true).start()
-                val output = runProc.inputStream.bufferedReader().readText().trim()
-                val exitCode = runProc.waitFor()
+                
+                // 🚀 MT MANAGER-STYLE EXECUTION WRAPPER
+                // - cd to /data/local/tmp (so ./relative paths in driver work)
+                // - export PATH + LD_LIBRARY_PATH + HOME (so sh/busybox/env work)
+                // - run with explicit /system/bin/sh
+                val wrapper = File(cacheDir, ".run_${System.currentTimeMillis()}.sh")
+                wrapper.writeText("""
+#!/system/bin/sh
+export PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin
+export LD_LIBRARY_PATH=/system/lib64:/system/lib:/vendor/lib64:/vendor/lib
+export HOME=/data/local/tmp
+cd /data/local/tmp
+/system/bin/sh '$destPath'
+exit ${'$'}?
+                """.trimIndent())
+                ProcessBuilder("su", "-c", "chmod 777 '${wrapper.absolutePath}'").start().waitFor()
+                
+                var output = ""
+                var exitCode = -1
+                var usedMethod = ""
+                
+                // Try multiple root execution methods (MT Manager uses su -mm on Magisk)
+                val attempts = listOf(
+                    "su -mm" to arrayOf("su", "-mm", "-c", "sh '${wrapper.absolutePath}'"),
+                    "nsenter" to arrayOf("su", "-c", "nsenter --mount=/proc/1/ns/mnt sh '${wrapper.absolutePath}'"),
+                    "su -c" to arrayOf("su", "-c", "sh '${wrapper.absolutePath}'")
+                )
+                for ((name, cmd) in attempts) {
+                    try {
+                        val runProc = ProcessBuilder(*cmd).redirectErrorStream(true).start()
+                        output = runProc.inputStream.bufferedReader().readText().trim()
+                        exitCode = runProc.waitFor()
+                        usedMethod = name
+                        appendLog("📋 Tried $name → exit $exitCode")
+                        if (exitCode == 0) break
+                    } catch (e: Exception) {
+                        appendLog("📋 $name failed: ${e.message}")
+                    }
+                }
+                wrapper.delete()
                 
                 if (exitCode == 0) {
                     appendLog("✅ SUCCESS: Driver loaded successfully!")
                     if (output.isNotEmpty()) appendLog("Output:\n$output")
-                    Handler(Looper.getMainLooper()).post { Toast.makeText(this@DriverLoaderActivity, "Driver Loaded Successfully!", Toast.LENGTH_LONG).show(); btnLoad.text = "✅ LOADED" }
+                    Handler(Looper.getMainLooper()).post { 
+                        Toast.makeText(this@DriverLoaderActivity, "Driver Loaded Successfully!", Toast.LENGTH_LONG).show()
+                        btnLoad.text = "✅ LOADED" 
+                    }
                 } else { 
-                    appendLog("❌ FAILED: Script returned error code $exitCode"); appendLog("Output:\n$output"); resetButton() 
+                    appendLog("❌ FAILED: exit code $exitCode (method: $usedMethod)")
+                    if (output.isNotEmpty()) appendLog("Output:\n$output")
+                    resetButton() 
                 }
-            } catch (e: Exception) { appendLog("❌ CRITICAL ERROR: ${e.message}"); resetButton() }
+            } catch (e: Exception) { 
+                appendLog("❌ CRITICAL ERROR: ${e.message}")
+                resetButton() 
+            }
         }.start()
     }
     
