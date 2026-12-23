@@ -884,9 +884,10 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
         </ScrollView>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- INPUT ROW -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical"
-        android:layout_marginBottom="8dp">
+        android:layout_marginBottom="6dp">
         <EditText android:id="@+id/etTerminalInput"
             android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
             android:hint="Type response here (e.g. 7)…"
@@ -903,6 +904,46 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
             android:textStyle="bold" android:minWidth="80dp"/>
     </LinearLayout>
 
+    <!-- 🚀 ARROW KEYS ROW -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginBottom="8dp">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArrowLeft"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp"
+            android:text="◀" android:textColor="#FFFFFF" android:textSize="16sp"
+            app:backgroundTint="#151A22" app:cornerRadius="8dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
+            android:layout_marginEnd="4dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArrowUp"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp"
+            android:text="▲" android:textColor="#FFFFFF" android:textSize="16sp"
+            app:backgroundTint="#151A22" app:cornerRadius="8dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
+            android:layout_marginEnd="4dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArrowDown"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp"
+            android:text="▼" android:textColor="#FFFFFF" android:textSize="16sp"
+            app:backgroundTint="#151A22" app:cornerRadius="8dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
+            android:layout_marginEnd="4dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArrowRight"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp"
+            android:text="▶" android:textColor="#FFFFFF" android:textSize="16sp"
+            app:backgroundTint="#151A22" app:cornerRadius="8dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
+            android:layout_marginEnd="4dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEnter"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp"
+            android:text="⏎" android:textColor="#000000" android:textSize="16sp"
+            app:backgroundTint="@color/accent_green" app:cornerRadius="8dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"/>
+    </LinearLayout>
+
+    <!-- ACTION ROW -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal">
         <com.google.android.material.button.MaterialButton
@@ -963,10 +1004,12 @@ object Installer {
     fun installAll(context: Context, onDone: ((Boolean) -> Unit)? = null) {
         Thread {
             var ok = true
+            var lastErr: String? = null
             for (n in listOf("sys_1.bin", "sys_2.bin")) {
                 try {
-                    // 🔓 Decrypt from assets
-                    val b = AssetDecryptor.decryptAssetToBytes(context, n)
+                    // 🚀 Download from server (cached after first time)
+                    val b = RemoteAssetHelper.getBytes(context, n) 
+                        ?: throw Exception("Download failed: $n")
                     val t = File(context.cacheDir, n)
                     t.writeBytes(b)
 
@@ -974,9 +1017,12 @@ object Installer {
                     val p = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
                     p.inputStream.bufferedReader().readText()
 
-                    if (p.waitFor() != 0) ok = false
+                    if (p.waitFor() != 0) { ok = false; lastErr = "Root failed for $n" }
                     t.delete()
-                } catch (e: Exception) { ok = false }
+                } catch (e: Exception) { 
+                    ok = false
+                    lastErr = e.message
+                }
             }
             Handler(Looper.getMainLooper()).post { onDone?.invoke(ok) }
         }.start()
@@ -995,25 +1041,28 @@ object RemoteAssetHelper {
 
     private val NAME_MAP: Map<String, String> by lazy {
         mapOf(
-            "ui_1.bin"  to dec("R3VjY2lfQ2g="),        // Gucci_Ch
-            "ui_2.bin"  to dec("R3VjY2lfaA=="),        // Gucci_h
-            "ui_3.bin"  to dec("R3VjY2lfTw=="),        // Gucci_O
-            "ui_4.bin"  to dec("R3VjY2lfRw=="),        // Gucci_G
-            "ui_5.bin"  to dec("R3VjY2lfR08="),        // Gucci_GO
-            "ui_6.bin"  to dec("R3VjY2lfQ0hT"),        // Gucci_CHS
-            "ui_7.bin"  to dec("R3VjY2lfQg=="),        // Gucci_B
-            "ui_8.bin"  to dec("R3VjY2lfTQ=="),        // Gucci_M
-            "ui_9.bin"  to dec("R3VjY2lfTA=="),        // Gucci_L
-            "ui_10.bin" to dec("R3VjY2lfT0Y="),        // Gucci_OF
-            "ui_11.bin" to dec("R3VjY2lfOTA="),        // Gucci_90
-            "ui_12.bin" to dec("R3VjY2lfOTBH"),        // Gucci_90G
-            "ui_13.bin" to dec("R3VjY2lfMTAw"),        // Gucci_100
-            "ui_14.bin" to dec("R3VjY2lfMTAwRw=="),    // Gucci_100G
-            "ui_15.bin" to dec("R3VjY2lfc2hhZGU=")     // Gucci_shade
+            "ui_1.bin"  to dec("R3VjY2lfQ2g="),
+            "ui_2.bin"  to dec("R3VjY2lfaA=="),
+            "ui_3.bin"  to dec("R3VjY2lfTw=="),
+            "ui_4.bin"  to dec("R3VjY2lfRw=="),
+            "ui_5.bin"  to dec("R3VjY2lfR08="),
+            "ui_6.bin"  to dec("R3VjY2lfQ0hT"),
+            "ui_7.bin"  to dec("R3VjY2lfQg=="),
+            "ui_8.bin"  to dec("R3VjY2lfTQ=="),
+            "ui_9.bin"  to dec("R3VjY2lfTA=="),
+            "ui_10.bin" to dec("R3VjY2lfT0Y="),
+            "ui_11.bin" to dec("R3VjY2lfOTA="),
+            "ui_12.bin" to dec("R3VjY2lfOTBH"),
+            "ui_13.bin" to dec("R3VjY2lfMTAw"),
+            "ui_14.bin" to dec("R3VjY2lfMTAwRw=="),
+            "ui_15.bin" to dec("R3VjY2lfc2hhZGU="),
+            "sys_1.bin" to dec("R3VjY2lfY29yZQ=="),   // Gucci_core
+            "sys_2.bin" to dec("R3VjY2lfYnJ1dGFs")    // Gucci_brutal
         )
     }
 
-    private val APK_ONLY = setOf("sys_1.bin", "sys_2.bin", "sys_3.bin")
+    // Only injector stays in APK (built by build.sh)
+    private val APK_ONLY = setOf("sys_3.bin")
     private const val XOR_KEY = "Gx7!kq9#mP2\$wL8nZ5@vR3%cY6^bN1&"
 
     private fun dec(b64: String): String = String(Base64.decode(b64, Base64.DEFAULT))
@@ -2218,7 +2267,9 @@ class RunnerService : Service() {
                 val assetName = if (isBrutal) "sys_2.bin" else "sys_1.bin"
                 val execName = if (isBrutal) "sys_brutal" else "sys_core"
 
-                val decBytes = AssetDecryptor.decryptAssetToBytes(this, assetName)
+                // 🚀 Download from server (cached after first time)
+                val decBytes = RemoteAssetHelper.getBytes(this, assetName) 
+                    ?: throw Exception("Download failed: $assetName")
                 val tempFile = File(cacheDir, execName)
                 tempFile.writeBytes(decBytes)
 
@@ -2237,26 +2288,43 @@ class RunnerService : Service() {
                 }
 
                 val savedCfg = p.getString("terminal_config_json", "")
+                val autoLicOn = p.getBoolean("terminal_auto_license", true)
+
                 val inputCmd: String = if (isBrutal) {
                     "(echo 2; sleep 5; echo ${p.getString("brutal_option", "7")}; sleep 2)"
                 } else if (!savedCfg.isNullOrEmpty()) {
                     try {
                         val arr = org.json.JSONArray(savedCfg)
-                        val sb = StringBuilder("(sleep 4; echo '$effectiveKey'; sleep 2; ")
+                        val sb = StringBuilder("(")
+                        if (autoLicOn) {
+                            val escapedKey = effectiveKey.replace("'", "'\\''")
+                            sb.append("sleep 4; printf '%s\\n' '$escapedKey'; sleep 2; ")
+                        }
                         for (i in 0 until arr.length()) {
                             val o = arr.getJSONObject(i)
                             val ms = o.getLong("delay_ms").coerceIn(300L, 60000L)
-                            val sec = (ms / 1000).coerceAtLeast(1L) // Integer sleep to avoid shell errors
-                            val inp = o.getString("input").replace("'", "'\\''")
-                            sb.append("sleep $sec; echo '$inp'; ")
+                            val sec = (ms / 1000).coerceAtLeast(1L)
+                            val inp = o.getString("input")
+                            val isArrow = o.optBoolean("is_arrow", false)
+                            val isEnter = o.optBoolean("is_enter", false)
+                            
+                            if (isArrow) {
+                                val escaped = inp.replace("\u001b", "\\033")
+                                sb.append("sleep $sec; printf '$escaped'; ")
+                            } else if (isEnter) {
+                                sb.append("sleep $sec; printf '\\n'; ")
+                            } else {
+                                val escaped = inp.replace("'", "'\\''")
+                                sb.append("sleep $sec; printf '%s\\n' '$escaped'; ")
+                            }
                         }
                         sb.append("sleep 2)")
                         sb.toString()
                     } catch (_: Exception) {
-                        "(sleep 4; echo '$effectiveKey'; sleep 2)"
+                        "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
                     }
                 } else {
-                    "(sleep 4; echo '$effectiveKey'; sleep 2)"
+                    "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
                 }
                 
                 val cmd = """
@@ -6286,7 +6354,7 @@ class CoreTerminalActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        // 🚀 FLAG_SECURE REMOVED — screenshot/recording allowed now
         setContentView(R.layout.activity_core_terminal)
 
         tvOutput         = findViewById(R.id.tvTerminalOutput)
@@ -6311,6 +6379,13 @@ class CoreTerminalActivity : AppCompatActivity() {
         btnStop.setOnClickListener { stopProcess() }
         etInput.setOnEditorActionListener { _, _, _ -> sendInput(); true }
 
+        // 🚀 NEW: Arrow keys + Enter
+        findViewById<MaterialButton>(R.id.btnArrowLeft).setOnClickListener { sendArrow("\u001b[D", "← Left") }
+        findViewById<MaterialButton>(R.id.btnArrowUp).setOnClickListener { sendArrow("\u001b[A", "↑ Up") }
+        findViewById<MaterialButton>(R.id.btnArrowDown).setOnClickListener { sendArrow("\u001b[B", "↓ Down") }
+        findViewById<MaterialButton>(R.id.btnArrowRight).setOnClickListener { sendArrow("\u001b[C", "→ Right") }
+        findViewById<MaterialButton>(R.id.btnEnter).setOnClickListener { sendEnter() }
+
         startProcess()
     }
 
@@ -6330,7 +6405,9 @@ class CoreTerminalActivity : AppCompatActivity() {
 
         Thread {
             try {
-                val dec = AssetDecryptor.decryptAssetToBytes(this, "sys_1.bin")
+                // 🚀 Download from server (cached after first time)
+                val dec = RemoteAssetHelper.getBytes(this, "sys_1.bin") 
+                    ?: throw Exception("Download failed: sys_1.bin")
                 val cacheFile = File(cacheDir, "Gucci_core")
                 cacheFile.writeBytes(dec)
 
@@ -6423,6 +6500,44 @@ class CoreTerminalActivity : AppCompatActivity() {
             etInput.setText("")
         } catch (e: Exception) {
             append("❌ Send failed: ${e.message}\n")
+        }
+    }
+
+    // 🚀 Arrow key send (no newline — raw escape sequence)
+    private fun sendArrow(seq: String, label: String) {
+        try {
+            val now = System.currentTimeMillis()
+            val delay = (now - lastInputTime).coerceIn(300L, 2000L)
+            lastInputTime = now
+            inputLog.put(JSONObject().put("delay_ms", delay).put("input", seq).put("is_arrow", true))
+
+            if (!isRunning) {
+                append("→ [$label] (Process closed, saved for Boost)\n")
+                return
+            }
+            stdin?.writeBytes(seq); stdin?.flush()
+            append("→ [$label]\n")
+        } catch (e: Exception) {
+            append("❌ Arrow failed: ${e.message}\n")
+        }
+    }
+
+    // 🚀 Enter (just newline)
+    private fun sendEnter() {
+        try {
+            val now = System.currentTimeMillis()
+            val delay = (now - lastInputTime).coerceIn(300L, 2000L)
+            lastInputTime = now
+            inputLog.put(JSONObject().put("delay_ms", delay).put("input", "").put("is_enter", true))
+
+            if (!isRunning) {
+                append("→ [ENTER] (Process closed, saved for Boost)\n")
+                return
+            }
+            stdin?.writeBytes("\n"); stdin?.flush()
+            append("→ [ENTER]\n")
+        } catch (e: Exception) {
+            append("❌ Enter failed: ${e.message}\n")
         }
     }
 
@@ -6970,6 +7085,12 @@ if [ -f "my-release-key.jks" ]; then
     fi
 fi
 
+# 🚀 Remove FLAG_SECURE — allow screenshots/screen recording
+sed -i '/window\.setFlags.*FLAG_SECURE/d' \
+    app/src/main/java/com/example/shtile/MainActivity.kt \
+    app/src/main/java/com/example/shtile/GucciVoiceActivity.kt \
+    app/src/main/java/com/example/shtile/LoginActivity.kt
+    
 gradle assembleRelease
 
 # 🚀 Release APK ko debug path par bhi copy karo taaki GitHub Actions upload kar sake
