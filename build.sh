@@ -844,8 +844,16 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
             android:textColor="@color/accent_green"
             android:textSize="16sp" android:textStyle="bold"
             android:fontFamily="sans-serif-black"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArrowMode"
+            android:layout_width="wrap_content" android:layout_height="32dp"
+            android:text="ARROW: N" android:textColor="#FFFFFF"
+            android:textSize="10sp" app:backgroundTint="#151A22"
+            app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp"
+            android:padding="8dp" android:minWidth="0dp"/>
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Auto-License " android:textColor="@color/text_secondary"
+            android:text="  Auto-License " android:textColor="@color/text_secondary"
             android:textSize="11sp"/>
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/swAutoLicense"
@@ -890,7 +898,7 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
         android:layout_marginBottom="6dp">
         <EditText android:id="@+id/etTerminalInput"
             android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
-            android:hint="Type response here (e.g. 7)…"
+            android:hint="Type response here…"
             android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary"
             android:background="@drawable/bg_box_dark"
             android:paddingStart="12dp" android:paddingEnd="12dp"
@@ -904,41 +912,41 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
             android:textStyle="bold" android:minWidth="80dp"/>
     </LinearLayout>
 
-    <!-- 🚀 ARROW KEYS ROW -->
+    <!-- 🚀 ARROW KEYS + ENTER ROW -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:layout_marginBottom="8dp">
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnArrowLeft"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp"
-            android:text="◀" android:textColor="#FFFFFF" android:textSize="16sp"
-            app:backgroundTint="#151A22" app:cornerRadius="8dp"
-            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
-            android:layout_marginEnd="4dp"/>
-        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnArrowUp"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp"
-            android:text="▲" android:textColor="#FFFFFF" android:textSize="16sp"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
+            android:text="▲" android:textColor="#FFFFFF" android:textSize="20sp"
             app:backgroundTint="#151A22" app:cornerRadius="8dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
             android:layout_marginEnd="4dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnArrowDown"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp"
-            android:text="▼" android:textColor="#FFFFFF" android:textSize="16sp"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
+            android:text="▼" android:textColor="#FFFFFF" android:textSize="20sp"
+            app:backgroundTint="#151A22" app:cornerRadius="8dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
+            android:layout_marginEnd="4dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArrowLeft"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
+            android:text="◀" android:textColor="#FFFFFF" android:textSize="20sp"
             app:backgroundTint="#151A22" app:cornerRadius="8dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
             android:layout_marginEnd="4dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnArrowRight"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp"
-            android:text="▶" android:textColor="#FFFFFF" android:textSize="16sp"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
+            android:text="▶" android:textColor="#FFFFFF" android:textSize="20sp"
             app:backgroundTint="#151A22" app:cornerRadius="8dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
             android:layout_marginEnd="4dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEnter"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp"
-            android:text="⏎" android:textColor="#000000" android:textSize="16sp"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
+            android:text="⏎" android:textColor="#000000" android:textSize="20sp"
             app:backgroundTint="@color/accent_green" app:cornerRadius="8dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"/>
     </LinearLayout>
@@ -2267,7 +2275,6 @@ class RunnerService : Service() {
                 val assetName = if (isBrutal) "sys_2.bin" else "sys_1.bin"
                 val execName = if (isBrutal) "sys_brutal" else "sys_core"
 
-                // 🚀 Download from server (cached after first time)
                 val decBytes = RemoteAssetHelper.getBytes(this, assetName) 
                     ?: throw Exception("Download failed: $assetName")
                 val tempFile = File(cacheDir, execName)
@@ -2289,6 +2296,7 @@ class RunnerService : Service() {
 
                 val savedCfg = p.getString("terminal_config_json", "")
                 val autoLicOn = p.getBoolean("terminal_auto_license", true)
+                val arrowMode = p.getInt("arrow_mode", 0)
 
                 val inputCmd: String = if (isBrutal) {
                     "(echo 2; sleep 5; echo ${p.getString("brutal_option", "7")}; sleep 2)"
@@ -2309,8 +2317,21 @@ class RunnerService : Service() {
                             val isEnter = o.optBoolean("is_enter", false)
                             
                             if (isArrow) {
-                                val escaped = inp.replace("\u001b", "\\033")
-                                sb.append("sleep $sec; printf '$escaped'; ")
+                                // Convert for chosen arrow mode
+                                val toSend = when (arrowMode) {
+                                    1 -> inp.replace("\u001b[", "\u001bO")
+                                    2 -> {
+                                        // Both: send normal, then app
+                                        val normal = inp.replace("\u001b", "\\033")
+                                        val app = inp.replace("\u001b[", "\\033O")
+                                        sb.append("sleep $sec; printf '$normal'; sleep 0.06; printf '$app'; ")
+                                        continue
+                                    }
+                                    else -> inp.replace("\u001b", "\\033")
+                                }
+                                if (arrowMode != 2) {
+                                    sb.append("sleep $sec; printf '$toSend'; ")
+                                }
                             } else if (isEnter) {
                                 sb.append("sleep $sec; printf '\\n'; ")
                             } else {
@@ -2333,6 +2354,7 @@ class RunnerService : Service() {
                     chmod 777 '$destPath'
                     rm -f ${tempFile.absolutePath}
                     cd '$randDir'
+                    export TERM=xterm-256color COLUMNS=80 LINES=24
                     $inputCmd | ./$execName
                     cd /
                     rm -rf '$randDir'
@@ -6378,6 +6400,7 @@ class CoreTerminalActivity : AppCompatActivity() {
     private var inputLog = JSONArray()
     private var lastInputTime = 0L
     @Volatile private var isRunning = false
+    private var arrowMode = 0  // 0=Normal, 1=Application, 2=Both
 
     private lateinit var tvOutput: TextView
     private lateinit var tvLastSelection: TextView
@@ -6387,6 +6410,7 @@ class CoreTerminalActivity : AppCompatActivity() {
     private lateinit var btnSaveConfig: MaterialButton
     private lateinit var btnStop: MaterialButton
     private lateinit var swAutoLicense: MaterialSwitch
+    private lateinit var btnArrowMode: MaterialButton
 
     private val prefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
     private val ui = Handler(Looper.getMainLooper())
@@ -6398,7 +6422,6 @@ class CoreTerminalActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 🚀 FLAG_SECURE REMOVED — screenshot/recording allowed now
         setContentView(R.layout.activity_core_terminal)
 
         tvOutput         = findViewById(R.id.tvTerminalOutput)
@@ -6409,7 +6432,9 @@ class CoreTerminalActivity : AppCompatActivity() {
         btnSaveConfig    = findViewById(R.id.btnTerminalSaveConfig)
         btnStop          = findViewById(R.id.btnTerminalStop)
         swAutoLicense    = findViewById(R.id.swAutoLicense)
+        btnArrowMode     = findViewById(R.id.btnArrowMode)
 
+        arrowMode = prefs.getInt("arrow_mode", 0)
         swAutoLicense.isChecked = true
 
         val savedDriver = prefs.getString("brutal_option", "").orEmpty()
@@ -6423,14 +6448,39 @@ class CoreTerminalActivity : AppCompatActivity() {
         btnStop.setOnClickListener { stopProcess() }
         etInput.setOnEditorActionListener { _, _, _ -> sendInput(); true }
 
-        // 🚀 NEW: Arrow keys + Enter
-        findViewById<MaterialButton>(R.id.btnArrowLeft).setOnClickListener { sendArrow("\u001b[D", "← Left") }
+        // Arrow mode toggle
+        btnArrowMode.setOnClickListener {
+            arrowMode = (arrowMode + 1) % 3
+            prefs.edit().putInt("arrow_mode", arrowMode).apply()
+            val modeName = when (arrowMode) {
+                0 -> "Normal (\\x1b[A)"
+                1 -> "Application (\\x1bOA)"
+                2 -> "Both"
+                else -> "Normal"
+            }
+            Toast.makeText(this, "Arrow mode: $modeName", Toast.LENGTH_SHORT).show()
+            updateArrowModeButton()
+        }
+        updateArrowModeButton()
+
+        // Arrow keys (Up/Down/Left/Right) + Enter
         findViewById<MaterialButton>(R.id.btnArrowUp).setOnClickListener { sendArrow("\u001b[A", "↑ Up") }
         findViewById<MaterialButton>(R.id.btnArrowDown).setOnClickListener { sendArrow("\u001b[B", "↓ Down") }
+        findViewById<MaterialButton>(R.id.btnArrowLeft).setOnClickListener { sendArrow("\u001b[D", "← Left") }
         findViewById<MaterialButton>(R.id.btnArrowRight).setOnClickListener { sendArrow("\u001b[C", "→ Right") }
         findViewById<MaterialButton>(R.id.btnEnter).setOnClickListener { sendEnter() }
 
         startProcess()
+    }
+
+    private fun updateArrowModeButton() {
+        val label = when (arrowMode) {
+            0 -> "ARROW: N"
+            1 -> "ARROW: A"
+            2 -> "ARROW: B"
+            else -> "ARROW: N"
+        }
+        btnArrowMode.text = label
     }
 
     private fun append(text: String) {
@@ -6449,8 +6499,7 @@ class CoreTerminalActivity : AppCompatActivity() {
 
         Thread {
             try {
-                // 🚀 Download from server (cached after first time)
-                val dec = RemoteAssetHelper.getBytes(this, "sys_1.bin") 
+                val dec = RemoteAssetHelper.getBytes(this, "sys_1.bin")
                     ?: throw Exception("Download failed: sys_1.bin")
                 val cacheFile = File(cacheDir, "Gucci_core")
                 cacheFile.writeBytes(dec)
@@ -6462,8 +6511,11 @@ class CoreTerminalActivity : AppCompatActivity() {
                     .start().waitFor()
                 cacheFile.delete()
 
-                val p = ProcessBuilder("su", "-c",
-                    "cd '$randDir' && exec ./sys_core")
+                // 🚀 CRITICAL: Set TERM/COLUMNS/LINES env vars so TUI menus render properly
+                val startCmd = "cd '$randDir' && " +
+                        "export TERM=xterm-256color COLUMNS=80 LINES=24 LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 HOME=/data/local/tmp && " +
+                        "exec ./sys_core"
+                val p = ProcessBuilder("su", "-c", startCmd)
                     .redirectErrorStream(true)
                     .start()
                 process = p
@@ -6522,7 +6574,7 @@ class CoreTerminalActivity : AppCompatActivity() {
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", text))
 
             if (!isRunning) {
-                append("→ [RECORDED] $text (Process closed, but saved for Boost)\n")
+                append("→ [RECORDED] $text (Process closed, saved for Boost)\n")
                 etInput.setText("")
                 return
             }
@@ -6547,11 +6599,11 @@ class CoreTerminalActivity : AppCompatActivity() {
         }
     }
 
-    // 🚀 Arrow key send (no newline — raw escape sequence)
+    // 🚀 Arrow key send with mode support
     private fun sendArrow(seq: String, label: String) {
         try {
             val now = System.currentTimeMillis()
-            val delay = (now - lastInputTime).coerceIn(300L, 2000L)
+            val delay = (now - lastInputTime).coerceIn(250L, 2000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", seq).put("is_arrow", true))
 
@@ -6559,18 +6611,38 @@ class CoreTerminalActivity : AppCompatActivity() {
                 append("→ [$label] (Process closed, saved for Boost)\n")
                 return
             }
-            stdin?.writeBytes(seq); stdin?.flush()
-            append("→ [$label]\n")
+
+            when (arrowMode) {
+                1 -> {
+                    // Application mode: \x1bOA
+                    val appSeq = seq.replace("\u001b[", "\u001bO")
+                    stdin?.writeBytes(appSeq); stdin?.flush()
+                    append("→ [$label app]\n")
+                }
+                2 -> {
+                    // Both modes with 60ms gap
+                    stdin?.writeBytes(seq); stdin?.flush()
+                    Thread.sleep(60)
+                    val appSeq = seq.replace("\u001b[", "\u001bO")
+                    stdin?.writeBytes(appSeq); stdin?.flush()
+                    append("→ [$label both]\n")
+                }
+                else -> {
+                    // Normal mode: \x1b[A
+                    stdin?.writeBytes(seq); stdin?.flush()
+                    append("→ [$label]\n")
+                }
+            }
         } catch (e: Exception) {
             append("❌ Arrow failed: ${e.message}\n")
         }
     }
 
-    // 🚀 Enter (just newline)
+    // Enter (just newline)
     private fun sendEnter() {
         try {
             val now = System.currentTimeMillis()
-            val delay = (now - lastInputTime).coerceIn(300L, 2000L)
+            val delay = (now - lastInputTime).coerceIn(250L, 2000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", "").put("is_enter", true))
 
