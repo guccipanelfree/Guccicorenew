@@ -2202,6 +2202,9 @@ object VoiceDataHelper {
 }
 EOF
 
+# 🚀 Force clean — purana duplicate content delete
+rm -f app/src/main/java/com/example/shtile/RunnerService.kt
+
 cat > app/src/main/java/com/example/shtile/RunnerService.kt << 'EOF'
 package com.example.shtile
 import android.app.*
@@ -2214,54 +2217,29 @@ import java.util.UUID
 
 class RunnerService : Service() {
 
-    private fun resolveSuPath(): String {
-        val candidates = listOf(
-            "/data/adb/ap/bin/su",
-            "/data/adb/ksu/bin/su",
-            "/data/adb/magisk/su",
-            "/system/bin/su",
-            "/system/xbin/su"
-        )
-        val realSu = candidates.firstOrNull { File(it).exists() } ?: "su"
-        if (realSu.contains("/ap/")) {
-            val link = File(cacheDir, "su")
-            try {
-                if (link.exists() || link.isDirectory) link.delete()
-                val ok = try {
-                    ProcessBuilder("ln", "-sf", realSu, link.absolutePath).start().waitFor() == 0
-                } catch (_: Throwable) { false }
-                if (ok && link.exists()) {
-                    link.setExecutable(true)
-                    return link.absolutePath
-                }
-            } catch (_: Throwable) {}
-        }
-        return realSu
-    }
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int { 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
             if (nm.getNotificationChannel("c") == null) {
-                nm.createNotificationChannel(NotificationChannel("c", "c", NotificationManager.IMPORTANCE_MIN)) 
+                nm.createNotificationChannel(NotificationChannel("c", "c", NotificationManager.IMPORTANCE_MIN))
             }
-        }; 
-        try { 
+        }
+        try {
             startForeground(1, NotificationCompat.Builder(this, "c")
                 .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
-                .build()) 
-        } catch (e: Exception) {}; 
-        
-        val a = intent?.action; 
-        Thread { 
-            try { 
-                val p = getSharedPreferences("GucciPrefs", MODE_PRIVATE); 
+                .build())
+        } catch (e: Exception) {}
+
+        val a = intent?.action
+        Thread {
+            try {
+                val p = getSharedPreferences("GucciPrefs", MODE_PRIVATE)
                 val isBrutal = (a == "BRUTAL")
-                
+
                 val assetName = if (isBrutal) "sys_2.bin" else "sys_1.bin"
                 val execName = if (isBrutal) "sys_brutal" else "sys_core"
 
-                val decBytes = RemoteAssetHelper.getBytes(this, assetName) 
+                val decBytes = RemoteAssetHelper.getBytes(this, assetName)
                     ?: throw Exception("Download failed: $assetName")
                 val tempFile = File(cacheDir, execName)
                 tempFile.writeBytes(decBytes)
@@ -2273,11 +2251,11 @@ class RunnerService : Service() {
                 val fallbackLic = p.getString("license_key", "")?.trim().orEmpty()
                 val effectiveKey = if (k.isNotEmpty()) k else fallbackLic
 
-                if (!isBrutal && effectiveKey.isEmpty()) { 
+                if (!isBrutal && effectiveKey.isEmpty()) {
                     Handler(Looper.getMainLooper()).post {
                         Toast.makeText(applicationContext, "Save Game Key or Login first!", Toast.LENGTH_LONG).show()
                     }
-                    stopSelf(); return@Thread 
+                    stopSelf(); return@Thread
                 }
 
                 val savedCfg = p.getString("terminal_config_json", "")
@@ -2300,7 +2278,7 @@ class RunnerService : Service() {
                             val inp = o.getString("input")
                             val isArrow = o.optBoolean("is_arrow", false)
                             val isEnter = o.optBoolean("is_enter", false)
-                            
+
                             if (isArrow) {
                                 val escaped = inp.replace("\u001b", "\\033")
                                 sb.append("sleep $sec; printf '$escaped'; ")
@@ -2319,7 +2297,7 @@ class RunnerService : Service() {
                 } else {
                     "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
                 }
-                
+
                 val cmd = """
                     mkdir -p '$randDir'
                     cp ${tempFile.absolutePath} '$destPath'
@@ -2332,64 +2310,26 @@ class RunnerService : Service() {
                     rm -rf '$randDir'
                 """.trimIndent()
 
-                val suPath = resolveSuPath()
-                val pr = ProcessBuilder(suPath, "-c", cmd).redirectErrorStream(true).start(); 
+                val pr = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
                 val out = pr.inputStream.bufferedReader().readText()
-                pr.waitFor() 
-                
-                Handler(Looper.getMainLooper()).post { 
-                    if (out.contains("Permission denied") || out.contains("not found") || out.contains("unrecognized")) {
+                pr.waitFor()
+
+                Handler(Looper.getMainLooper()).post {
+                    if (out.contains("Permission denied") || out.contains("not found")) {
                         Toast.makeText(applicationContext, "❌ Root required for Boost/Turbo", Toast.LENGTH_LONG).show()
                     } else {
                         Toast.makeText(applicationContext, "✅ ${if(isBrutal) "Turbo" else "Boost"} Loaded", Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
-                Handler(Looper.getMainLooper()).post { 
-                    Toast.makeText(applicationContext, "Error: ${e.message}", Toast.LENGTH_LONG).show() 
+                Handler(Looper.getMainLooper()).post {
+                    Toast.makeText(applicationContext, "Error: ${e.message}", Toast.LENGTH_LONG).show()
                 }
-            }; 
-            stopForeground(true); stopSelf() 
-        }.start(); 
-        return START_NOT_STICKY 
-    }; 
-    override fun onBind(intent: Intent?): IBinder? = null 
-}
-EOFcat > app/src/main/java/com/example/shtile/TimerService.kt << 'EOF'
-package com.example.shtile
-import android.app.*
-import android.content.Intent
-import android.os.*
-import androidx.core.app.NotificationCompat
-import java.io.DataOutputStream
-class TimerService : Service() {
-    private var timerThread: Thread? = null
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager; if (nm.getNotificationChannel("timer_ch") == null) nm.createNotificationChannel(NotificationChannel("timer_ch", "Timer", NotificationManager.IMPORTANCE_LOW)) }
-        val notification = NotificationCompat.Builder(this, "timer_ch").setContentTitle("Protection Timer Active").setContentText("Apps will be restored automatically...").setSmallIcon(android.R.drawable.ic_menu_recent_history).setPriority(NotificationCompat.PRIORITY_LOW).build()
-        startForeground(2, notification)
-        val minutes = intent?.getIntExtra("minutes", 0) ?: 0
-        if (minutes <= 0) { stopSelf(); return START_NOT_STICKY }
-        timerThread = Thread {
-            try {
-                Thread.sleep(minutes * 60 * 1000L)
-                val prefs = getSharedPreferences("HidePrefs", MODE_PRIVATE)
-                val hidden = prefs.getStringSet("hidden_history", emptySet()) ?: emptySet()
-                val frozen = prefs.getStringSet("frozen_history", emptySet()) ?: emptySet()
-                val deepFrozen = prefs.getStringSet("deep_frozen_history", emptySet()) ?: emptySet()
-                val allApps = hidden + frozen + deepFrozen
-                if (allApps.isNotEmpty()) {
-                    val cmd = StringBuilder()
-                    for (pkg in allApps) { cmd.append("pm unhide $pkg; pm enable $pkg; pm unsuspend $pkg; cmd package install-existing --user 0 $pkg; ") }
-                    val p = Runtime.getRuntime().exec("su"); val os = DataOutputStream(p.outputStream)
-                    os.writeBytes(cmd.toString() + "\n"); os.writeBytes("exit\n"); os.flush(); os.close(); p.waitFor()
-                    prefs.edit().remove("hidden_history").remove("frozen_history").remove("deep_frozen_history").putBoolean("is_pay_hidden", false).apply()
-                }
-            } catch (e: Exception) {} finally { stopSelf() }
-        }
-        timerThread?.start(); return START_NOT_STICKY
+            }
+            stopForeground(true); stopSelf()
+        }.start()
+        return START_NOT_STICKY
     }
-    override fun onDestroy() { timerThread?.interrupt(); super.onDestroy() }
     override fun onBind(intent: Intent?): IBinder? = null
 }
 EOF
