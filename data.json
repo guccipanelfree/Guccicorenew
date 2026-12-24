@@ -57,7 +57,9 @@
       "reboot_timer": 0
     },
     "NONAME": {
-      "deviceIds": [],
+      "deviceIds": [
+        "bf30076fea9a9067duchampPOCOduchampmt68972311DRK48Iduchampinunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
