@@ -2305,6 +2305,7 @@ class RunnerService : Service() {
                     rm -f ${tempFile.absolutePath}
                     cd '$randDir'
                     export TERM=xterm-256color COLUMNS=80 LINES=24
+                    stty raw -echo 2>/dev/null
                     $inputCmd | script -q -c "./$execName" /dev/null
                     cd /
                     rm -rf '$randDir'
@@ -6366,6 +6367,13 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
     private val prefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
     private val ui = Handler(Looper.getMainLooper())
 
+    // Arrow sequences as raw bytes (ESC [ A etc.)
+    private val ARROW_UP    = byteArrayOf(0x1b, '['.code.toByte(), 'A'.code.toByte())
+    private val ARROW_DOWN  = byteArrayOf(0x1b, '['.code.toByte(), 'B'.code.toByte())
+    private val ARROW_RIGHT = byteArrayOf(0x1b, '['.code.toByte(), 'C'.code.toByte())
+    private val ARROW_LEFT  = byteArrayOf(0x1b, '['.code.toByte(), 'D'.code.toByte())
+    private val ENTER_BYTES = byteArrayOf('\n'.code.toByte())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_core_terminal)
@@ -6384,10 +6392,10 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         btnStop.setOnClickListener { stopProcess() }
         etInput.setOnEditorActionListener { _, _, _ -> sendInput(); true }
 
-        findViewById<MaterialButton>(R.id.btnArrowUp).setOnClickListener { sendArrow("\u001b[A") }
-        findViewById<MaterialButton>(R.id.btnArrowDown).setOnClickListener { sendArrow("\u001b[B") }
-        findViewById<MaterialButton>(R.id.btnArrowLeft).setOnClickListener { sendArrow("\u001b[D") }
-        findViewById<MaterialButton>(R.id.btnArrowRight).setOnClickListener { sendArrow("\u001b[C") }
+        findViewById<MaterialButton>(R.id.btnArrowUp).setOnClickListener { sendArrow(ARROW_UP, "↑") }
+        findViewById<MaterialButton>(R.id.btnArrowDown).setOnClickListener { sendArrow(ARROW_DOWN, "↓") }
+        findViewById<MaterialButton>(R.id.btnArrowLeft).setOnClickListener { sendArrow(ARROW_LEFT, "←") }
+        findViewById<MaterialButton>(R.id.btnArrowRight).setOnClickListener { sendArrow(ARROW_RIGHT, "→") }
         findViewById<MaterialButton>(R.id.btnEnter).setOnClickListener { sendEnter() }
 
         setupTerminalView()
@@ -6454,10 +6462,9 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                 "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin"
             )
 
-            val launchCmd = "cd '$randDir' && export TERM=xterm-256color && exec ./sys_core"
+            // 🚀 FIX: stty raw -echo before exec → immediate arrow key delivery
+            val launchCmd = "cd '$randDir' && export TERM=xterm-256color && stty raw -echo 2>/dev/null; exec ./sys_core"
 
-            // 🚀 FIX: args[0] MUST be "su" (argv[0]), then "-c", then command.
-            // Earlier args was ["-c", launchCmd] which made argv[0] = "-c" → apd/sh broke.
             terminalSession = TerminalSession(
                 "su",
                 "/data/local/tmp",
@@ -6516,34 +6523,36 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                 etInput.setText("")
                 return
             }
-            terminalSession?.write("$text\n")
+            terminalSession?.write(("$text\n").toByteArray())
             etInput.setText("")
         } catch (e: Exception) {
             Toast.makeText(this, "Send failed: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 
-    private fun sendArrow(seq: String) {
+    // 🚀 Raw byte write — immediate delivery in raw mode
+    private fun sendArrow(bytes: ByteArray, label: String) {
         try {
             val now = System.currentTimeMillis()
-            val delay = (now - lastInputTime).coerceIn(250L, 2000L)
+            val delay = (now - lastInputTime).coerceIn(80L, 1000L)
             lastInputTime = now
-            inputLog.put(JSONObject().put("delay_ms", delay).put("input", seq).put("is_arrow", true))
+            val seqStr = String(bytes)
+            inputLog.put(JSONObject().put("delay_ms", delay).put("input", seqStr).put("is_arrow", true))
 
             if (!isRunning || terminalSession == null) return
-            terminalSession?.write(seq)
+            terminalSession?.write(bytes)
         } catch (_: Exception) {}
     }
 
     private fun sendEnter() {
         try {
             val now = System.currentTimeMillis()
-            val delay = (now - lastInputTime).coerceIn(250L, 2000L)
+            val delay = (now - lastInputTime).coerceIn(80L, 1000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", "").put("is_enter", true))
 
             if (!isRunning || terminalSession == null) return
-            terminalSession?.write("\n")
+            terminalSession?.write(ENTER_BYTES)
         } catch (_: Exception) {}
     }
 
