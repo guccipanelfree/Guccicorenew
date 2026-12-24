@@ -250,7 +250,7 @@
       "allowFloater": true,
       "allowGucciMods": true,
       "allowKernel": false,
-      "allowVoice": false,
+      "allowVoice": true,
       "reboot_now_time": 0,
       "reboot_timer": 0
     }
