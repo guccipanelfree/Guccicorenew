@@ -93,7 +93,9 @@
       "reboot_timer": 0
     },
     "ANUJ": {
-      "deviceIds": [],
+      "deviceIds": [
+        "470614e6ec5f2047k6835v264OnePlusOP68DDmt6835CPH2955CPH2955INunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
