@@ -134,13 +134,13 @@ android {
             signingConfig signingConfigs.release
         }
         debug {
-            minifyEnabled false // Debug mein off rakha hai taaki testing mein audio injection na toote
+            minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
         }
     }
-       androidResources {
+    androidResources {
         noCompress 'so', 'dex'
     }
     packagingOptions {
@@ -159,60 +159,38 @@ dependencies {
     implementation 'dev.rikka.shizuku:api:13.1.5'
     implementation 'dev.rikka.shizuku:provider:13.1.5'
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation 'com.github.megatronking.stringfog:xor:5.0.0' // StringFog
+    implementation 'com.github.megatronking.stringfog:xor:5.0.0'
+
+    // 🚀 Termux TerminalView (real PTY + ANSI terminal emulator)
+    implementation 'com.github.termux.termux-app:terminal-view:v0.118.1'
+    implementation 'com.github.termux.termux-app:terminal-emulator:v0.118.1'
 }
 EOF
 cat > app/proguard-rules.pro << 'EOF'
-# 🚀 Keep only reflection/manifest-required classes
+# 🚨 Keep critical classes
 -keep class com.example.shtile.ShellInjector { *; }
+-keep class com.example.shtile.AudioRouter { *; }
+-keep class com.example.shtile.SecurityUtils { *; }
 -keep class com.example.shtile.MainActivity { *; }
 -keep class com.example.shtile.LoginActivity { *; }
 -keep class com.example.shtile.CoreTerminalActivity { *; }
--keep class com.example.shtile.FloaterOverlayService { *; }
--keep class com.example.shtile.GucciModsOverlayService { *; }
--keep class com.example.shtile.TransparentActivity { *; }
--keep class com.example.shtile.TransparentModsActivity { *; }
--keep class com.example.shtile.GucciVoiceService { *; }
--keep class com.example.shtile.TransparentVoiceActivity { *; }
--keep class com.example.shtile.GucciVoiceActivity { *; }
--keep class com.example.shtile.TerminalActivity { *; }
--keep class com.example.shtile.HideAppsActivity { *; }
--keep class com.example.shtile.DriverLoaderActivity { *; }
--keep class com.example.shtile.ClearReportActivity { *; }
--keep class com.example.shtile.PackageReceiver { *; }
--keep class com.example.shtile.SafeTileService { *; }
--keep class com.example.shtile.BrutalTileService { *; }
--keep class com.example.shtile.FocusTileService { *; }
--keep class com.example.shtile.PayTileService { *; }
--keep class com.example.shtile.FloaterTileService { *; }
--keep class com.example.shtile.GucciModsTileService { *; }
--keep class com.example.shtile.GucciVoicesTileService { *; }
--keep class com.example.shtile.RunnerService { *; }
--keep class com.example.shtile.RebootService { *; }
--keep class com.example.shtile.TimerService { *; }
+-keep class com.example.shtile.PasteEngine { *; }
+-keep class com.example.shtile.RemoteAssetHelper { *; }
 
 # Shizuku
 -keep class rikka.shizuku.** { *; }
 -dontwarn rikka.shizuku.**
 
-# Keep Kotlin metadata? Remove for harder reverse
--dontwarn kotlin.**
--dontwarn kotlinx.**
+# 🚀 Termux TerminalView + TerminalSession (essential — native JNI + reflection)
+-keep class com.termux.terminal.** { *; }
+-keep class com.termux.view.** { *; }
+-keep class com.termux.shared.** { *; }
+-dontwarn com.termux.**
 
-# Obfuscation aggressive
--repackageclasses 'a'
--allowaccessmodification
--renamesourcefileattribute Source
--keepattributes Signature, InnerClasses, EnclosingMethod
-
-# 🚀 Strip all Log calls in release
--assumenosideeffects class android.util.Log {
-    public static int v(...);
-    public static int d(...);
-    public static int i(...);
-    public static int w(...);
-    public static int e(...);
-    public static int wtf(...);
+# Standard Android
+-keepattributes *Annotation*
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
 }
 EOF
 cat > app/src/main/AndroidManifest.xml << 'EOF'
@@ -844,16 +822,8 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
             android:textColor="@color/accent_green"
             android:textSize="16sp" android:textStyle="bold"
             android:fontFamily="sans-serif-black"/>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnArrowMode"
-            android:layout_width="wrap_content" android:layout_height="32dp"
-            android:text="ARROW: N" android:textColor="#FFFFFF"
-            android:textSize="10sp" app:backgroundTint="#151A22"
-            app:cornerRadius="6dp"
-            android:insetTop="0dp" android:insetBottom="0dp"
-            android:padding="8dp" android:minWidth="0dp"/>
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="  Auto-License " android:textColor="@color/text_secondary"
+            android:text="Auto-License " android:textColor="@color/text_secondary"
             android:textSize="11sp"/>
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/swAutoLicense"
@@ -861,35 +831,19 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
             android:checked="true"/>
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/tvLastSelection"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text=""
-        android:textColor="#FFD700"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:background="@drawable/bg_box_dark"
-        android:padding="8dp"
-        android:layout_marginBottom="8dp"
-        android:visibility="gone"/>
-
+    <!-- 🚀 REAL TERMINAL VIEW (renders ANSI/TUI properly like Termux) -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1"
-        app:cardBackgroundColor="#0A0F16" app:cardCornerRadius="12dp"
-        app:strokeColor="#1F2633" app:strokeWidth="1dp"
+        app:cardBackgroundColor="#000000"
+        app:cardCornerRadius="12dp"
+        app:strokeColor="#1F2633"
+        app:strokeWidth="1dp"
         android:layout_marginBottom="8dp">
-        <ScrollView android:id="@+id/scrollTerminal"
-            android:layout_width="match_parent" android:layout_height="match_parent"
-            android:padding="10dp" android:scrollbars="vertical">
-            <TextView android:id="@+id/tvTerminalOutput"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:textColor="#00FF88" android:fontFamily="monospace"
-                android:textSize="12sp" android:textIsSelectable="true"
-                android:text="Initializing...\n"/>
-        </ScrollView>
+        <com.termux.view.TerminalView
+            android:id="@+id/terminalView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
     </com.google.android.material.card.MaterialCardView>
 
     <!-- INPUT ROW -->
@@ -912,7 +866,7 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
             android:textStyle="bold" android:minWidth="80dp"/>
     </LinearLayout>
 
-    <!-- 🚀 ARROW KEYS + ENTER ROW -->
+    <!-- ARROW KEYS + ENTER ROW -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:layout_marginBottom="8dp">
         <com.google.android.material.button.MaterialButton
@@ -2296,8 +2250,8 @@ class RunnerService : Service() {
 
                 val savedCfg = p.getString("terminal_config_json", "")
                 val autoLicOn = p.getBoolean("terminal_auto_license", true)
-                val arrowMode = p.getInt("arrow_mode", 0)
 
+                // Build piped input for script -qc (PTY mode)
                 val inputCmd: String = if (isBrutal) {
                     "(echo 2; sleep 5; echo ${p.getString("brutal_option", "7")}; sleep 2)"
                 } else if (!savedCfg.isNullOrEmpty()) {
@@ -2317,21 +2271,9 @@ class RunnerService : Service() {
                             val isEnter = o.optBoolean("is_enter", false)
                             
                             if (isArrow) {
-                                // Convert for chosen arrow mode
-                                val toSend = when (arrowMode) {
-                                    1 -> inp.replace("\u001b[", "\u001bO")
-                                    2 -> {
-                                        // Both: send normal, then app
-                                        val normal = inp.replace("\u001b", "\\033")
-                                        val app = inp.replace("\u001b[", "\\033O")
-                                        sb.append("sleep $sec; printf '$normal'; sleep 0.06; printf '$app'; ")
-                                        continue
-                                    }
-                                    else -> inp.replace("\u001b", "\\033")
-                                }
-                                if (arrowMode != 2) {
-                                    sb.append("sleep $sec; printf '$toSend'; ")
-                                }
+                                // Send raw escape sequence directly to PTY
+                                val escaped = inp.replace("\u001b", "\\033")
+                                sb.append("sleep $sec; printf '$escaped'; ")
                             } else if (isEnter) {
                                 sb.append("sleep $sec; printf '\\n'; ")
                             } else {
@@ -2348,6 +2290,7 @@ class RunnerService : Service() {
                     "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
                 }
                 
+                // 🚀 CRITICAL: use script -qc for PTY so sys_core enters TUI/arrow mode
                 val cmd = """
                     mkdir -p '$randDir'
                     cp ${tempFile.absolutePath} '$destPath'
@@ -2355,7 +2298,7 @@ class RunnerService : Service() {
                     rm -f ${tempFile.absolutePath}
                     cd '$randDir'
                     export TERM=xterm-256color COLUMNS=80 LINES=24
-                    $inputCmd | ./$execName
+                    $inputCmd | script -q -c "./$execName" /dev/null
                     cd /
                     rm -rf '$randDir'
                 """.trimIndent()
@@ -6376,41 +6319,40 @@ EOF
 cat > app/src/main/java/com/example/shtile/CoreTerminalActivity.kt << 'EOF'
 package com.example.shtile
 
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.EditText
-import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.termux.terminal.TerminalColors
+import com.termux.terminal.TerminalSession
+import com.termux.terminal.TerminalSessionClient
+import com.termux.view.TerminalView
+import com.termux.view.TerminalViewClient
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.DataOutputStream
 import java.io.File
 import java.util.UUID
 
-class CoreTerminalActivity : AppCompatActivity() {
+class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
-    private var process: Process? = null
-    private var stdin: DataOutputStream? = null
-    private var inputLog = JSONArray()
-    private var lastInputTime = 0L
-    @Volatile private var isRunning = false
-    private var arrowMode = 0  // 0=Normal, 1=Application, 2=Both
-
-    private lateinit var tvOutput: TextView
-    private lateinit var tvLastSelection: TextView
+    private var terminalSession: TerminalSession? = null
+    private lateinit var terminalView: TerminalView
     private lateinit var etInput: EditText
-    private lateinit var scroll: ScrollView
     private lateinit var btnSend: MaterialButton
     private lateinit var btnSaveConfig: MaterialButton
     private lateinit var btnStop: MaterialButton
     private lateinit var swAutoLicense: MaterialSwitch
-    private lateinit var btnArrowMode: MaterialButton
+
+    private var inputLog = JSONArray()
+    private var lastInputTime = 0L
+    @Volatile private var isRunning = false
 
     private val prefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
     private val ui = Handler(Looper.getMainLooper())
@@ -6424,144 +6366,141 @@ class CoreTerminalActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_core_terminal)
 
-        tvOutput         = findViewById(R.id.tvTerminalOutput)
-        tvLastSelection  = findViewById(R.id.tvLastSelection)
-        etInput          = findViewById(R.id.etTerminalInput)
-        scroll           = findViewById(R.id.scrollTerminal)
-        btnSend          = findViewById(R.id.btnTerminalSend)
-        btnSaveConfig    = findViewById(R.id.btnTerminalSaveConfig)
-        btnStop          = findViewById(R.id.btnTerminalStop)
-        swAutoLicense    = findViewById(R.id.swAutoLicense)
-        btnArrowMode     = findViewById(R.id.btnArrowMode)
+        terminalView    = findViewById(R.id.terminalView)
+        etInput         = findViewById(R.id.etTerminalInput)
+        btnSend         = findViewById(R.id.btnTerminalSend)
+        btnSaveConfig   = findViewById(R.id.btnTerminalSaveConfig)
+        btnStop         = findViewById(R.id.btnTerminalStop)
+        swAutoLicense   = findViewById(R.id.swAutoLicense)
 
-        arrowMode = prefs.getInt("arrow_mode", 0)
         swAutoLicense.isChecked = true
-
-        val savedDriver = prefs.getString("brutal_option", "").orEmpty()
-        if (savedDriver.isNotEmpty() && driverMap.containsKey(savedDriver)) {
-            tvLastSelection.text = "🎯 Current Driver $savedDriver: ${driverMap[savedDriver]}"
-            tvLastSelection.visibility = View.VISIBLE
-        }
 
         btnSend.setOnClickListener { sendInput() }
         btnSaveConfig.setOnClickListener { saveConfig() }
         btnStop.setOnClickListener { stopProcess() }
         etInput.setOnEditorActionListener { _, _, _ -> sendInput(); true }
 
-        // Arrow mode toggle
-        btnArrowMode.setOnClickListener {
-            arrowMode = (arrowMode + 1) % 3
-            prefs.edit().putInt("arrow_mode", arrowMode).apply()
-            val modeName = when (arrowMode) {
-                0 -> "Normal (\\x1b[A)"
-                1 -> "Application (\\x1bOA)"
-                2 -> "Both"
-                else -> "Normal"
-            }
-            Toast.makeText(this, "Arrow mode: $modeName", Toast.LENGTH_SHORT).show()
-            updateArrowModeButton()
-        }
-        updateArrowModeButton()
-
-        // Arrow keys (Up/Down/Left/Right) + Enter
+        // Arrow buttons — write to PTY
         findViewById<MaterialButton>(R.id.btnArrowUp).setOnClickListener { sendArrow("\u001b[A", "↑ Up") }
         findViewById<MaterialButton>(R.id.btnArrowDown).setOnClickListener { sendArrow("\u001b[B", "↓ Down") }
         findViewById<MaterialButton>(R.id.btnArrowLeft).setOnClickListener { sendArrow("\u001b[D", "← Left") }
         findViewById<MaterialButton>(R.id.btnArrowRight).setOnClickListener { sendArrow("\u001b[C", "→ Right") }
         findViewById<MaterialButton>(R.id.btnEnter).setOnClickListener { sendEnter() }
 
-        startProcess()
+        setupTerminalView()
+        startTerminalSession()
     }
 
-    private fun updateArrowModeButton() {
-        val label = when (arrowMode) {
-            0 -> "ARROW: N"
-            1 -> "ARROW: A"
-            2 -> "ARROW: B"
-            else -> "ARROW: N"
+    private fun setupTerminalView() {
+        terminalView.apply {
+            setTextSize(12)
+            setTypeface(Typeface.MONOSPACE)
+            setBackgroundColor(Color.parseColor("#0A0F16"))
         }
-        btnArrowMode.text = label
+        try {
+            TerminalColors.COLOR_SCHEME.updateWithDefault()
+        } catch (_: Throwable) {}
     }
 
-    private fun append(text: String) {
-        ui.post {
-            tvOutput.append(text)
-            scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
-        }
-    }
-
-    private fun startProcess() {
-        append("🚀 Starting Gucci_core...\n")
+    private fun startTerminalSession() {
         isRunning = true
         btnSaveConfig.isEnabled = false
         lastInputTime = System.currentTimeMillis()
         inputLog = JSONArray()
 
-        Thread {
-            try {
-                val dec = RemoteAssetHelper.getBytes(this, "sys_1.bin")
-                    ?: throw Exception("Download failed: sys_1.bin")
-                val cacheFile = File(cacheDir, "Gucci_core")
-                cacheFile.writeBytes(dec)
+        try {
+            // 🚀 Copy sys_1.bin to /data/local/tmp as sys_core via su
+            val dec = RemoteAssetHelper.getBytes(this, "sys_1.bin") 
+                ?: throw Exception("Download failed: sys_1.bin")
+            val cacheFile = File(cacheDir, "sys_core_dl")
+            cacheFile.writeBytes(dec)
 
-                val randDir = "/data/local/tmp/.w_${UUID.randomUUID().toString().replace("-", "")}"
-                val destPath = "$randDir/sys_core"
-                ProcessBuilder("su", "-c",
-                    "mkdir -p '$randDir' && cp ${cacheFile.absolutePath} '$destPath' && chmod 777 '$destPath'")
-                    .start().waitFor()
-                cacheFile.delete()
+            val randDir = "/data/local/tmp/.w_${UUID.randomUUID().toString().replace("-", "")}"
+            val destPath = "$randDir/sys_core"
+            val prep = ProcessBuilder("su", "-c",
+                "mkdir -p '$randDir' && cp ${cacheFile.absolutePath} '$destPath' && chmod 777 '$destPath'")
+                .redirectErrorStream(true).start()
+            prep.waitFor()
+            cacheFile.delete()
 
-                // 🚀 CRITICAL: Set TERM/COLUMNS/LINES env vars so TUI menus render properly
-                val startCmd = "cd '$randDir' && " +
-                        "export TERM=xterm-256color COLUMNS=80 LINES=24 LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 HOME=/data/local/tmp && " +
-                        "exec ./sys_core"
-                val p = ProcessBuilder("su", "-c", startCmd)
-                    .redirectErrorStream(true)
-                    .start()
-                process = p
-                stdin = DataOutputStream(p.outputStream)
+            // 🚀 Start PTY session — su -c "cd ... && exec ./sys_core"
+            // isatty(stdin) = true → sys_core enters TUI (arrow) mode
+            val shellCmd = "cd '$randDir' && " +
+                    "export TERM=xterm-256color HOME=/data/local/tmp PATH=/system/bin:/system/xbin:/sbin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin && " +
+                    "exec ./sys_core"
 
-                if (swAutoLicense.isChecked) {
-                    val lic = prefs.getString("game_key", "").orEmpty()
-                        .ifEmpty { prefs.getString("license_key", "").orEmpty() }
-                    if (lic.isNotEmpty()) {
-                        append("🔑 Auto-filling license in 4s...\n")
-                        Thread.sleep(4000)
+            terminalSession = TerminalSession(
+                "su",
+                "/data/local/tmp",
+                arrayOf("-c", shellCmd),
+                null,
+                2000,
+                this,
+                null
+            )
+
+            terminalView.attachSession(terminalSession)
+            terminalView.setTerminalViewClient(object : TerminalViewClient {
+                override fun onScale(scale: Float) = scale
+                override fun onSingleTapUp(e: android.view.MotionEvent?) {}
+                override fun shouldBackButtonBeMappedToEscape() = false
+                override fun shouldEnforceCharBasedInput() = true
+                override fun shouldUseCtrlSpaceWorkaround() = false
+                override fun isTerminalViewSelected() = true
+                override fun copyModeChanged(copyMode: Boolean) {}
+                override fun onKeyDown(keyCode: Int, e: android.view.KeyEvent?, session: TerminalSession?) = false
+                override fun onKeyUp(keyCode: Int, e: android.view.KeyEvent?) = false
+                override fun onLongPress(event: android.view.MotionEvent?) = false
+                override fun readControlKey() = false
+                override fun readAltKey() = false
+                override fun readShiftKey() = false
+                override fun readFnKey() = false
+                override fun onCodePoint(codePoint: Int, ctrlDown: Boolean, session: TerminalSession?) = false
+                override fun onEmulatorSet() {}
+                override fun logError(tag: String?, message: String?, e: Throwable?) {}
+                override fun logWarn(tag: String?, message: String?) {}
+                override fun logInfo(tag: String?, message: String?) {}
+                override fun logDebug(tag: String?, message: String?) {}
+                override fun logStackTraceWithMessage(tag: String?, message: String?, e: Exception?) {}
+                override fun logStackTrace(tag: String?, e: Exception?) {}
+            })
+
+            // 🚀 Auto-license send after 4s
+            if (swAutoLicense.isChecked) {
+                val lic = prefs.getString("game_key", "").orEmpty()
+                    .ifEmpty { prefs.getString("license_key", "").orEmpty() }
+                if (lic.isNotEmpty()) {
+                    ui.postDelayed({
                         if (isRunning) {
-                            stdin?.writeBytes("$lic\n"); stdin?.flush()
-                            append("→ [AUTO-LICENSE] ${lic.take(6)}****\n")
+                            terminalSession?.write("$lic\n")
                         }
-                    } else {
-                        append("⚠️ No game_key/license_key saved — type manually\n")
-                    }
-                }
-
-                val reader = p.inputStream.bufferedReader()
-                val buf = CharArray(1024)
-                var n = reader.read(buf)
-                while (isRunning && n >= 0) {
-                    append(String(buf, 0, n))
-                    n = reader.read(buf)
-                }
-
-                val exit = try { p.waitFor() } catch (_: Exception) { -1 }
-                ui.post {
-                    append("\n\n[Process exited: $exit]\n💾 Tap SAVE CONFIG to enable Boost replay.\n")
-                    isRunning = false
-                    btnSaveConfig.isEnabled = true
-                }
-
-                try {
-                    ProcessBuilder("su", "-c", "rm -rf '$randDir'").start().waitFor()
-                } catch (_: Exception) {}
-            } catch (t: Throwable) {
-                ui.post {
-                    append("❌ Error: ${t.message}\n")
-                    isRunning = false
-                    btnSaveConfig.isEnabled = true
+                    }, 4000)
                 }
             }
-        }.start()
+
+            // Monitor session finish
+            Thread {
+                try {
+                    while (isRunning && terminalSession != null) {
+                        if (terminalSession?.isRunning == false) break
+                        Thread.sleep(500)
+                    }
+                } catch (_: Throwable) {}
+                ui.post {
+                    if (isRunning) {
+                        isRunning = false
+                        btnSaveConfig.isEnabled = true
+                    }
+                }
+                // Cleanup dir on exit
+                try { ProcessBuilder("su", "-c", "rm -rf '$randDir'").start().waitFor() } catch (_: Exception) {}
+            }.start()
+
+        } catch (t: Throwable) {
+            Toast.makeText(this, "❌ Terminal start failed: ${t.message}", Toast.LENGTH_LONG).show()
+            isRunning = false
+            btnSaveConfig.isEnabled = true
+        }
     }
 
     private fun sendInput() {
@@ -6573,33 +6512,19 @@ class CoreTerminalActivity : AppCompatActivity() {
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", text))
 
-            if (!isRunning) {
-                append("→ [RECORDED] $text (Process closed, saved for Boost)\n")
+            if (!isRunning || terminalSession == null) {
+                Toast.makeText(this, "Process not running", Toast.LENGTH_SHORT).show()
                 etInput.setText("")
                 return
             }
 
-            stdin?.writeBytes("$text\n"); stdin?.flush()
-            append("→ [YOU] $text\n")
-
-            val trimmed = text.trim()
-            if (driverMap.containsKey(trimmed)) {
-                val name = driverMap[trimmed]!!
-                ui.post {
-                    tvLastSelection.text = "🎯 Driver $trimmed: $name"
-                    tvLastSelection.visibility = View.VISIBLE
-                }
-                append("🎯 Selected: Driver $trimmed → $name\n")
-                prefs.edit().putString("brutal_option", trimmed).apply()
-            }
-
+            terminalSession?.write("$text\n")
             etInput.setText("")
         } catch (e: Exception) {
-            append("❌ Send failed: ${e.message}\n")
+            Toast.makeText(this, "Send failed: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 
-    // 🚀 Arrow key send with mode support
     private fun sendArrow(seq: String, label: String) {
         try {
             val now = System.currentTimeMillis()
@@ -6607,38 +6532,11 @@ class CoreTerminalActivity : AppCompatActivity() {
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", seq).put("is_arrow", true))
 
-            if (!isRunning) {
-                append("→ [$label] (Process closed, saved for Boost)\n")
-                return
-            }
-
-            when (arrowMode) {
-                1 -> {
-                    // Application mode: \x1bOA
-                    val appSeq = seq.replace("\u001b[", "\u001bO")
-                    stdin?.writeBytes(appSeq); stdin?.flush()
-                    append("→ [$label app]\n")
-                }
-                2 -> {
-                    // Both modes with 60ms gap
-                    stdin?.writeBytes(seq); stdin?.flush()
-                    Thread.sleep(60)
-                    val appSeq = seq.replace("\u001b[", "\u001bO")
-                    stdin?.writeBytes(appSeq); stdin?.flush()
-                    append("→ [$label both]\n")
-                }
-                else -> {
-                    // Normal mode: \x1b[A
-                    stdin?.writeBytes(seq); stdin?.flush()
-                    append("→ [$label]\n")
-                }
-            }
-        } catch (e: Exception) {
-            append("❌ Arrow failed: ${e.message}\n")
-        }
+            if (!isRunning || terminalSession == null) return
+            terminalSession?.write(seq)
+        } catch (_: Exception) {}
     }
 
-    // Enter (just newline)
     private fun sendEnter() {
         try {
             val now = System.currentTimeMillis()
@@ -6646,15 +6544,9 @@ class CoreTerminalActivity : AppCompatActivity() {
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", "").put("is_enter", true))
 
-            if (!isRunning) {
-                append("→ [ENTER] (Process closed, saved for Boost)\n")
-                return
-            }
-            stdin?.writeBytes("\n"); stdin?.flush()
-            append("→ [ENTER]\n")
-        } catch (e: Exception) {
-            append("❌ Enter failed: ${e.message}\n")
-        }
+            if (!isRunning || terminalSession == null) return
+            terminalSession?.write("\n")
+        } catch (_: Exception) {}
     }
 
     private fun saveConfig() {
@@ -6666,19 +6558,41 @@ class CoreTerminalActivity : AppCompatActivity() {
         Toast.makeText(this,
             "✅ Config saved (${inputLog.length()} steps). Boost Tile ready!",
             Toast.LENGTH_LONG).show()
-        append("\n💾 Saved ${inputLog.length()} steps → Boost replay ready\n")
     }
 
     private fun stopProcess() {
         isRunning = false
-        try { stdin?.close() } catch (_: Exception) {}
-        try { process?.destroy() } catch (_: Exception) {}
-        process = null; stdin = null
-        append("\n[Stopped by user]\n")
+        try { terminalSession?.finishIfRunning() } catch (_: Exception) {}
+        terminalSession = null
         btnSaveConfig.isEnabled = true
     }
 
-    override fun onDestroy() { stopProcess(); super.onDestroy() }
+    override fun onDestroy() {
+        stopProcess()
+        super.onDestroy()
+    }
+
+    // ==== TerminalSessionClient methods ====
+    override fun onTextChanged(changedSession: TerminalSession?) {}
+    override fun onTitleChanged(changedSession: TerminalSession?) {}
+    override fun onSessionFinished(finishedSession: TerminalSession?) {
+        ui.post {
+            isRunning = false
+            btnSaveConfig.isEnabled = true
+        }
+    }
+    override fun onCopyTextToClipboard(session: TerminalSession?, text: String?) {}
+    override fun onPasteTextFromClipboard(session: TerminalSession?) {}
+    override fun onBell(session: TerminalSession?) {}
+    override fun onColorsChanged(session: TerminalSession?) {}
+    override fun onTerminalCursorStateChange(state: Boolean) {}
+    override fun getTerminalCursorStyle(): Int = 0
+    override fun logError(tag: String?, message: String?, e: Throwable?) {}
+    override fun logWarn(tag: String?, message: String?) {}
+    override fun logInfo(tag: String?, message: String?) {}
+    override fun logDebug(tag: String?, message: String?) {}
+    override fun logStackTraceWithMessage(tag: String?, message: String?, e: Exception?) {}
+    override fun logStackTrace(tag: String?, e: Exception?) {}
 }
 EOF
 cat > app/src/main/java/com/example/shtile/GucciModsOverlayService.kt << 'EOF'
