@@ -6450,34 +6450,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         }
     }
 
-    // 🚀 Universal su resolver — creates a symlink named "su" so argv[0] basename is "su"
-    private fun resolveSuPath(): String {
-        val candidates = listOf(
-            "/data/adb/ap/bin/su",     // APatch (apd multicall)
-            "/data/adb/ksu/bin/su",    // KernelSU
-            "/data/adb/magisk/su",     // Magisk
-            "/system/bin/su",
-            "/system/xbin/su"
-        )
-        val realSu = candidates.firstOrNull { File(it).exists() } ?: "su"
-
-        // If APatch, create symlink in cache dir with basename "su"
-        if (realSu.contains("/ap/")) {
-            val link = File(cacheDir, "su")
-            try {
-                if (link.exists() || link.isDirectory) link.delete()
-                val ok = try {
-                    ProcessBuilder("ln", "-sf", realSu, link.absolutePath).start().waitFor() == 0
-                } catch (_: Throwable) { false }
-                if (ok && link.exists()) {
-                    link.setExecutable(true)
-                    return link.absolutePath
-                }
-            } catch (_: Throwable) {}
-        }
-        return realSu
-    }
-
     private fun startTerminalSession() {
         isRunning = true
         btnSaveConfig.isEnabled = false
@@ -6498,21 +6470,20 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             prep.waitFor()
             cacheFile.delete()
 
-            val suPath = resolveSuPath()
             val env = arrayOf(
                 "TERM=xterm-256color",
                 "HOME=/data/local/tmp",
                 "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin"
             )
 
-            // 🚀 NO exec -a (mksh doesn't support it).
-            // Use symlink suPath (basename "su") with -c launch command.
-            // APatch apd sees argv[0] basename "su" → enters root shell mode.
             val launchCmd = "cd '$randDir' && export TERM=xterm-256color && exec ./sys_core"
+
+            // 🚀 FIX: args[0] MUST be "su" (argv[0]), then "-c", then command.
+            // Earlier args was ["-c", launchCmd] which made argv[0] = "-c" → apd/sh broke.
             terminalSession = TerminalSession(
-                suPath,
+                "su",
                 "/data/local/tmp",
-                arrayOf("-c", launchCmd),
+                arrayOf("su", "-c", launchCmd),
                 env,
                 2000,
                 this
