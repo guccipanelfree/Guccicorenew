@@ -2298,6 +2298,8 @@ class RunnerService : Service() {
                     "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
                 }
 
+                // 🚀 CRITICAL: run `stty -icanon -echo min 1 time 0` INSIDE script's PTY
+                // This keeps `opost onlcr` intact (no staircase) while making arrows immediate
                 val cmd = """
                     mkdir -p '$randDir'
                     cp ${tempFile.absolutePath} '$destPath'
@@ -2305,8 +2307,7 @@ class RunnerService : Service() {
                     rm -f ${tempFile.absolutePath}
                     cd '$randDir'
                     export TERM=xterm-256color COLUMNS=80 LINES=24
-                    stty raw -echo 2>/dev/null
-                    $inputCmd | script -q -c "./$execName" /dev/null
+                    $inputCmd | script -q -c 'stty -icanon -echo min 1 time 0 2>/dev/null; exec ./$execName' /dev/null
                     cd /
                     rm -rf '$randDir'
                 """.trimIndent()
@@ -6385,7 +6386,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         btnStop.setOnClickListener { stopProcess() }
         etInput.setOnEditorActionListener { _, _, _ -> sendInput(); true }
 
-        // Arrow buttons — String escape sequences (TerminalSession.write expects String)
         findViewById<MaterialButton>(R.id.btnArrowUp).setOnClickListener { sendArrow("\u001b[A", "↑") }
         findViewById<MaterialButton>(R.id.btnArrowDown).setOnClickListener { sendArrow("\u001b[B", "↓") }
         findViewById<MaterialButton>(R.id.btnArrowLeft).setOnClickListener { sendArrow("\u001b[D", "←") }
@@ -6399,7 +6399,8 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
     private fun setupTerminalView() {
         terminalView?.apply {
             setBackgroundColor(Color.parseColor("#0A0F16"))
-            setTextSize((10 * resources.displayMetrics.scaledDensity).toInt())
+            // 🚀 Termux TerminalView expects pixels (density, not scaledDensity)
+            setTextSize((11 * resources.displayMetrics.density).toInt())
             setTypeface(Typeface.MONOSPACE)
 
             setTerminalViewClient(object : TerminalViewClient {
@@ -6456,13 +6457,11 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                 "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin"
             )
 
-            // 🚀 stty raw -echo → immediate arrow key delivery (no Enter-wait)
-            val launchCmd = "cd '$randDir' && export TERM=xterm-256color && stty raw -echo 2>/dev/null; exec ./sys_core"
-
+            // 🚀 Start interactive su shell (args[0] = "su" so APatch/Magisk/KSU enter su mode)
             terminalSession = TerminalSession(
                 "su",
                 "/data/local/tmp",
-                arrayOf("su", "-c", launchCmd),
+                arrayOf("su"),
                 env,
                 2000,
                 this
@@ -6470,13 +6469,22 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
             terminalView?.attachSession(terminalSession)
 
+            // 🚀 Wait 1.2s so TerminalView layout + PTY resize complete, then launch sys_core
+            // Use `stty -icanon -echo min 1 time 0` (cbreak) — immediate arrows + keeps onlcr (newlines)
+            ui.postDelayed({
+                if (isRunning && terminalSession != null) {
+                    val cmd = "cd '$randDir' && export TERM=xterm-256color && stty -icanon -echo min 1 time 0 2>/dev/null; exec ./sys_core\n"
+                    terminalSession?.write(cmd)
+                }
+            }, 1200)
+
             if (swAutoLicense.isChecked) {
                 val lic = prefs.getString("game_key", "").orEmpty()
                     .ifEmpty { prefs.getString("license_key", "").orEmpty() }
                 if (lic.isNotEmpty()) {
                     ui.postDelayed({
                         if (isRunning) terminalSession?.write("$lic\n")
-                    }, 6000)
+                    }, 6500)
                 }
             }
 
