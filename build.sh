@@ -6324,13 +6324,13 @@ import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.View
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
-import com.termux.terminal.TerminalColors
 import com.termux.terminal.TerminalSession
 import com.termux.terminal.TerminalSessionClient
 import com.termux.view.TerminalView
@@ -6343,7 +6343,7 @@ import java.util.UUID
 class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
     private var terminalSession: TerminalSession? = null
-    private lateinit var terminalView: TerminalView
+    private var terminalView: TerminalView? = null
     private lateinit var etInput: EditText
     private lateinit var btnSend: MaterialButton
     private lateinit var btnSaveConfig: MaterialButton
@@ -6357,21 +6357,16 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
     private val prefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
     private val ui = Handler(Looper.getMainLooper())
 
-    private val driverMap = linkedMapOf(
-        "1" to "QX1", "2" to "GT", "3" to "rt-dev", "4" to "rt-proc", "5" to "QX(2)",
-        "6" to "KPM", "7" to "DitPro KPM", "8" to "KMA KPM", "9" to "LDK KPM", "10" to "Paradise"
-    )
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_core_terminal)
 
-        terminalView    = findViewById(R.id.terminalView)
-        etInput         = findViewById(R.id.etTerminalInput)
-        btnSend         = findViewById(R.id.btnTerminalSend)
-        btnSaveConfig   = findViewById(R.id.btnTerminalSaveConfig)
-        btnStop         = findViewById(R.id.btnTerminalStop)
-        swAutoLicense   = findViewById(R.id.swAutoLicense)
+        terminalView     = findViewById(R.id.terminalView)
+        etInput          = findViewById(R.id.etTerminalInput)
+        btnSend          = findViewById(R.id.btnTerminalSend)
+        btnSaveConfig    = findViewById(R.id.btnTerminalSaveConfig)
+        btnStop          = findViewById(R.id.btnTerminalStop)
+        swAutoLicense    = findViewById(R.id.swAutoLicense)
 
         swAutoLicense.isChecked = true
 
@@ -6380,11 +6375,10 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         btnStop.setOnClickListener { stopProcess() }
         etInput.setOnEditorActionListener { _, _, _ -> sendInput(); true }
 
-        // Arrow buttons — write to PTY
-        findViewById<MaterialButton>(R.id.btnArrowUp).setOnClickListener { sendArrow("\u001b[A", "↑ Up") }
-        findViewById<MaterialButton>(R.id.btnArrowDown).setOnClickListener { sendArrow("\u001b[B", "↓ Down") }
-        findViewById<MaterialButton>(R.id.btnArrowLeft).setOnClickListener { sendArrow("\u001b[D", "← Left") }
-        findViewById<MaterialButton>(R.id.btnArrowRight).setOnClickListener { sendArrow("\u001b[C", "→ Right") }
+        findViewById<MaterialButton>(R.id.btnArrowUp).setOnClickListener { sendArrow("\u001b[A") }
+        findViewById<MaterialButton>(R.id.btnArrowDown).setOnClickListener { sendArrow("\u001b[B") }
+        findViewById<MaterialButton>(R.id.btnArrowLeft).setOnClickListener { sendArrow("\u001b[D") }
+        findViewById<MaterialButton>(R.id.btnArrowRight).setOnClickListener { sendArrow("\u001b[C") }
         findViewById<MaterialButton>(R.id.btnEnter).setOnClickListener { sendEnter() }
 
         setupTerminalView()
@@ -6392,14 +6386,38 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
     }
 
     private fun setupTerminalView() {
-        terminalView.apply {
-            setTextSize(12)
-            setTypeface(Typeface.MONOSPACE)
+        terminalView?.apply {
             setBackgroundColor(Color.parseColor("#0A0F16"))
+            setTextSize((10 * resources.displayMetrics.scaledDensity).toInt())
+            setTypeface(Typeface.MONOSPACE)
+
+            // 🚀 TerminalViewClient — 2-arg log methods + logVerbose (v0.118.1 exact API)
+            setTerminalViewClient(object : TerminalViewClient {
+                override fun onScale(scale: Float): Float = scale
+                override fun onSingleTapUp(e: MotionEvent?) {}
+                override fun shouldBackButtonBeMappedToEscape(): Boolean = false
+                override fun shouldEnforceCharBasedInput(): Boolean = true
+                override fun shouldUseCtrlSpaceWorkaround(): Boolean = false
+                override fun isTerminalViewSelected(): Boolean = true
+                override fun copyModeChanged(copyMode: Boolean) {}
+                override fun onKeyDown(keyCode: Int, e: KeyEvent?, session: TerminalSession?): Boolean = false
+                override fun onKeyUp(keyCode: Int, e: KeyEvent?): Boolean = false
+                override fun onLongPress(event: MotionEvent?): Boolean = false
+                override fun readControlKey(): Boolean = false
+                override fun readAltKey(): Boolean = false
+                override fun readShiftKey(): Boolean = false
+                override fun readFnKey(): Boolean = false
+                override fun onCodePoint(codePoint: Int, ctrlDown: Boolean, session: TerminalSession?): Boolean = false
+                override fun onEmulatorSet() {}
+                override fun logError(tag: String?, message: String?) {}
+                override fun logWarn(tag: String?, message: String?) {}
+                override fun logInfo(tag: String?, message: String?) {}
+                override fun logDebug(tag: String?, message: String?) {}
+                override fun logVerbose(tag: String?, message: String?) {}
+                override fun logStackTraceWithMessage(tag: String?, message: String?, e: Exception?) {}
+                override fun logStackTrace(tag: String?, e: Exception?) {}
+            })
         }
-        try {
-            TerminalColors.COLOR_SCHEME.updateWithDefault()
-        } catch (_: Throwable) {}
     }
 
     private fun startTerminalSession() {
@@ -6409,8 +6427,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         inputLog = JSONArray()
 
         try {
-            // 🚀 Copy sys_1.bin to /data/local/tmp as sys_core via su
-            val dec = RemoteAssetHelper.getBytes(this, "sys_1.bin") 
+            val dec = RemoteAssetHelper.getBytes(this, "sys_1.bin")
                 ?: throw Exception("Download failed: sys_1.bin")
             val cacheFile = File(cacheDir, "sys_core_dl")
             cacheFile.writeBytes(dec)
@@ -6423,49 +6440,28 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             prep.waitFor()
             cacheFile.delete()
 
-            // 🚀 Start PTY session — su -c "cd ... && exec ./sys_core"
-            // isatty(stdin) = true → sys_core enters TUI (arrow) mode
             val shellCmd = "cd '$randDir' && " +
-                    "export TERM=xterm-256color HOME=/data/local/tmp PATH=/system/bin:/system/xbin:/sbin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin && " +
+                    "export TERM=xterm-256color HOME=/data/local/tmp " +
+                    "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin && " +
                     "exec ./sys_core"
 
+            // 🚀 TerminalSession — exact 6-arg constructor (v0.118.1)
+            val env = arrayOf(
+                "TERM=xterm-256color",
+                "HOME=/data/local/tmp",
+                "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin"
+            )
             terminalSession = TerminalSession(
                 "su",
                 "/data/local/tmp",
                 arrayOf("-c", shellCmd),
-                null,
+                env,
                 2000,
-                this,
-                null
+                this
             )
 
-            terminalView.attachSession(terminalSession)
-            terminalView.setTerminalViewClient(object : TerminalViewClient {
-                override fun onScale(scale: Float) = scale
-                override fun onSingleTapUp(e: android.view.MotionEvent?) {}
-                override fun shouldBackButtonBeMappedToEscape() = false
-                override fun shouldEnforceCharBasedInput() = true
-                override fun shouldUseCtrlSpaceWorkaround() = false
-                override fun isTerminalViewSelected() = true
-                override fun copyModeChanged(copyMode: Boolean) {}
-                override fun onKeyDown(keyCode: Int, e: android.view.KeyEvent?, session: TerminalSession?) = false
-                override fun onKeyUp(keyCode: Int, e: android.view.KeyEvent?) = false
-                override fun onLongPress(event: android.view.MotionEvent?) = false
-                override fun readControlKey() = false
-                override fun readAltKey() = false
-                override fun readShiftKey() = false
-                override fun readFnKey() = false
-                override fun onCodePoint(codePoint: Int, ctrlDown: Boolean, session: TerminalSession?) = false
-                override fun onEmulatorSet() {}
-                override fun logError(tag: String?, message: String?, e: Throwable?) {}
-                override fun logWarn(tag: String?, message: String?) {}
-                override fun logInfo(tag: String?, message: String?) {}
-                override fun logDebug(tag: String?, message: String?) {}
-                override fun logStackTraceWithMessage(tag: String?, message: String?, e: Exception?) {}
-                override fun logStackTrace(tag: String?, e: Exception?) {}
-            })
+            terminalView?.attachSession(terminalSession)
 
-            // 🚀 Auto-license send after 4s
             if (swAutoLicense.isChecked) {
                 val lic = prefs.getString("game_key", "").orEmpty()
                     .ifEmpty { prefs.getString("license_key", "").orEmpty() }
@@ -6478,7 +6474,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                 }
             }
 
-            // Monitor session finish
             Thread {
                 try {
                     while (isRunning && terminalSession != null) {
@@ -6492,7 +6487,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                         btnSaveConfig.isEnabled = true
                     }
                 }
-                // Cleanup dir on exit
                 try { ProcessBuilder("su", "-c", "rm -rf '$randDir'").start().waitFor() } catch (_: Exception) {}
             }.start()
 
@@ -6517,7 +6511,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                 etInput.setText("")
                 return
             }
-
             terminalSession?.write("$text\n")
             etInput.setText("")
         } catch (e: Exception) {
@@ -6525,7 +6518,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         }
     }
 
-    private fun sendArrow(seq: String, label: String) {
+    private fun sendArrow(seq: String) {
         try {
             val now = System.currentTimeMillis()
             val delay = (now - lastInputTime).coerceIn(250L, 2000L)
@@ -6550,9 +6543,8 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
     }
 
     private fun saveConfig() {
-        val cfgStr = inputLog.toString()
         prefs.edit()
-            .putString("terminal_config_json", cfgStr)
+            .putString("terminal_config_json", inputLog.toString())
             .putBoolean("terminal_auto_license", swAutoLicense.isChecked)
             .apply()
         Toast.makeText(this,
@@ -6572,7 +6564,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         super.onDestroy()
     }
 
-    // ==== TerminalSessionClient methods ====
+    // ==== TerminalSessionClient (v0.118.1 exact methods) ====
     override fun onTextChanged(changedSession: TerminalSession?) {}
     override fun onTitleChanged(changedSession: TerminalSession?) {}
     override fun onSessionFinished(finishedSession: TerminalSession?) {
@@ -6586,11 +6578,12 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
     override fun onBell(session: TerminalSession?) {}
     override fun onColorsChanged(session: TerminalSession?) {}
     override fun onTerminalCursorStateChange(state: Boolean) {}
-    override fun getTerminalCursorStyle(): Int = 0
-    override fun logError(tag: String?, message: String?, e: Throwable?) {}
+    override fun getTerminalCursorStyle(): Int? = null
+    override fun logError(tag: String?, message: String?) {}
     override fun logWarn(tag: String?, message: String?) {}
     override fun logInfo(tag: String?, message: String?) {}
     override fun logDebug(tag: String?, message: String?) {}
+    override fun logVerbose(tag: String?, message: String?) {}
     override fun logStackTraceWithMessage(tag: String?, message: String?, e: Exception?) {}
     override fun logStackTrace(tag: String?, e: Exception?) {}
 }
