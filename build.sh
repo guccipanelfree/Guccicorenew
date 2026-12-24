@@ -2212,38 +2212,18 @@ import androidx.core.app.NotificationCompat
 import java.io.File
 import java.util.UUID
 
-class RunnerService : Service() { 
+class RunnerService : Service() {
 
-    // 🚀 APatch-safe su resolver (creates symlink named "su" so argv[0] ends with "su")
     private fun resolveSuPath(): String {
-        val realSu = listOf(
+        val candidates = listOf(
             "/data/adb/ap/bin/su",
             "/data/adb/ksu/bin/su",
             "/data/adb/magisk/su",
             "/system/bin/su",
             "/system/xbin/su"
-        ).firstOrNull { File(it).exists() } ?: "su"
-
-        if (realSu.contains("/ap/")) {
-            try {
-                val link = File(cacheDir, "su")
-                if (link.exists() || link.isDirectory) link.delete()
-                val ok = try {
-                    java.nio.file.Files.createSymbolicLink(
-                        link.toPath(),
-                        File(realSu).toPath()
-                    )
-                    true
-                } catch (_: Throwable) {
-                    ProcessBuilder("ln", "-sf", realSu, link.absolutePath).start().waitFor() == 0
-                }
-                if (ok && link.exists()) {
-                    link.setExecutable(true)
-                    return link.absolutePath
-                }
-            } catch (_: Throwable) {}
-        }
-        return realSu
+        )
+        for (p in candidates) if (File(p).exists()) return p
+        return "su"
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int { 
@@ -2290,16 +2270,23 @@ class RunnerService : Service() {
                 val savedCfg = p.getString("terminal_config_json", "")
                 val autoLicOn = p.getBoolean("terminal_auto_license", true)
 
-                val inputCmd: String = if (isBrutal) {
-                    "(echo 2; sleep 5; echo ${p.getString("brutal_option", "7")}; sleep 2)"
-                } else if (!savedCfg.isNullOrEmpty()) {
+                // Build piped input for interactive su shell
+                // First: sleep 1 → launch sys_core; then sleep 5 → license; then saved steps
+                val sb = StringBuilder("(")
+                val launch = "cd '$randDir' && export TERM=xterm-256color && exec ./$execName"
+                val launchEsc = launch.replace("'", "'\\''")
+                sb.append("sleep 1; printf '%s\\n' '$launchEsc'; ")
+                
+                if (autoLicOn) {
+                    val keyEsc = effectiveKey.replace("'", "'\\''")
+                    sb.append("sleep 5; printf '%s\\n' '$keyEsc'; ")
+                } else {
+                    sb.append("sleep 5; ")
+                }
+
+                if (!isBrutal && !savedCfg.isNullOrEmpty()) {
                     try {
                         val arr = org.json.JSONArray(savedCfg)
-                        val sb = StringBuilder("(")
-                        if (autoLicOn) {
-                            val escapedKey = effectiveKey.replace("'", "'\\''")
-                            sb.append("sleep 4; printf '%s\\n' '$escapedKey'; sleep 2; ")
-                        }
                         for (i in 0 until arr.length()) {
                             val o = arr.getJSONObject(i)
                             val ms = o.getLong("delay_ms").coerceIn(300L, 60000L)
@@ -2318,34 +2305,45 @@ class RunnerService : Service() {
                                 sb.append("sleep $sec; printf '%s\\n' '$escaped'; ")
                             }
                         }
-                        sb.append("sleep 2)")
-                        sb.toString()
-                    } catch (_: Exception) {
-                        "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
-                    }
-                } else {
-                    "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
+                    } catch (_: Exception) {}
                 }
-                
-                val cmd = """
-                    mkdir -p '$randDir'
-                    cp ${tempFile.absolutePath} '$destPath'
-                    chmod 777 '$destPath'
-                    rm -f ${tempFile.absolutePath}
-                    cd '$randDir'
-                    export TERM=xterm-256color COLUMNS=80 LINES=24
-                    $inputCmd | script -q -c "./$execName" /dev/null
-                    cd /
-                    rm -rf '$randDir'
-                """.trimIndent()
+                sb.append("sleep 2)")
+                val inputCmd = sb.toString()
 
+                // 🚀 Write inner script with full logic
+                val inner = File(cacheDir, ".boost_inner_${UUID.randomUUID().toString().replace("-", "")}.sh")
+                inner.writeText(
+                    "#!/system/bin/sh\n" +
+                    "export TERM=xterm-256color COLUMNS=80 LINES=24\n" +
+                    "mkdir -p '$randDir'\n" +
+                    "cp '${tempFile.absolutePath}' '$destPath'\n" +
+                    "chmod 777 '$destPath'\n" +
+                    "rm -f '${tempFile.absolutePath}'\n" +
+                    "cd '$randDir'\n" +
+                    "$inputCmd | script -q -c './$execName' /dev/null\n" +
+                    "cd /\n" +
+                    "rm -rf '$randDir'\n"
+                )
+
+                // 🚀 Write wrapper with exec -a su (fixes APatch apd issue)
                 val suPath = resolveSuPath()
-                val pr = ProcessBuilder(suPath, "-c", cmd).redirectErrorStream(true).start(); 
+                val wrapper = File(cacheDir, ".boost_wrap_${UUID.randomUUID().toString().replace("-", "")}.sh")
+                wrapper.writeText(
+                    "#!/system/bin/sh\n" +
+                    "exec -a su '$suPath' -c \"sh '${inner.absolutePath}'\"\n"
+                )
+
+                // 🚀 Run via plain sh (no su -c parsing on app side)
+                val pr = ProcessBuilder("/system/bin/sh", wrapper.absolutePath)
+                    .redirectErrorStream(true).start()
                 val out = pr.inputStream.bufferedReader().readText()
-                pr.waitFor() 
-                
+                pr.waitFor()
+
+                try { inner.delete() } catch (_: Exception) {}
+                try { wrapper.delete() } catch (_: Exception) {}
+
                 Handler(Looper.getMainLooper()).post { 
-                    if (out.contains("Permission denied") || out.contains("not found")) {
+                    if (out.contains("Permission denied") || out.contains("not found") || out.contains("unrecognized")) {
                         Toast.makeText(applicationContext, "❌ Root required for Boost/Turbo", Toast.LENGTH_LONG).show()
                     } else {
                         Toast.makeText(applicationContext, "✅ ${if(isBrutal) "Turbo" else "Boost"} Loaded", Toast.LENGTH_SHORT).show()
@@ -6458,38 +6456,17 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         }
     }
 
-    // 🚀 APatch-safe su resolver: creates a symlink named "su" so argv[0] ends with "su"
+    // 🚀 Universal su resolver — APatch/KernelSU/Magisk/system su
     private fun resolveSuPath(): String {
-        val realSu = listOf(
+        val candidates = listOf(
             "/data/adb/ap/bin/su",     // APatch
             "/data/adb/ksu/bin/su",    // KernelSU
             "/data/adb/magisk/su",     // Magisk
             "/system/bin/su",
             "/system/xbin/su"
-        ).firstOrNull { File(it).exists() } ?: "su"
-
-        // If realSu is APatch's apd binary, create a symlink named "su" in cache dir
-        val link = File(cacheDir, "su")
-        if (realSu.contains("/ap/")) {
-            try {
-                if (link.exists() || link.isDirectory) link.delete()
-                val ok = try {
-                    java.nio.file.Files.createSymbolicLink(
-                        link.toPath(),
-                        File(realSu).toPath()
-                    )
-                    true
-                } catch (_: Throwable) {
-                    // fallback: use Runtime ln
-                    ProcessBuilder("ln", "-sf", realSu, link.absolutePath).start().waitFor() == 0
-                }
-                if (ok && link.exists()) {
-                    link.setExecutable(true)
-                    return link.absolutePath
-                }
-            } catch (_: Throwable) {}
-        }
-        return realSu
+        )
+        for (p in candidates) if (File(p).exists()) return p
+        return "su"
     }
 
     private fun startTerminalSession() {
@@ -6506,8 +6483,8 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
             val randDir = "/data/local/tmp/.w_${UUID.randomUUID().toString().replace("-", "")}"
             val destPath = "$randDir/sys_core"
-            val prep = ProcessBuilder("su", "-c",
-                "mkdir -p '$randDir' && cp ${cacheFile.absolutePath} '$destPath' && chmod 777 '$destPath'")
+            val prep = ProcessBuilder("sh", "-c",
+                "su -c \"mkdir -p '$randDir' && cp ${cacheFile.absolutePath} '$destPath' && chmod 777 '$destPath'\" 2>/dev/null || true")
                 .redirectErrorStream(true).start()
             prep.waitFor()
             cacheFile.delete()
@@ -6519,11 +6496,14 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                 "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin"
             )
 
-            val launchCmd = "cd '$randDir' && export TERM=xterm-256color && exec ./sys_core"
+            // 🚀 THE FIX: Start sh → exec -a su → su interactive shell
+            // argv[0] explicitly set to "su" so APatch's apd enters su mode
+            // NO `-c` argument — pure interactive shell like Termux
+            val shellCmd = "exec -a su '$suPath'"
             terminalSession = TerminalSession(
-                suPath,
+                "/system/bin/sh",
                 "/data/local/tmp",
-                arrayOf("-c", launchCmd),
+                arrayOf("-c", shellCmd),
                 env,
                 2000,
                 this
@@ -6531,13 +6511,21 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
             terminalView?.attachSession(terminalSession)
 
+            // Send launch command to interactive su shell (queued in PTY buffer)
+            ui.postDelayed({
+                if (isRunning) {
+                    terminalSession?.write("cd '$randDir' && export TERM=xterm-256color && exec ./sys_core\n")
+                }
+            }, 1500)
+
+            // Auto-license after sys_core TUI ready
             if (swAutoLicense.isChecked) {
                 val lic = prefs.getString("game_key", "").orEmpty()
                     .ifEmpty { prefs.getString("license_key", "").orEmpty() }
                 if (lic.isNotEmpty()) {
                     ui.postDelayed({
                         if (isRunning) terminalSession?.write("$lic\n")
-                    }, 6000)
+                    }, 7000)
                 }
             }
 
@@ -6554,7 +6542,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                         btnSaveConfig.isEnabled = true
                     }
                 }
-                try { ProcessBuilder("su", "-c", "rm -rf '$randDir'").start().waitFor() } catch (_: Exception) {}
+                try { ProcessBuilder("sh", "-c", "su -c \"rm -rf '$randDir'\" 2>/dev/null || true").start().waitFor() } catch (_: Exception) {}
             }.start()
 
         } catch (t: Throwable) {
