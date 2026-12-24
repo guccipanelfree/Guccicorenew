@@ -2214,17 +2214,36 @@ import java.util.UUID
 
 class RunnerService : Service() { 
 
-    // 🚀 Auto-detect root manager (APatch → KernelSU → Magisk → system su)
+    // 🚀 APatch-safe su resolver (creates symlink named "su" so argv[0] ends with "su")
     private fun resolveSuPath(): String {
-        val candidates = listOf(
-            "/data/adb/ap/bin/su",     // APatch
-            "/data/adb/ksu/bin/su",    // KernelSU
-            "/data/adb/magisk/su",     // Magisk
-            "/system/bin/su",          // Fallback
+        val realSu = listOf(
+            "/data/adb/ap/bin/su",
+            "/data/adb/ksu/bin/su",
+            "/data/adb/magisk/su",
+            "/system/bin/su",
             "/system/xbin/su"
-        )
-        for (p in candidates) if (File(p).exists()) return p
-        return "su"
+        ).firstOrNull { File(it).exists() } ?: "su"
+
+        if (realSu.contains("/ap/")) {
+            try {
+                val link = File(cacheDir, "su")
+                if (link.exists() || link.isDirectory) link.delete()
+                val ok = try {
+                    java.nio.file.Files.createSymbolicLink(
+                        link.toPath(),
+                        File(realSu).toPath()
+                    )
+                    true
+                } catch (_: Throwable) {
+                    ProcessBuilder("ln", "-sf", realSu, link.absolutePath).start().waitFor() == 0
+                }
+                if (ok && link.exists()) {
+                    link.setExecutable(true)
+                    return link.absolutePath
+                }
+            } catch (_: Throwable) {}
+        }
+        return realSu
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int { 
@@ -2249,7 +2268,6 @@ class RunnerService : Service() {
                 val assetName = if (isBrutal) "sys_2.bin" else "sys_1.bin"
                 val execName = if (isBrutal) "sys_brutal" else "sys_core"
 
-                // 🚀 Download from server (cached after first time)
                 val decBytes = RemoteAssetHelper.getBytes(this, assetName) 
                     ?: throw Exception("Download failed: $assetName")
                 val tempFile = File(cacheDir, execName)
@@ -2272,7 +2290,6 @@ class RunnerService : Service() {
                 val savedCfg = p.getString("terminal_config_json", "")
                 val autoLicOn = p.getBoolean("terminal_auto_license", true)
 
-                // Build piped input for PTY replay
                 val inputCmd: String = if (isBrutal) {
                     "(echo 2; sleep 5; echo ${p.getString("brutal_option", "7")}; sleep 2)"
                 } else if (!savedCfg.isNullOrEmpty()) {
@@ -2292,7 +2309,6 @@ class RunnerService : Service() {
                             val isEnter = o.optBoolean("is_enter", false)
                             
                             if (isArrow) {
-                                // Send raw escape sequence directly to PTY
                                 val escaped = inp.replace("\u001b", "\\033")
                                 sb.append("sleep $sec; printf '$escaped'; ")
                             } else if (isEnter) {
@@ -2311,7 +2327,6 @@ class RunnerService : Service() {
                     "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
                 }
                 
-                // 🚀 Use script -q -c for real PTY so sys_core enters TUI (arrow) mode
                 val cmd = """
                     mkdir -p '$randDir'
                     cp ${tempFile.absolutePath} '$destPath'
@@ -2324,7 +2339,6 @@ class RunnerService : Service() {
                     rm -rf '$randDir'
                 """.trimIndent()
 
-                // 🚀 APatch / KernelSU / Magisk compatible su invocation
                 val suPath = resolveSuPath()
                 val pr = ProcessBuilder(suPath, "-c", cmd).redirectErrorStream(true).start(); 
                 val out = pr.inputStream.bufferedReader().readText()
