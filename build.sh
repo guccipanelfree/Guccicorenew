@@ -811,11 +811,12 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/bg_main"
-    android:padding="12dp">
+    android:padding="8dp">
 
+    <!-- HEADER -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical"
-        android:layout_marginBottom="8dp">
+        android:layout_marginBottom="6dp">
         <TextView android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content"
             android:text="GUCCI CORE TERMINAL"
@@ -831,7 +832,7 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
             android:checked="true"/>
     </LinearLayout>
 
-    <!-- 🚀 REAL TERMINAL VIEW (renders ANSI/TUI properly like Termux) -->
+    <!-- TERMINAL VIEW -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1"
@@ -839,85 +840,127 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
         app:cardCornerRadius="12dp"
         app:strokeColor="#1F2633"
         app:strokeWidth="1dp"
-        android:layout_marginBottom="8dp">
+        android:layout_marginBottom="6dp">
         <com.termux.view.TerminalView
             android:id="@+id/terminalView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"/>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- EXTRA KEYS ROW 1: Esc Tab PgUp Home End Im -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginBottom="4dp">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEsc" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="36dp" android:text="Esc" android:textColor="#FFFFFF"
+            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTab" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="36dp" android:text="Tab" android:textColor="#FFFFFF"
+            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPgUp" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="36dp" android:text="PgUp" android:textColor="#FFFFFF"
+            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnHome" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="36dp" android:text="Home" android:textColor="#FFFFFF"
+            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEnd" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="36dp" android:text="End" android:textColor="#FFFFFF"
+            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnIm" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="36dp" android:text="Im" android:textColor="#FFFFFF"
+            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"/>
+    </LinearLayout>
+
+    <!-- EXTRA KEYS ROW 2: Ctrl Alt PgDn + Arrows -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginBottom="6dp">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCtrl" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="40dp" android:text="Ctrl" android:textColor="#FFFFFF"
+            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAlt" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="40dp" android:text="Alt" android:textColor="#FFFFFF"
+            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPgDn" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="40dp" android:text="PgDn" android:textColor="#FFFFFF"
+            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArrowUp" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="40dp" android:text="▲" android:textColor="#FFFFFF"
+            android:textSize="15sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArrowDown" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="40dp" android:text="▼" android:textColor="#FFFFFF"
+            android:textSize="15sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArrowLeft" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="40dp" android:text="◀" android:textColor="#FFFFFF"
+            android:textSize="15sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArrowRight" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="40dp" android:text="▶" android:textColor="#FFFFFF"
+            android:textSize="15sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"/>
+    </LinearLayout>
+
     <!-- INPUT ROW -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical"
         android:layout_marginBottom="6dp">
         <EditText android:id="@+id/etTerminalInput"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp"
             android:hint="Type response here…"
             android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary"
             android:background="@drawable/bg_box_dark"
-            android:paddingStart="12dp" android:paddingEnd="12dp"
+            android:paddingStart="10dp" android:paddingEnd="10dp"
             android:inputType="textNoSuggestions" android:imeOptions="actionSend"
-            android:layout_marginEnd="8dp"/>
+            android:layout_marginEnd="6dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTerminalSend"
-            android:layout_width="wrap_content" android:layout_height="50dp"
+            android:layout_width="wrap_content" android:layout_height="46dp"
             android:text="SEND" android:textColor="#000000"
             app:backgroundTint="@color/accent_green" app:cornerRadius="10dp"
-            android:textStyle="bold" android:minWidth="80dp"/>
-    </LinearLayout>
-
-    <!-- ARROW KEYS + ENTER ROW -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:layout_marginBottom="8dp">
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnArrowUp"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
-            android:text="▲" android:textColor="#FFFFFF" android:textSize="20sp"
-            app:backgroundTint="#151A22" app:cornerRadius="8dp"
-            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
-            android:layout_marginEnd="4dp"/>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnArrowDown"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
-            android:text="▼" android:textColor="#FFFFFF" android:textSize="20sp"
-            app:backgroundTint="#151A22" app:cornerRadius="8dp"
-            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
-            android:layout_marginEnd="4dp"/>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnArrowLeft"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
-            android:text="◀" android:textColor="#FFFFFF" android:textSize="20sp"
-            app:backgroundTint="#151A22" app:cornerRadius="8dp"
-            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
-            android:layout_marginEnd="4dp"/>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnArrowRight"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
-            android:text="▶" android:textColor="#FFFFFF" android:textSize="20sp"
-            app:backgroundTint="#151A22" app:cornerRadius="8dp"
-            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"
-            android:layout_marginEnd="4dp"/>
+            android:textStyle="bold" android:minWidth="70dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEnter"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp"
-            android:text="⏎" android:textColor="#000000" android:textSize="20sp"
-            app:backgroundTint="@color/accent_green" app:cornerRadius="8dp"
-            android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"/>
+            android:layout_width="wrap_content" android:layout_height="46dp"
+            android:text="⏎" android:textColor="#000000" android:textSize="18sp"
+            app:backgroundTint="@color/accent_green" app:cornerRadius="10dp"
+            android:minWidth="50dp" android:layout_marginStart="6dp"/>
     </LinearLayout>
 
-    <!-- ACTION ROW -->
+    <!-- SAVE / STOP -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal">
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTerminalSaveConfig"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
             android:text="💾 SAVE CONFIG" android:textColor="#000000"
             app:backgroundTint="#00E5A0" app:cornerRadius="12dp"
             android:textStyle="bold" android:enabled="false" android:layout_marginEnd="8dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTerminalStop"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
             android:text="⏹ STOP" android:textColor="#FF4D4D"
             app:strokeColor="#FF4D4D" app:cornerRadius="12dp" android:textStyle="bold"/>
     </LinearLayout>
@@ -6360,6 +6403,11 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
     private lateinit var btnSaveConfig: MaterialButton
     private lateinit var btnStop: MaterialButton
     private lateinit var swAutoLicense: MaterialSwitch
+    private lateinit var btnCtrl: MaterialButton
+    private lateinit var btnAlt: MaterialButton
+
+    private var ctrlMod = false
+    private var altMod = false
 
     private var inputLog = JSONArray()
     private var lastInputTime = 0L
@@ -6378,6 +6426,8 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         btnSaveConfig    = findViewById(R.id.btnTerminalSaveConfig)
         btnStop          = findViewById(R.id.btnTerminalStop)
         swAutoLicense    = findViewById(R.id.swAutoLicense)
+        btnCtrl          = findViewById(R.id.btnCtrl)
+        btnAlt           = findViewById(R.id.btnAlt)
 
         swAutoLicense.isChecked = true
 
@@ -6386,6 +6436,27 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         btnStop.setOnClickListener { stopProcess() }
         etInput.setOnEditorActionListener { _, _, _ -> sendInput(); true }
 
+        // 🚀 Extra keys (MT Manager style)
+        findViewById<MaterialButton>(R.id.btnEsc).setOnClickListener { sendKey("\u001b", "Esc") }
+        findViewById<MaterialButton>(R.id.btnTab).setOnClickListener { sendKey("\t", "Tab") }
+        findViewById<MaterialButton>(R.id.btnPgUp).setOnClickListener { sendKey("\u001b[5~", "PgUp") }
+        findViewById<MaterialButton>(R.id.btnPgDn).setOnClickListener { sendKey("\u001b[6~", "PgDn") }
+        findViewById<MaterialButton>(R.id.btnHome).setOnClickListener { sendKey("\u001b[H", "Home") }
+        findViewById<MaterialButton>(R.id.btnEnd).setOnClickListener { sendKey("\u001b[F", "End") }
+        findViewById<MaterialButton>(R.id.btnIm).setOnClickListener { sendKey("\u001b[2~", "Ins") }
+
+        btnCtrl.setOnClickListener {
+            ctrlMod = !ctrlMod
+            btnCtrl.setBackgroundColor(if (ctrlMod) Color.parseColor("#00E5A0") else Color.parseColor("#151A22"))
+            btnCtrl.setTextColor(if (ctrlMod) Color.BLACK else Color.WHITE)
+        }
+        btnAlt.setOnClickListener {
+            altMod = !altMod
+            btnAlt.setBackgroundColor(if (altMod) Color.parseColor("#00E5A0") else Color.parseColor("#151A22"))
+            btnAlt.setTextColor(if (altMod) Color.BLACK else Color.WHITE)
+        }
+
+        // Arrows
         findViewById<MaterialButton>(R.id.btnArrowUp).setOnClickListener { sendArrow("\u001b[A", "↑") }
         findViewById<MaterialButton>(R.id.btnArrowDown).setOnClickListener { sendArrow("\u001b[B", "↓") }
         findViewById<MaterialButton>(R.id.btnArrowLeft).setOnClickListener { sendArrow("\u001b[D", "←") }
@@ -6398,8 +6469,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
     private fun setupTerminalView() {
         terminalView?.apply {
-            setBackgroundColor(Color.parseColor("#0A0F16"))
-            // 🚀 Termux TerminalView expects pixels (density, not scaledDensity)
+            setBackgroundColor(Color.parseColor("#000000"))
             setTextSize((11 * resources.displayMetrics.density).toInt())
             setTypeface(Typeface.MONOSPACE)
 
@@ -6414,8 +6484,8 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                 override fun onKeyDown(keyCode: Int, e: KeyEvent?, session: TerminalSession?): Boolean = false
                 override fun onKeyUp(keyCode: Int, e: KeyEvent?): Boolean = false
                 override fun onLongPress(event: MotionEvent?): Boolean = false
-                override fun readControlKey(): Boolean = false
-                override fun readAltKey(): Boolean = false
+                override fun readControlKey(): Boolean = ctrlMod
+                override fun readAltKey(): Boolean = altMod
                 override fun readShiftKey(): Boolean = false
                 override fun readFnKey(): Boolean = false
                 override fun onCodePoint(codePoint: Int, ctrlDown: Boolean, session: TerminalSession?): Boolean = false
@@ -6454,10 +6524,10 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             val env = arrayOf(
                 "TERM=xterm-256color",
                 "HOME=/data/local/tmp",
-                "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin"
+                "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin",
+                "ESCDELAY=25"
             )
 
-            // 🚀 Start interactive su shell (args[0] = "su" so APatch/Magisk/KSU enter su mode)
             terminalSession = TerminalSession(
                 "su",
                 "/data/local/tmp",
@@ -6466,14 +6536,12 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                 2000,
                 this
             )
-
             terminalView?.attachSession(terminalSession)
 
-            // 🚀 Wait 1.2s so TerminalView layout + PTY resize complete, then launch sys_core
-            // Use `stty -icanon -echo min 1 time 0` (cbreak) — immediate arrows + keeps onlcr (newlines)
+            // Wait for TerminalView layout + PTY resize, then launch with cbreak mode
             ui.postDelayed({
                 if (isRunning && terminalSession != null) {
-                    val cmd = "cd '$randDir' && export TERM=xterm-256color && stty -icanon -echo min 1 time 0 2>/dev/null; exec ./sys_core\n"
+                    val cmd = "cd '$randDir' && export TERM=xterm-256color ESCDELAY=25 && stty -icanon -echo min 1 time 0 2>/dev/null; exec ./sys_core\n"
                     terminalSession?.write(cmd)
                 }
             }, 1200)
@@ -6516,7 +6584,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         if (text.isEmpty()) return
         try {
             val now = System.currentTimeMillis()
-            val delay = (now - lastInputTime).coerceIn(500L, 3000L)
+            val delay = (now - lastInputTime).coerceIn(200L, 3000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", text))
 
@@ -6526,6 +6594,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                 return
             }
             terminalSession?.write("$text\n")
+            terminalView?.postInvalidate()
             etInput.setText("")
         } catch (e: Exception) {
             Toast.makeText(this, "Send failed: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -6535,24 +6604,34 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
     private fun sendArrow(seq: String, label: String) {
         try {
             val now = System.currentTimeMillis()
-            val delay = (now - lastInputTime).coerceIn(80L, 1000L)
+            val delay = (now - lastInputTime).coerceIn(20L, 1000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", seq).put("is_arrow", true))
 
             if (!isRunning || terminalSession == null) return
             terminalSession?.write(seq)
+            terminalView?.postInvalidate()
+        } catch (_: Exception) {}
+    }
+
+    private fun sendKey(seq: String, label: String) {
+        try {
+            if (!isRunning || terminalSession == null) return
+            terminalSession?.write(seq)
+            terminalView?.postInvalidate()
         } catch (_: Exception) {}
     }
 
     private fun sendEnter() {
         try {
             val now = System.currentTimeMillis()
-            val delay = (now - lastInputTime).coerceIn(80L, 1000L)
+            val delay = (now - lastInputTime).coerceIn(20L, 1000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", "").put("is_enter", true))
 
             if (!isRunning || terminalSession == null) return
             terminalSession?.write("\n")
+            terminalView?.postInvalidate()
         } catch (_: Exception) {}
     }
 
