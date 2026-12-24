@@ -2661,6 +2661,44 @@ class PayTileService : TileService() {
     private fun updateState(forceState: Boolean? = null) { val isHidden = forceState ?: getSharedPreferences("HidePrefs", MODE_PRIVATE).getBoolean("is_pay_hidden", false); qsTile?.apply { label = "Payment Protection"; state = if (isHidden) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; updateTile() } }
 }
 EOF
+cat > app/src/main/java/com/example/shtile/TimerService.kt << 'EOF'
+package com.example.shtile
+import android.app.*
+import android.content.Intent
+import android.os.*
+import androidx.core.app.NotificationCompat
+import java.io.DataOutputStream
+class TimerService : Service() {
+    private var timerThread: Thread? = null
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager; if (nm.getNotificationChannel("timer_ch") == null) nm.createNotificationChannel(NotificationChannel("timer_ch", "Timer", NotificationManager.IMPORTANCE_LOW)) }
+        val notification = NotificationCompat.Builder(this, "timer_ch").setContentTitle("Protection Timer Active").setContentText("Apps will be restored automatically...").setSmallIcon(android.R.drawable.ic_menu_recent_history).setPriority(NotificationCompat.PRIORITY_LOW).build()
+        startForeground(2, notification)
+        val minutes = intent?.getIntExtra("minutes", 0) ?: 0
+        if (minutes <= 0) { stopSelf(); return START_NOT_STICKY }
+        timerThread = Thread {
+            try {
+                Thread.sleep(minutes * 60 * 1000L)
+                val prefs = getSharedPreferences("HidePrefs", MODE_PRIVATE)
+                val hidden = prefs.getStringSet("hidden_history", emptySet()) ?: emptySet()
+                val frozen = prefs.getStringSet("frozen_history", emptySet()) ?: emptySet()
+                val deepFrozen = prefs.getStringSet("deep_frozen_history", emptySet()) ?: emptySet()
+                val allApps = hidden + frozen + deepFrozen
+                if (allApps.isNotEmpty()) {
+                    val cmd = StringBuilder()
+                    for (pkg in allApps) { cmd.append("pm unhide $pkg; pm enable $pkg; pm unsuspend $pkg; cmd package install-existing --user 0 $pkg; ") }
+                    val p = Runtime.getRuntime().exec("su"); val os = DataOutputStream(p.outputStream)
+                    os.writeBytes(cmd.toString() + "\n"); os.writeBytes("exit\n"); os.flush(); os.close(); p.waitFor()
+                    prefs.edit().remove("hidden_history").remove("frozen_history").remove("deep_frozen_history").putBoolean("is_pay_hidden", false).apply()
+                }
+            } catch (e: Exception) {} finally { stopSelf() }
+        }
+        timerThread?.start(); return START_NOT_STICKY
+    }
+    override fun onDestroy() { timerThread?.interrupt(); super.onDestroy() }
+    override fun onBind(intent: Intent?): IBinder? = null
+}
+EOF
 cat > app/src/main/java/com/example/shtile/ClearReportActivity.kt << 'EOF'
 package com.example.shtile
 import android.os.Bundle
