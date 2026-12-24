@@ -29,7 +29,9 @@
       "reboot_timer": 0
     },
     "WASIM": {
-      "deviceIds": [],
+      "deviceIds": [
+        "3837dcb05031a946volcanoNothingAsteroidsqcomA059AsteroidsINDunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
