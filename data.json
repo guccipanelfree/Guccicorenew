@@ -247,7 +247,7 @@
       "revoked": false,
       "expiresAt": 1800680397540,
       "allowInx": true,
-      "allowFloater": false,
+      "allowFloater": true,
       "allowGucciMods": true,
       "allowKernel": false,
       "allowVoice": false,
