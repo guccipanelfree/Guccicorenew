@@ -161,7 +161,9 @@
       "reboot_timer": 0
     },
     "WARTH": {
-      "deviceIds": [],
+      "deviceIds": [
+        "2357b7de90d76763k6899v164OPPOOP5EE9L1mt6899CPH2761CPH2761INunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
