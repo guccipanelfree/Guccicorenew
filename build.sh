@@ -2213,12 +2213,32 @@ import java.io.File
 import java.util.UUID
 
 class RunnerService : Service() { 
+
+    // 🚀 Auto-detect root manager (APatch → KernelSU → Magisk → system su)
+    private fun resolveSuPath(): String {
+        val candidates = listOf(
+            "/data/adb/ap/bin/su",     // APatch
+            "/data/adb/ksu/bin/su",    // KernelSU
+            "/data/adb/magisk/su",     // Magisk
+            "/system/bin/su",          // Fallback
+            "/system/xbin/su"
+        )
+        for (p in candidates) if (File(p).exists()) return p
+        return "su"
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int { 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { 
             val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            if (nm.getNotificationChannel("c") == null) nm.createNotificationChannel(NotificationChannel("c", "c", NotificationManager.IMPORTANCE_MIN)) 
+            if (nm.getNotificationChannel("c") == null) {
+                nm.createNotificationChannel(NotificationChannel("c", "c", NotificationManager.IMPORTANCE_MIN)) 
+            }
         }; 
-        try { startForeground(1, NotificationCompat.Builder(this, "c").setSmallIcon(android.R.drawable.stat_notify_sync_noanim).build()) } catch (e: Exception) {}; 
+        try { 
+            startForeground(1, NotificationCompat.Builder(this, "c")
+                .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
+                .build()) 
+        } catch (e: Exception) {}; 
         
         val a = intent?.action; 
         Thread { 
@@ -2229,6 +2249,7 @@ class RunnerService : Service() {
                 val assetName = if (isBrutal) "sys_2.bin" else "sys_1.bin"
                 val execName = if (isBrutal) "sys_brutal" else "sys_core"
 
+                // 🚀 Download from server (cached after first time)
                 val decBytes = RemoteAssetHelper.getBytes(this, assetName) 
                     ?: throw Exception("Download failed: $assetName")
                 val tempFile = File(cacheDir, execName)
@@ -2251,7 +2272,7 @@ class RunnerService : Service() {
                 val savedCfg = p.getString("terminal_config_json", "")
                 val autoLicOn = p.getBoolean("terminal_auto_license", true)
 
-                // Build piped input for script -qc (PTY mode)
+                // Build piped input for PTY replay
                 val inputCmd: String = if (isBrutal) {
                     "(echo 2; sleep 5; echo ${p.getString("brutal_option", "7")}; sleep 2)"
                 } else if (!savedCfg.isNullOrEmpty()) {
@@ -2290,7 +2311,7 @@ class RunnerService : Service() {
                     "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
                 }
                 
-                // 🚀 CRITICAL: use script -qc for PTY so sys_core enters TUI/arrow mode
+                // 🚀 Use script -q -c for real PTY so sys_core enters TUI (arrow) mode
                 val cmd = """
                     mkdir -p '$randDir'
                     cp ${tempFile.absolutePath} '$destPath'
@@ -2303,7 +2324,9 @@ class RunnerService : Service() {
                     rm -rf '$randDir'
                 """.trimIndent()
 
-                val pr = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start(); 
+                // 🚀 APatch / KernelSU / Magisk compatible su invocation
+                val suPath = resolveSuPath()
+                val pr = ProcessBuilder(suPath, "-c", cmd).redirectErrorStream(true).start(); 
                 val out = pr.inputStream.bufferedReader().readText()
                 pr.waitFor() 
                 
@@ -2315,7 +2338,9 @@ class RunnerService : Service() {
                     }
                 }
             } catch (e: Exception) {
-                Handler(Looper.getMainLooper()).post { Toast.makeText(applicationContext, "Error: ${e.message}", Toast.LENGTH_LONG).show() }
+                Handler(Looper.getMainLooper()).post { 
+                    Toast.makeText(applicationContext, "Error: ${e.message}", Toast.LENGTH_LONG).show() 
+                }
             }; 
             stopForeground(true); stopSelf() 
         }.start(); 
@@ -6419,6 +6444,21 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         }
     }
 
+    // 🚀 Resolve correct su binary for APatch / KernelSU / Magisk
+    private fun resolveSuPath(): String {
+        val candidates = listOf(
+            "/data/adb/ap/bin/su",     // APatch
+            "/data/adb/ksu/bin/su",    // KernelSU
+            "/data/adb/magisk/su",     // Magisk
+            "/system/bin/su",          // Fallback
+            "/system/xbin/su"
+        )
+        for (p in candidates) {
+            if (File(p).exists()) return p
+        }
+        return "su"
+    }
+
     private fun startTerminalSession() {
         isRunning = true
         btnSaveConfig.isEnabled = false
@@ -6439,18 +6479,20 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             prep.waitFor()
             cacheFile.delete()
 
-            // 🚀 FIX: Start interactive `su` shell (NO -c arg), then write command via stdin.
-            // Magisk/KernelSU su -c parsing failed earlier; interactive su is 100% reliable.
+            val suPath = resolveSuPath()
             val env = arrayOf(
                 "TERM=xterm-256color",
                 "HOME=/data/local/tmp",
                 "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin"
             )
 
+            // 🚀 CRITICAL FIX: APatch ke liye su -c "<command>" form use karo
+            // (bare `su` APatch me apd usage print karta hai)
+            val launchCmd = "cd '$randDir' && export TERM=xterm-256color && exec ./sys_core"
             terminalSession = TerminalSession(
-                "su",
+                suPath,
                 "/data/local/tmp",
-                emptyArray(),     // no -c, interactive shell
+                arrayOf("-c", launchCmd),
                 env,
                 2000,
                 this
@@ -6458,22 +6500,14 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
             terminalView?.attachSession(terminalSession)
 
-            // Send the launch command after su shell is ready
-            ui.postDelayed({
-                if (isRunning && terminalSession != null) {
-                    val cmd = "cd '$randDir' && export TERM=xterm-256color && exec ./sys_core\n"
-                    terminalSession?.write(cmd)
-                }
-            }, 800)
-
-            // Auto-license after sys_core has started TUI
+            // Auto-license after sys_core TUI ready
             if (swAutoLicense.isChecked) {
                 val lic = prefs.getString("game_key", "").orEmpty()
                     .ifEmpty { prefs.getString("license_key", "").orEmpty() }
                 if (lic.isNotEmpty()) {
                     ui.postDelayed({
                         if (isRunning) terminalSession?.write("$lic\n")
-                    }, 5000)
+                    }, 6000)
                 }
             }
 
@@ -6567,7 +6601,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         super.onDestroy()
     }
 
-    // ==== TerminalSessionClient (v0.118.1 exact) ====
     override fun onTextChanged(changedSession: TerminalSession?) {}
     override fun onTitleChanged(changedSession: TerminalSession?) {}
     override fun onSessionFinished(finishedSession: TerminalSession?) {
