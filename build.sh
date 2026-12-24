@@ -6391,7 +6391,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             setTextSize((10 * resources.displayMetrics.scaledDensity).toInt())
             setTypeface(Typeface.MONOSPACE)
 
-            // 🚀 TerminalViewClient — 2-arg log methods + logVerbose (v0.118.1 exact API)
             setTerminalViewClient(object : TerminalViewClient {
                 override fun onScale(scale: Float): Float = scale
                 override fun onSingleTapUp(e: MotionEvent?) {}
@@ -6440,21 +6439,18 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             prep.waitFor()
             cacheFile.delete()
 
-            val shellCmd = "cd '$randDir' && " +
-                    "export TERM=xterm-256color HOME=/data/local/tmp " +
-                    "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin && " +
-                    "exec ./sys_core"
-
-            // 🚀 TerminalSession — exact 6-arg constructor (v0.118.1)
+            // 🚀 FIX: Start interactive `su` shell (NO -c arg), then write command via stdin.
+            // Magisk/KernelSU su -c parsing failed earlier; interactive su is 100% reliable.
             val env = arrayOf(
                 "TERM=xterm-256color",
                 "HOME=/data/local/tmp",
                 "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin"
             )
+
             terminalSession = TerminalSession(
                 "su",
                 "/data/local/tmp",
-                arrayOf("-c", shellCmd),
+                emptyArray(),     // no -c, interactive shell
                 env,
                 2000,
                 this
@@ -6462,15 +6458,22 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
             terminalView?.attachSession(terminalSession)
 
+            // Send the launch command after su shell is ready
+            ui.postDelayed({
+                if (isRunning && terminalSession != null) {
+                    val cmd = "cd '$randDir' && export TERM=xterm-256color && exec ./sys_core\n"
+                    terminalSession?.write(cmd)
+                }
+            }, 800)
+
+            // Auto-license after sys_core has started TUI
             if (swAutoLicense.isChecked) {
                 val lic = prefs.getString("game_key", "").orEmpty()
                     .ifEmpty { prefs.getString("license_key", "").orEmpty() }
                 if (lic.isNotEmpty()) {
                     ui.postDelayed({
-                        if (isRunning) {
-                            terminalSession?.write("$lic\n")
-                        }
-                    }, 4000)
+                        if (isRunning) terminalSession?.write("$lic\n")
+                    }, 5000)
                 }
             }
 
@@ -6564,7 +6567,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         super.onDestroy()
     }
 
-    // ==== TerminalSessionClient (v0.118.1 exact methods) ====
+    // ==== TerminalSessionClient (v0.118.1 exact) ====
     override fun onTextChanged(changedSession: TerminalSession?) {}
     override fun onTitleChanged(changedSession: TerminalSession?) {}
     override fun onSessionFinished(finishedSession: TerminalSession?) {
