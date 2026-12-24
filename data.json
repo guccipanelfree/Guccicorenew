@@ -51,7 +51,7 @@
       "allowInx": true,
       "allowFloater": true,
       "allowGucciMods": false,
-      "allowKernel": false,
+      "allowKernel": true,
       "allowVoice": true,
       "reboot_now_time": 0,
       "reboot_timer": 0
@@ -79,7 +79,7 @@
       "allowInx": true,
       "allowFloater": true,
       "allowGucciMods": false,
-      "allowKernel": false,
+      "allowKernel": true,
       "allowVoice": false,
       "reboot_now_time": 0,
       "reboot_timer": 0
@@ -93,7 +93,7 @@
       "allowInx": true,
       "allowFloater": false,
       "allowGucciMods": true,
-      "allowKernel": false,
+      "allowKernel": true,
       "allowVoice": false,
       "reboot_now_time": 0,
       "reboot_timer": 0
@@ -107,7 +107,7 @@
       "allowInx": true,
       "allowFloater": true,
       "allowGucciMods": true,
-      "allowKernel": false,
+      "allowKernel": true,
       "allowVoice": true,
       "reboot_now_time": 0,
       "reboot_timer": 0
@@ -121,7 +121,7 @@
       "allowInx": true,
       "allowFloater": false,
       "allowGucciMods": true,
-      "allowKernel": false,
+      "allowKernel": true,
       "allowVoice": false,
       "reboot_now_time": 0,
       "reboot_timer": 0
@@ -135,7 +135,7 @@
       "allowInx": true,
       "allowFloater": true,
       "allowGucciMods": true,
-      "allowKernel": false,
+      "allowKernel": true,
       "allowVoice": true,
       "reboot_now_time": 0,
       "reboot_timer": 0
@@ -149,7 +149,7 @@
       "allowInx": true,
       "allowFloater": true,
       "allowGucciMods": true,
-      "allowKernel": false,
+      "allowKernel": true,
       "allowVoice": true,
       "reboot_now_time": 0,
       "reboot_timer": 0
@@ -163,7 +163,7 @@
       "allowInx": true,
       "allowFloater": true,
       "allowGucciMods": false,
-      "allowKernel": false,
+      "allowKernel": true,
       "allowVoice": false,
       "reboot_now_time": 0,
       "reboot_timer": 0
@@ -177,7 +177,7 @@
       "allowInx": true,
       "allowFloater": false,
       "allowGucciMods": true,
-      "allowKernel": false,
+      "allowKernel": true,
       "allowVoice": false,
       "reboot_now_time": 0,
       "reboot_timer": 0
@@ -191,7 +191,7 @@
       "allowInx": true,
       "allowFloater": true,
       "allowGucciMods": true,
-      "allowKernel": false,
+      "allowKernel": true,
       "allowVoice": true,
       "reboot_now_time": 0,
       "reboot_timer": 0
