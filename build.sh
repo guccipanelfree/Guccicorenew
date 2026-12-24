@@ -6444,19 +6444,38 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         }
     }
 
-    // 🚀 Resolve correct su binary for APatch / KernelSU / Magisk
+    // 🚀 APatch-safe su resolver: creates a symlink named "su" so argv[0] ends with "su"
     private fun resolveSuPath(): String {
-        val candidates = listOf(
+        val realSu = listOf(
             "/data/adb/ap/bin/su",     // APatch
             "/data/adb/ksu/bin/su",    // KernelSU
             "/data/adb/magisk/su",     // Magisk
-            "/system/bin/su",          // Fallback
+            "/system/bin/su",
             "/system/xbin/su"
-        )
-        for (p in candidates) {
-            if (File(p).exists()) return p
+        ).firstOrNull { File(it).exists() } ?: "su"
+
+        // If realSu is APatch's apd binary, create a symlink named "su" in cache dir
+        val link = File(cacheDir, "su")
+        if (realSu.contains("/ap/")) {
+            try {
+                if (link.exists() || link.isDirectory) link.delete()
+                val ok = try {
+                    java.nio.file.Files.createSymbolicLink(
+                        link.toPath(),
+                        File(realSu).toPath()
+                    )
+                    true
+                } catch (_: Throwable) {
+                    // fallback: use Runtime ln
+                    ProcessBuilder("ln", "-sf", realSu, link.absolutePath).start().waitFor() == 0
+                }
+                if (ok && link.exists()) {
+                    link.setExecutable(true)
+                    return link.absolutePath
+                }
+            } catch (_: Throwable) {}
         }
-        return "su"
+        return realSu
     }
 
     private fun startTerminalSession() {
@@ -6486,8 +6505,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
                 "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin"
             )
 
-            // 🚀 CRITICAL FIX: APatch ke liye su -c "<command>" form use karo
-            // (bare `su` APatch me apd usage print karta hai)
             val launchCmd = "cd '$randDir' && export TERM=xterm-256color && exec ./sys_core"
             terminalSession = TerminalSession(
                 suPath,
@@ -6500,7 +6517,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
             terminalView?.attachSession(terminalSession)
 
-            // Auto-license after sys_core TUI ready
             if (swAutoLicense.isChecked) {
                 val lic = prefs.getString("game_key", "").orEmpty()
                     .ifEmpty { prefs.getString("license_key", "").orEmpty() }
