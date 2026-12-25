@@ -217,7 +217,9 @@
       "reboot_timer": 0
     },
     "GUCCI2": {
-      "deviceIds": [],
+      "deviceIds": [
+        "401f462be855169cInfinixX6891INFINIXInfinixX6891qcomInfinixX6891InfinixX6891unknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
