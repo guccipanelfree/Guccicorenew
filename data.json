@@ -201,7 +201,9 @@
       "reboot_timer": 0
     },
     "WOTA": {
-      "deviceIds": [],
+      "deviceIds": [
+        "46ee4cbc0580ef66sunnyRedmisunnyqcomM2101K7AIsunnyinunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
