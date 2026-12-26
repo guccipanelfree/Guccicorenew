@@ -1672,7 +1672,6 @@ import java.io.File
 import java.util.UUID
 
 object PdcachePatcher {
-    // 🚀 35-char hex strings (first 34 chars = 17 bytes; 17th byte '4E' is common)
     private const val OLD_HEX = "a556904173b3c9f4bbda0fc38d2e760a4e8"
     private const val NEW_HEX = "216a7113b7f1bc74eb2289d47f2a406d4e8"
 
@@ -1697,19 +1696,24 @@ object PdcachePatcher {
         return -1
     }
 
-    // 🚀 Try real su first ("su" -> /system/bin/su), APatch apd binary last
+    // 🚀 FIX: Only use system su paths. NEVER use /data/adb/ap/bin/su
+    // (APatch internal binary → error=13 Permission denied when exec'd from app UID)
+    // Also override PATH so `su` never resolves to APatch's daemon binary.
     private fun runRoot(cmd: String): Triple<Int, String, String> {
         val suCandidates = listOf(
-            "su",
             "/system/bin/su",
-            "/data/adb/ksu/bin/su",
-            "/data/adb/magisk/su",
-            "/data/adb/ap/bin/su"
+            "/system/xbin/su",
+            "/sbin/su",
+            "/su/bin/su"
         )
         var lastErr = ""
         for (su in suCandidates) {
+            if (!File(su).exists()) continue
             try {
-                val p = ProcessBuilder(su, "-c", cmd).redirectErrorStream(true).start()
+                val pb = ProcessBuilder(su, "-c", cmd)
+                // 🚀 Force system PATH — avoids /data/adb/ap/bin/su resolution
+                pb.environment()["PATH"] = "/system/bin:/system/xbin:/sbin:/vendor/bin"
+                val p = pb.redirectErrorStream(true).start()
                 val out = p.inputStream.bufferedReader().readText()
                 val code = p.waitFor()
                 if (code == 0) return Triple(0, out, "")
@@ -1718,7 +1722,7 @@ object PdcachePatcher {
                 lastErr = "$su: ${e.message}"
             }
         }
-        return Triple(-1, "", lastErr)
+        return Triple(-1, "", lastErr.ifBlank { "No usable su binary found" })
     }
 
     fun patch(context: Context, targetPath: String, on: Boolean): String? {
@@ -1764,7 +1768,6 @@ object PdcachePatcher {
             }
 
             if (!patched) {
-                // Already patched?
                 if (indexOf(currentBytes, to17) >= 0 || indexOf(currentBytes, to16) >= 0) return null
                 return "Hash not found in pdcache"
             }
