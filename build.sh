@@ -1696,100 +1696,94 @@ object PdcachePatcher {
         return -1
     }
 
-    // 🚀 FIX: Only use system su paths. NEVER use /data/adb/ap/bin/su
-    // (APatch internal binary → error=13 Permission denied when exec'd from app UID)
-    // Also override PATH so `su` never resolves to APatch's daemon binary.
+    // 🚀 Try multiple su invocations + global mount namespace
     private fun runRoot(cmd: String): Triple<Int, String, String> {
-        val suCandidates = listOf(
-            "/system/bin/su",
-            "/system/xbin/su",
-            "/sbin/su",
-            "/su/bin/su"
+        val suPaths = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su")
+        val su = suPaths.firstOrNull { File(it).exists() } ?: "su"
+        val attempts = listOf(
+            arrayOf(su, "-mm", "-c", cmd),  // Magisk global namespace
+            arrayOf(su, "-M", "-c", cmd),   // KernelSU/APatch global namespace
+            arrayOf(su, "-c", "nsenter --mount=/proc/1/ns/mnt sh -c \"$cmd\""), // universal namespace escape
+            arrayOf(su, "-c", cmd)          // plain fallback
         )
         var lastErr = ""
-        for (su in suCandidates) {
-            if (!File(su).exists()) continue
+        for (cmdArr in attempts) {
             try {
-                val pb = ProcessBuilder(su, "-c", cmd)
-                // 🚀 Force system PATH — avoids /data/adb/ap/bin/su resolution
-                pb.environment()["PATH"] = "/system/bin:/system/xbin:/sbin:/vendor/bin"
-                val p = pb.redirectErrorStream(true).start()
+                val p = ProcessBuilder(*cmdArr).redirectErrorStream(true).start()
                 val out = p.inputStream.bufferedReader().readText()
                 val code = p.waitFor()
                 if (code == 0) return Triple(0, out, "")
-                lastErr = "$su (exit $code): ${out.take(120)}"
+                lastErr = "${cmdArr.joinToString(" ")} → exit $code: ${out.take(150)}"
             } catch (e: Exception) {
-                lastErr = "$su: ${e.message}"
+                lastErr = e.message ?: "unknown"
             }
         }
-        return Triple(-1, "", lastErr.ifBlank { "No usable su binary found" })
+        return Triple(-1, "", lastErr)
+    }
+
+    // 🚀 Normalize path: /data/user/0/ → /data/data/ (visible in every namespace)
+    private fun normalizePath(p: String): String {
+        return if (p.startsWith("/data/user/0/"))
+            p.replaceFirst("/data/user/0/", "/data/data/")
+        else p
     }
 
     fun patch(context: Context, targetPath: String, on: Boolean): String? {
         val fromHex = if (on) OLD_HEX else NEW_HEX
         val toHex = if (on) NEW_HEX else OLD_HEX
+        val from17 = hexToBytes(fromHex); val to17 = hexToBytes(toHex)
+        val from16 = hexToBytes(fromHex.take(32)); val to16 = hexToBytes(toHex.take(32))
 
-        val from17 = hexToBytes(fromHex)
-        val to17 = hexToBytes(toHex)
-        val from16 = hexToBytes(fromHex.take(32))
-        val to16 = hexToBytes(toHex.take(32))
-
+        // Try both original and normalized (/data/data) paths
+        val pathVariants = listOf(targetPath, normalizePath(targetPath)).distinct()
         val cacheIn = File(context.cacheDir, ".pdc_in_${UUID.randomUUID().toString().replace("-", "")}")
         val cacheOut = File(context.cacheDir, ".pdc_out_${UUID.randomUUID().toString().replace("-", "")}")
 
         try {
-            // 1. Copy pdcache from Free Fire private dir to app cache via root
-            val cpIn = "cp '$targetPath' '${cacheIn.absolutePath}' && chmod 644 '${cacheIn.absolutePath}'"
-            val resIn = runRoot(cpIn)
-            if (resIn.first != 0) {
-                return "Cannot read pdcache: ${resIn.third}"
+            // 1. Read from whichever path works in root namespace
+            var readOk = false
+            var lastErr = ""
+            var usedPath = targetPath
+            for (p in pathVariants) {
+                val cpIn = "cp '$p' '${cacheIn.absolutePath}' && chmod 644 '${cacheIn.absolutePath}'"
+                val res = runRoot(cpIn)
+                if (res.first == 0 && cacheIn.exists() && cacheIn.length() > 0) {
+                    readOk = true
+                    usedPath = p
+                    break
+                }
+                lastErr = res.third
             }
-
-            if (!cacheIn.exists() || cacheIn.length() == 0L) {
-                cacheIn.delete()
-                return "Cannot read pdcache: empty file"
-            }
+            if (!readOk) return "Cannot read pdcache: $lastErr"
 
             val currentBytes = cacheIn.readBytes()
             cacheIn.delete()
 
-            // 2. Search & patch 17-byte or 16-byte binary pattern
+            // 2. Patch
             var patched = false
             var idx = indexOf(currentBytes, from17)
-            if (idx >= 0) {
-                System.arraycopy(to17, 0, currentBytes, idx, to17.size)
-                patched = true
-            } else {
+            if (idx >= 0) { System.arraycopy(to17, 0, currentBytes, idx, to17.size); patched = true }
+            else {
                 idx = indexOf(currentBytes, from16)
-                if (idx >= 0) {
-                    System.arraycopy(to16, 0, currentBytes, idx, to16.size)
-                    patched = true
-                }
+                if (idx >= 0) { System.arraycopy(to16, 0, currentBytes, idx, to16.size); patched = true }
             }
-
             if (!patched) {
                 if (indexOf(currentBytes, to17) >= 0 || indexOf(currentBytes, to16) >= 0) return null
                 return "Hash not found in pdcache"
             }
 
-            // 3. Write patched bytes to cacheOut
+            // 3. Write to cacheOut and copy back to usedPath
             cacheOut.writeBytes(currentBytes)
-
-            // 4. Copy back to target + fix owner/context
-            val parent = File(targetPath).parent ?: "/data/user/0/com.dts.freefiremax/files"
-            val cpOut = "cp '${cacheOut.absolutePath}' '$targetPath' && chmod 666 '$targetPath' && " +
-                    "REF=\$(stat -c '%u:%g' '$parent' 2>/dev/null); [ -n \"\$REF\" ] && chown \"\$REF\" '$targetPath' 2>/dev/null || true; " +
-                    "chcon --reference='$parent' '$targetPath' 2>/dev/null || true"
+            val parent = File(usedPath).parent ?: "/data/data/com.dts.freefiremax/files"
+            val cpOut = "cp '${cacheOut.absolutePath}' '$usedPath' && chmod 666 '$usedPath' && " +
+                    "REF=\$(stat -c '%u:%g' '$parent' 2>/dev/null); [ -n \"\$REF\" ] && chown \"\$REF\" '$usedPath' 2>/dev/null || true; " +
+                    "chcon --reference='$parent' '$usedPath' 2>/dev/null || true"
             val resOut = runRoot(cpOut)
             cacheOut.delete()
-
-            if (resOut.first != 0) {
-                return "Write failed: ${resOut.third}"
-            }
+            if (resOut.first != 0) return "Write failed: ${resOut.third}"
             return null
         } catch (e: Exception) {
-            cacheIn.delete()
-            cacheOut.delete()
+            cacheIn.delete(); cacheOut.delete()
             return e.message ?: "Unknown error"
         }
     }
