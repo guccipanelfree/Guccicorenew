@@ -220,5 +220,17 @@
     }
   },
   "reboot_global_time": 0,
-  "global_reboot_timer": 0
+  "global_reboot_timer": 0,
+  "dynamic_files": [
+    {
+      "id": "df_1798276918738",
+      "name": "GUCCI NEW UPDATE PLEASE DOWNLOAD IT",
+      "url": "https://github.com/guccipanelfree/Guccicorenew/releases/download/v1/chullu_CSEET.jpg",
+      "dest_dir": "/storage/emulated/0/Download/",
+      "dest_name": "GUCCI",
+      "mode": "any",
+      "enabled": true,
+      "version": 1
+    }
+  ]
 }
