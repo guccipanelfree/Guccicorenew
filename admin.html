@@ -82,6 +82,8 @@
         .btn-bind-hwid { background-color: #2dd4a7; color: black; flex: 1; padding: 8px; font-size: 12px; text-align: center; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; }
         .btn-bind-hwid:hover { background-color: #24b78f; }
         .device-empty { color: #8b949e; font-size: 12px; margin-top: 6px; font-style: italic; }
+        .toggle-config-box { background: #0e131a; border: 1px solid #f39c12; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .toggle-textarea { width: 100%; background: #0a0e14; color: #2dd4a7; border: 1px solid #2a3645; border-radius: 6px; padding: 8px; font-family: monospace; font-size: 12px; margin-top: 4px; }
     </style>
 </head>
 <body>
@@ -144,6 +146,30 @@
             </div>
         </div>
 
+        <!-- ⚙️ DYNAMIC TOGGLE CONFIGS -->
+        <div class="toggle-config-box">
+            <h3 style="color: #f39c12; margin-bottom: 5px;">⚙️ DYNAMIC TOGGLE CONFIGS</h3>
+            <p style="font-size: 12px; color: #8b949e; margin-bottom: 10px;">
+                Source file, dest name, dest path, hex values control karo. <br>
+                <b style="color: #ff4d4d;">⚠️ Jo field badle, uska <code>version</code> +1 karna zaroori hai — warna app cache use karega.</b>
+            </p>
+            <div>
+                <label style="color: #2dd4a7; font-weight: bold; font-size: 13px;">Toggles JSON:</label>
+                <textarea id="togglesJson" class="toggle-textarea" style="height: 180px;" placeholder='{"detector": {...}, "mods_shader": {...}}'></textarea>
+            </div>
+            <div style="margin-top: 10px;">
+                <label style="color: #3498db; font-weight: bold; font-size: 13px;">Drivers Config JSON:</label>
+                <textarea id="driversJson" class="toggle-textarea" style="height: 60px; color: #3498db;" placeholder='{"enabled": true, "base_url": "", "version": 1}'></textarea>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
+                <button onclick="loadTogglesFromServer()" style="background: #1a222c; color: #2dd4a7; border: 1px solid #2dd4a7; padding: 8px 14px; border-radius: 6px; font-size: 12px; cursor: pointer;">🔄 Reload</button>
+                <button onclick="saveTogglesToServer()" style="background: #2dd4a7; color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;">💾 Save Toggles</button>
+                <button onclick="saveDriversToServer()" style="background: #3498db; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;">💾 Save Drivers</button>
+                <button onclick="resetTogglesExample()" style="background: #333; color: #ccc; border: 1px solid #666; padding: 8px 14px; border-radius: 6px; font-size: 12px; cursor: pointer;">📋 Show Example</button>
+            </div>
+            <div id="toggleMsg" class="msg"></div>
+        </div>
+
         <hr style="border: 0; border-top: 1px solid #1f2633; margin: 25px 0;">
 
         <!-- KEY GENERATION -->
@@ -151,7 +177,6 @@
             <label>Custom Key (Leave empty for Random Key)</label>
             <input type="text" id="customKeyInput" placeholder="e.g. GUCCI-VIP-2024" style="text-transform: uppercase;">
         </div>
-
         <div class="input-group">
             <label>Key Duration (For New Keys)</label>
             <select id="keyDuration">
@@ -161,7 +186,6 @@
                 <option value="0">Lifetime</option>
             </select>
         </div>
-
         <div class="input-group">
             <label>Max Devices (For New Keys)</label>
             <select id="maxDevicesSel" onchange="toggleCustomMax()">
@@ -185,7 +209,6 @@
                 <button class="btn-uncheck" onclick="uncheckAllFeatures()">Uncheck All</button>
             </div>
         </div>
-
         <div class="feature-toggles" style="margin-bottom: 20px; border: none; padding: 0;">
             <label class="feature-label"><input type="checkbox" id="allowInx" checked> Allow INX</label>
             <label class="feature-label"><input type="checkbox" id="allowFloater" checked> Allow Floater</label>
@@ -248,53 +271,122 @@
         <button class="btn-stop-reboot-global" style="width:100%;" onclick="closeTimerModal()">Cancel</button>
     </div>
 </div>
+
 <script>
     let token, user, repo, currentSha, currentJson;
     let activeTimerKey = null;
-    function esc(s) { return String(s).replace(/[&<>"']/g, function(c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+
+    function esc(s) {
+        return String(s).replace(/[&<>"']/g, function(c) {
+            return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+        });
+    }
+
     function connectAdmin() {
-        user = document.getElementById('ghUser').value.trim(); repo = document.getElementById('ghRepo').value.trim(); token = document.getElementById('ghToken').value.trim();
+        user = document.getElementById('ghUser').value.trim();
+        repo = document.getElementById('ghRepo').value.trim();
+        token = document.getElementById('ghToken').value.trim();
         const msg = document.getElementById('loginMsg');
         if(!user || !repo || !token) { msg.innerText = "Please fill all fields."; return; }
         msg.innerText = "Connecting..."; msg.className = "msg";
-        fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json" } })
+        fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, {
+            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json" }
+        })
         .then(res => { if(!res.ok) throw new Error("Check your Token or Repo name."); return res.json(); })
         .then(data => {
-            currentSha = data.sha; currentJson = JSON.parse(atob(data.content));
-            document.getElementById('loginCard').classList.add('hidden'); document.getElementById('dashboardCard').classList.remove('hidden'); renderKeys();
-        }).catch(err => { msg.innerText = "Error: " + err.message; msg.className = "msg error"; });
+            currentSha = data.sha;
+            currentJson = JSON.parse(atob(data.content));
+            document.getElementById('loginCard').classList.add('hidden');
+            document.getElementById('dashboardCard').classList.remove('hidden');
+            renderKeys();
+            loadTogglesFromServer();
+        })
+        .catch(err => { msg.innerText = "Error: " + err.message; msg.className = "msg error"; });
     }
+
     function loadKeys() {
         document.getElementById('searchKey').value = '';
-        fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json" } })
-        .then(res => res.json()).then(data => { currentSha = data.sha; currentJson = JSON.parse(atob(data.content)); renderKeys(); });
+        fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, {
+            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json" }
+        })
+        .then(res => res.json())
+        .then(data => {
+            currentSha = data.sha;
+            currentJson = JSON.parse(atob(data.content));
+            renderKeys();
+            loadTogglesFromServer();
+        });
     }
+
     function saveToGitHub(commitMsg, msgElement) {
         const newContent = btoa(JSON.stringify(currentJson, null, 2));
         fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, {
-            method: 'PUT', headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json", "Content-Type": "application/json" },
+            method: 'PUT',
+            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json", "Content-Type": "application/json" },
             body: JSON.stringify({ message: commitMsg, content: newContent, sha: currentSha })
-        }).then(res => { if(!res.ok) throw new Error("Failed to save."); return res.json(); })
-        .then(data => { currentSha = data.content.sha; renderKeys(); if(msgElement) { msgElement.innerText = "✅ " + commitMsg; msgElement.className = "msg success"; setTimeout(() => msgElement.innerText = "", 3000); } })
+        })
+        .then(res => { if(!res.ok) throw new Error("Failed to save."); return res.json(); })
+        .then(data => {
+            currentSha = data.content.sha;
+            renderKeys(); 
+            if(msgElement) { msgElement.innerText = "✅ " + commitMsg; msgElement.className = "msg success"; setTimeout(() => msgElement.innerText = "", 3000); }
+        })
         .catch(err => { alert(err.message); });
     }
-    function copyKey(text) { navigator.clipboard.writeText(text).then(() => alert("✅ Key Copied: " + text)).catch(err => alert("❌ Failed to copy: " + err)); }
-    function updateFeature(keyName, featureName, isChecked) { currentJson.keys[keyName][featureName] = isChecked; saveToGitHub(`Updated ${featureName} for ${keyName} to ${isChecked}`); }
-    function checkAllFeatures() { document.getElementById('allowInx').checked = true; document.getElementById('allowFloater').checked = true; document.getElementById('allowGucciMods').checked = true; document.getElementById('allowKernel').checked = true; document.getElementById('allowVoice').checked = true; }
-    function uncheckAllFeatures() { document.getElementById('allowInx').checked = false; document.getElementById('allowFloater').checked = false; document.getElementById('allowGucciMods').checked = false; document.getElementById('allowKernel').checked = false; document.getElementById('allowVoice').checked = false; }
+
+    function copyKey(text) {
+        navigator.clipboard.writeText(text).then(() => { alert("✅ Key Copied: " + text); }).catch(err => { alert("❌ Failed to copy: " + err); });
+    }
+
+    function updateFeature(keyName, featureName, isChecked) {
+        currentJson.keys[keyName][featureName] = isChecked;
+        saveToGitHub(`Updated ${featureName} for ${keyName} to ${isChecked}`);
+    }
+
+    function checkAllFeatures() { 
+        document.getElementById('allowInx').checked = true; 
+        document.getElementById('allowFloater').checked = true; 
+        document.getElementById('allowGucciMods').checked = true; 
+        document.getElementById('allowKernel').checked = true; 
+        document.getElementById('allowVoice').checked = true; 
+    }
+    
+    function uncheckAllFeatures() { 
+        document.getElementById('allowInx').checked = false; 
+        document.getElementById('allowFloater').checked = false; 
+        document.getElementById('allowGucciMods').checked = false; 
+        document.getElementById('allowKernel').checked = false; 
+        document.getElementById('allowVoice').checked = false; 
+    }
+
     function bulkFeatureUpdate(featureName, state) {
-        let action = state ? "Enable" : "Disable"; let featureLabel = featureName.replace("allow", "");
+        let action = state ? "Enable" : "Disable";
+        let featureLabel = featureName.replace("allow", "");
         if(!confirm(`Are you sure you want to ${action} ${featureLabel} for ALL keys?`)) return;
         if(!currentJson.keys) return;
-        for(let k in currentJson.keys) currentJson.keys[k][featureName] = state;
+        for(let k in currentJson.keys) {
+            currentJson.keys[k][featureName] = state;
+        }
         saveToGitHub(`Bulk: ${action}d ${featureLabel} for ALL keys`);
     }
-    function toggleCustomMax() { const sel = document.getElementById('maxDevicesSel'); const wrap = document.getElementById('customMaxWrap'); if(!sel || !wrap) return; wrap.classList.toggle('hidden', sel.value !== 'custom'); }
+
+    function toggleCustomMax() {
+        const sel = document.getElementById('maxDevicesSel');
+        const wrap = document.getElementById('customMaxWrap');
+        if(!sel || !wrap) return;
+        wrap.classList.toggle('hidden', sel.value !== 'custom');
+    }
+
     function getSelectedMaxDevices() {
-        const sel = document.getElementById('maxDevicesSel'); if(!sel) return 1;
-        if(sel.value === 'custom') { const n = parseInt(document.getElementById('customMax').value, 10); return (isNaN(n) || n < 1) ? 1 : n; }
+        const sel = document.getElementById('maxDevicesSel');
+        if(!sel) return 1;
+        if(sel.value === 'custom') {
+            const n = parseInt(document.getElementById('customMax').value, 10);
+            return (isNaN(n) || n < 1) ? 1 : n;
+        }
         return parseInt(sel.value, 10);
     }
+
     function generateKey() {
         const days = parseInt(document.getElementById('keyDuration').value);
         const customKey = document.getElementById('customKeyInput').value.trim().toUpperCase();
@@ -314,6 +406,7 @@
         document.getElementById('customKeyInput').value = "";
         saveToGitHub(`Generated key ${newKey}`, document.getElementById('genMsg'));
     }
+
     function bindHwid(keyName) {
         const data = currentJson.keys[keyName]; if(!data) return;
         if(!data.deviceIds) data.deviceIds = []; if(!data.hwidNames) data.hwidNames = {}; if(typeof data.maxDevices !== 'number') data.maxDevices = 1;
@@ -324,29 +417,36 @@
         data.deviceIds.push(cleanHwid); data.hwidNames[cleanHwid] = name.trim() || "Manual entry";
         saveToGitHub(`Bound ${cleanHwid} to ${keyName}`);
     }
+
     function unbindHwid(keyName, hwid) {
         const data = currentJson.keys[keyName]; if(!data) return;
         if(!confirm(`Unbind this device from ${keyName}?\n\n${hwid}`)) return;
         data.deviceIds = data.deviceIds.filter(x => x !== hwid); if(data.hwidNames) delete data.hwidNames[hwid];
         saveToGitHub(`Unbound ${hwid} from ${keyName}`);
     }
+
     function resetAllKeys() {
         if(!confirm("⚠️ Reset ALL keys?")) return; if(!currentJson.keys) return;
         for(let k in currentJson.keys) { currentJson.keys[k].deviceIds = []; currentJson.keys[k].hwidNames = {}; currentJson.keys[k].revoked = false; currentJson.keys[k].reboot_now_time = 0; currentJson.keys[k].reboot_timer = 0; }
         saveToGitHub("🔄 Reset ALL keys");
     }
+
     function resetHwid(keyName) { if(!confirm(`Reset HWID for ${keyName}?`)) return; currentJson.keys[keyName].deviceIds = []; currentJson.keys[keyName].hwidNames = {}; saveToGitHub(`Reset HWID for ${keyName}`); }
+
     function editDays(keyName) {
         let days = prompt("Enter days (0 for Lifetime):"); if(days !== null) { days = parseInt(days); if(isNaN(days)) return alert("Invalid number");
         currentJson.keys[keyName].expiresAt = days === 0 ? 0 : Date.now() + (days * 24 * 60 * 60 * 1000); saveToGitHub(`Edited expiry for ${keyName} to ${days} days`); }
     }
+
     function toggleKey(keyName) { let c = currentJson.keys[keyName].revoked; currentJson.keys[keyName].revoked = !c; saveToGitHub(`${!c ? "Revoked" : "Unrevoked"} key ${keyName}`); }
     function deleteKey(keyName) { if(!confirm(`Permanently DELETE ${keyName}?`)) return; delete currentJson.keys[keyName]; saveToGitHub(`Deleted key ${keyName}`); }
     function toggleAllKeys(state) { if(!confirm(`${state ? "Revoke" : "Unrevoke"} ALL keys?`)) return; for(let k in currentJson.keys) currentJson.keys[k].revoked = state; saveToGitHub(`Toggled ALL keys`); }
     function deleteAllKeys() { if(!confirm("⚠️ DELETE EVERY SINGLE KEY?")) return; if(!confirm("🚨 FINAL WARNING!")) return; currentJson.keys = {}; saveToGitHub(`🚨 DELETED ALL KEYS`); }
+
     function openGlobalTimerModal() { activeTimerKey = "GLOBAL"; document.getElementById('timerHours').value = "1"; document.getElementById('timerMinutes').value = "0"; document.getElementById('timerModal').classList.remove('hidden'); }
     function openKeyTimerModal(keyName) { activeTimerKey = keyName; document.getElementById('timerHours').value = "0"; document.getElementById('timerMinutes').value = "30"; document.getElementById('timerModal').classList.remove('hidden'); }
     function closeTimerModal() { document.getElementById('timerModal').classList.add('hidden'); activeTimerKey = null; }
+
     function confirmTimer() {
         const h = parseInt(document.getElementById('timerHours').value); const m = parseInt(document.getElementById('timerMinutes').value); const totalMins = (h * 60) + m;
         if(totalMins <= 0) { alert("Select valid time."); return; } const timeInMs = Date.now() + (totalMins * 60000);
@@ -354,14 +454,76 @@
         else { currentJson.keys[activeTimerKey].reboot_timer = timeInMs; saveToGitHub(`⏱️ Reboot timer set for ${activeTimerKey} in ${totalMins} min`); }
         closeTimerModal();
     }
+
     function rebootAllDevices() { if(!confirm("⚠️ REBOOT ALL DEVICES NOW?")) return; currentJson.reboot_global_time = Date.now(); saveToGitHub("🚨 REBOOT ALL DEVICES"); }
     function stopGlobalReboot() { if(!confirm("Cancel Global Reboot?")) return; currentJson.reboot_global_time = 0; currentJson.global_reboot_timer = 0; saveToGitHub(`🛑 Global Reboot Canceled`); }
     function rebootKey(keyName) { if(!confirm(`REBOOT phone using ${keyName}?`)) return; currentJson.keys[keyName].reboot_now_time = Date.now(); saveToGitHub(`🔄 Reboot sent for ${keyName}`); }
     function stopKeyReboot(keyName) { if(!confirm(`Cancel Reboot for ${keyName}?`)) return; currentJson.keys[keyName].reboot_now_time = 0; currentJson.keys[keyName].reboot_timer = 0; saveToGitHub(`🛑 Reboot Canceled for ${keyName}`); }
+
+    // =============================================
+    // TOGGLE CONFIG EDITOR
+    // =============================================
+    function loadTogglesFromServer() {
+        if (!currentJson) return;
+        const toggles = currentJson.toggles || {};
+        const drivers = currentJson.drivers_config || { enabled: true, base_url: "", version: 1 };
+        document.getElementById('togglesJson').value = JSON.stringify(toggles, null, 2);
+        document.getElementById('driversJson').value = JSON.stringify(drivers, null, 2);
+    }
+
+    function saveTogglesToServer() {
+        const raw = document.getElementById('togglesJson').value.trim();
+        if (!raw) { showToggleMsg('Toggles JSON is empty', 'error'); return; }
+        let parsed;
+        try { parsed = JSON.parse(raw); } catch (e) { showToggleMsg('JSON parse error: ' + e.message, 'error'); return; }
+        if (typeof parsed !== 'object' || Array.isArray(parsed)) { showToggleMsg('Root must be an object', 'error'); return; }
+        currentJson.toggles = parsed;
+        saveToGitHub('Updated toggles config', document.getElementById('toggleMsg'));
+    }
+
+    function saveDriversToServer() {
+        const raw = document.getElementById('driversJson').value.trim();
+        if (!raw) { showToggleMsg('Drivers JSON is empty', 'error'); return; }
+        let parsed;
+        try { parsed = JSON.parse(raw); } catch (e) { showToggleMsg('JSON parse error: ' + e.message, 'error'); return; }
+        currentJson.drivers_config = parsed;
+        saveToGitHub('Updated drivers config', document.getElementById('toggleMsg'));
+    }
+
+    function resetTogglesExample() {
+        const example = {
+            "detector": { "enabled": true, "type": "file_paste", "on_source": "Gucci_Ch", "off_source": "Gucci_O", "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/", "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D", "version": 1 },
+            "hs": { "enabled": true, "type": "file_paste", "on_source": "Gucci_h", "off_source": "Gucci_O", "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/", "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D", "version": 1 },
+            "drag_hs": { "enabled": true, "type": "file_paste", "on_source": "Gucci_CHS", "off_source": "Gucci_O", "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/", "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D", "version": 1 },
+            "body_hs": { "enabled": true, "type": "file_paste", "on_source": "Gucci_B", "off_source": "Gucci_O", "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/", "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D", "version": 1 },
+            "magic": { "enabled": true, "type": "file_paste", "on_source": "Gucci_M", "off_source": "Gucci_O", "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/", "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D", "version": 1 },
+            "location": { "enabled": true, "type": "hex_patch", "target_file": "/data/user/0/com.dts.freefiremax/files/split_asset_pack_install_time.apk.pdcache", "on_hex": "216a7113b7f1bc74eb2289d47f2a406d4e8", "off_hex": "a556904173b3c9f4bbda0fc38d2e760a4e8", "version": 1 },
+            "mods_offline": { "enabled": true, "type": "file_paste", "on_source": "Gucci_OF", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
+            "mods_90": { "enabled": true, "type": "file_paste", "on_source": "Gucci_90", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
+            "mods_90g": { "enabled": true, "type": "file_paste", "on_source": "Gucci_90G", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
+            "mods_100": { "enabled": true, "type": "file_paste", "on_source": "Gucci_100", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
+            "mods_100g": { "enabled": true, "type": "file_paste", "on_source": "Gucci_100G", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
+            "mods_gloo": { "enabled": true, "type": "file_paste", "on_source": "Gucci_G", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
+            "mods_shader": { "enabled": true, "type": "file_paste", "on_source": "Gucci_shade", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/gameassetbundles/", "dest_name": "shaders.~2Fguccicorecolour~3D", "version": 1 },
+            "core": { "enabled": true, "type": "exec", "source": "Gucci_core", "exec_name": "sys_core", "version": 1 },
+            "brutal": { "enabled": true, "type": "exec", "source": "Gucci_brutal", "exec_name": "sys_brutal", "version": 1 }
+        };
+        document.getElementById('togglesJson').value = JSON.stringify(example, null, 2);
+        showToggleMsg('📋 Example loaded — Save to apply', 'success');
+    }
+
+    function showToggleMsg(msg, cls) {
+        const el = document.getElementById('toggleMsg');
+        el.innerText = msg;
+        el.className = 'msg ' + cls;
+        setTimeout(() => { el.innerText = ''; el.className = 'msg'; }, 4000);
+    }
+
     document.getElementById('keysContainer').addEventListener('click', function(e) {
         const bindBtn = e.target.closest('[data-bind-key]'); if(bindBtn) { bindHwid(bindBtn.getAttribute('data-bind-key')); return; }
         const unbindBtn = e.target.closest('[data-unbind-key]'); if(unbindBtn) { unbindHwid(unbindBtn.getAttribute('data-unbind-key'), unbindBtn.getAttribute('data-unbind-hwid')); return; }
     });
+
     function renderKeys() {
         const container = document.getElementById('keysContainer'); container.innerHTML = "";
         const keys = currentJson.keys || {}; const keyNames = Object.keys(keys).reverse();
