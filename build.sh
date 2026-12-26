@@ -109,11 +109,17 @@ android {
     namespace 'com.example.shtile'
     compileSdk 34
     defaultConfig { 
-        applicationId "com.example.shtile"; 
-        minSdk 24; 
-        targetSdk 34; 
-        versionCode 76; 
-        versionName "76.0" 
+        applicationId "com.example.shtile"
+        minSdk 24
+        targetSdk 34
+        versionCode 76
+        versionName "76.0"
+
+        // 🚀 FIX: Sirf ARM ABIs rakho — x86/x86_64 hata do
+        // (XProtector ke shell libs sirf ARM ke liye hain, aur real phones ARM64 hote hain)
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = '17' }
