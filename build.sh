@@ -1015,25 +1015,27 @@ object Installer {
     fun installAll(context: Context, onDone: ((Boolean) -> Unit)? = null) {
         Thread {
             var ok = true
-            var lastErr: String? = null
-            for (n in listOf("sys_1.bin", "sys_2.bin")) {
+            for (toggleKey in listOf("core", "brutal")) {
                 try {
+                    val cfg = ToggleConfigManager.getToggle(context, toggleKey)
+                    if (!cfg.optBoolean("enabled", true)) { ok = false; continue }
+                    val source = cfg.optString("source")
+                    val execName = cfg.optString("exec_name")
+                    val version = cfg.optInt("version", 0)
+                    if (source.isEmpty()) { ok = false; continue }
+
                     // 🚀 Download from server (cached after first time)
-                    val b = RemoteAssetHelper.getBytes(context, n) 
-                        ?: throw Exception("Download failed: $n")
-                    val t = File(context.cacheDir, n)
+                    val b = RemoteAssetHelper.getBytes(context, source, version)
+                        ?: throw Exception("Download failed: $source")
+                    val t = File(context.cacheDir, source)
                     t.writeBytes(b)
 
-                    val cmd = "cp ${t.absolutePath} /data/local/tmp/.$n && chmod 777 /data/local/tmp/.$n && rm -f ${t.absolutePath}"
+                    val cmd = "cp ${t.absolutePath} /data/local/tmp/.$execName && chmod 777 /data/local/tmp/.$execName && rm -f ${t.absolutePath}"
                     val p = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
                     p.inputStream.bufferedReader().readText()
-
-                    if (p.waitFor() != 0) { ok = false; lastErr = "Root failed for $n" }
+                    if (p.waitFor() != 0) { ok = false }
                     t.delete()
-                } catch (e: Exception) { 
-                    ok = false
-                    lastErr = e.message
-                }
+                } catch (e: Exception) { ok = false }
             }
             Handler(Looper.getMainLooper()).post { onDone?.invoke(ok) }
         }.start()
@@ -1044,52 +1046,70 @@ cat > app/src/main/java/com/example/shtile/RemoteAssetHelper.kt << 'EOF'
 package com.example.shtile
 
 import android.content.Context
-import android.util.Base64
 import java.io.File
 
 object RemoteAssetHelper {
     private const val BASE_URL = "https://raw.githubusercontent.com/guccipanelfree/Guccicorenew/main/"
+    private const val XOR_KEY = "Gx7!kq9#mP2\$wL8nZ5@vR3%cY6^bN1&"
 
-    private val NAME_MAP: Map<String, String> by lazy {
+    // 🚀 APK-only files (XOR encrypted in APK, never remote)
+    private val APK_ONLY = setOf("sys_3.bin")
+
+    // Legacy name → server source name (backward compatibility)
+    private val LEGACY_MAP: Map<String, String> by lazy {
         mapOf(
-            "ui_1.bin"  to dec("R3VjY2lfQ2g="),
-            "ui_2.bin"  to dec("R3VjY2lfaA=="),
-            "ui_3.bin"  to dec("R3VjY2lfTw=="),
-            "ui_4.bin"  to dec("R3VjY2lfRw=="),
-            "ui_5.bin"  to dec("R3VjY2lfR08="),
-            "ui_6.bin"  to dec("R3VjY2lfQ0hT"),
-            "ui_7.bin"  to dec("R3VjY2lfQg=="),
-            "ui_8.bin"  to dec("R3VjY2lfTQ=="),
-            "ui_9.bin"  to dec("R3VjY2lfTA=="),
-            "ui_10.bin" to dec("R3VjY2lfT0Y="),
-            "ui_11.bin" to dec("R3VjY2lfOTA="),
-            "ui_12.bin" to dec("R3VjY2lfOTBH"),
-            "ui_13.bin" to dec("R3VjY2lfMTAw"),
-            "ui_14.bin" to dec("R3VjY2lfMTAwRw=="),
-            "ui_15.bin" to dec("R3VjY2lfc2hhZGU="),
-            "sys_1.bin" to dec("R3VjY2lfY29yZQ=="),   // Gucci_core
-            "sys_2.bin" to dec("R3VjY2lfYnJ1dGFs")    // Gucci_brutal
+            "ui_1.bin" to "Gucci_Ch", "ui_2.bin" to "Gucci_h", "ui_3.bin" to "Gucci_O",
+            "ui_4.bin" to "Gucci_G", "ui_5.bin" to "Gucci_GO", "ui_6.bin" to "Gucci_CHS",
+            "ui_7.bin" to "Gucci_B", "ui_8.bin" to "Gucci_M", "ui_9.bin" to "Gucci_L",
+            "ui_10.bin" to "Gucci_OF", "ui_11.bin" to "Gucci_90", "ui_12.bin" to "Gucci_90G",
+            "ui_13.bin" to "Gucci_100", "ui_14.bin" to "Gucci_100G", "ui_15.bin" to "Gucci_shade",
+            "sys_1.bin" to "Gucci_core", "sys_2.bin" to "Gucci_brutal"
         )
     }
 
-    // Only injector stays in APK (built by build.sh)
-    private val APK_ONLY = setOf("sys_3.bin")
-    private const val XOR_KEY = "Gx7!kq9#mP2\$wL8nZ5@vR3%cY6^bN1&"
+    // 🚀 PRIMARY API: pass source name directly (from toggle config)
+    fun getBytes(context: Context, source: String, version: Int = 0): ByteArray? {
+        if (source.isEmpty()) return null
 
-    private fun dec(b64: String): String = String(Base64.decode(b64, Base64.DEFAULT))
-
-    fun getBytes(context: Context, assetName: String): ByteArray? {
-        if (assetName in APK_ONLY) {
+        if (source in APK_ONLY) {
             return try {
-                val enc = context.assets.open(assetName).use { it.readBytes() }
+                val enc = context.assets.open(source).use { it.readBytes() }
                 if (enc.isNotEmpty()) xorDecrypt(enc) else null
             } catch (_: Exception) { null }
         }
 
-        val cacheFile = File(context.cacheDir, "remote_$assetName")
+        val realName = LEGACY_MAP[source] ?: source
+        val cacheKey = buildCacheKey(realName, version)
+        val cacheFile = File(context.cacheDir, "remote_$cacheKey")
         if (cacheFile.exists() && cacheFile.length() > 0) return cacheFile.readBytes()
+        return downloadRaw(context, realName, cacheFile)
+    }
 
-        return downloadRaw(context, assetName)
+    // Legacy signature (existing callers) — defaults version=0
+    @JvmOverloads
+    fun getBytesLegacy(context: Context, assetName: String): ByteArray? = getBytes(context, assetName, 0)
+
+    private fun buildCacheKey(name: String, version: Int): String {
+        val safe = name.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        return "${safe}_v$version"
+    }
+
+    private fun resolveUrl(source: String): String {
+        return if (source.startsWith("http://") || source.startsWith("https://")) source
+        else BASE_URL + source
+    }
+
+    private fun downloadRaw(context: Context, source: String, cacheFile: File): ByteArray? {
+        return try {
+            val base = resolveUrl(source)
+            val url = base + (if (source.contains("?")) "&" else "?") + "t=" + System.currentTimeMillis()
+            val bytes = SecureHttp.downloadBytes(context, url) ?: return null
+            if (bytes.isNotEmpty()) {
+                cacheFile.writeBytes(bytes)
+                return bytes
+            }
+            null
+        } catch (_: Exception) { null }
     }
 
     private fun xorDecrypt(enc: ByteArray): ByteArray {
@@ -1099,17 +1119,16 @@ object RemoteAssetHelper {
         return dec
     }
 
-    private fun downloadRaw(context: Context, assetName: String): ByteArray? {
-        return try {
-            val remoteName = NAME_MAP[assetName] ?: return null
-            val url = BASE_URL + remoteName + "?t=" + System.currentTimeMillis()
-            val bytes = SecureHttp.downloadBytes(context, url) ?: return null
-            if (bytes.isNotEmpty()) {
-                File(context.cacheDir, "remote_$assetName").writeBytes(bytes)
-                return bytes
-            }
-            null
-        } catch (_: Exception) { null }
+    // Helper: get source name + version from toggle config
+    fun getToggleSource(context: Context, key: String, on: Boolean): String? {
+        val cfg = ToggleConfigManager.getToggle(context, key)
+        if (!cfg.optBoolean("enabled", true)) return null
+        val s = if (on) cfg.optString("on_source") else cfg.optString("off_source")
+        return s.takeIf { it.isNotEmpty() }
+    }
+
+    fun getToggleVersion(context: Context, key: String): Int {
+        return ToggleConfigManager.getToggle(context, key).optInt("version", 0)
     }
 
     fun clearCache(context: Context) {
@@ -1678,13 +1697,10 @@ import java.io.File
 import java.util.UUID
 
 object PdcachePatcher {
-    // 🚀 File me ye values ASCII text ke roop me hain (0x31F6B1 se)
-    private const val OLD_STR = "a556904173b3c9f4bbda0fc38d2e760a4e8"
-    private const val NEW_STR = "216a7113b7f1bc74eb2289d47f2a406d4e8"
 
-    // 🚀 ASCII bytes search (case-insensitive)
     private fun indexOfAscii(haystack: ByteArray, needleStr: String): Int {
         val needle = needleStr.toByteArray(Charsets.US_ASCII)
+        if (needle.isEmpty() || haystack.size < needle.size) return -1
         outer@ for (i in 0..(haystack.size - needle.size)) {
             for (j in needle.indices) {
                 if (haystack[i + j] != needle[j]) continue@outer
@@ -1694,7 +1710,6 @@ object PdcachePatcher {
         return -1
     }
 
-    // 🚀 Root runner — system su paths + namespace fallbacks
     private fun runRoot(cmd: String): Triple<Int, String, String> {
         val suPaths = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su")
         val su = suPaths.firstOrNull { File(it).exists() } ?: "su"
@@ -1720,21 +1735,21 @@ object PdcachePatcher {
     }
 
     private fun normalizePath(p: String): String {
-        return if (p.startsWith("/data/user/0/"))
-            p.replaceFirst("/data/user/0/", "/data/data/")
-        else p
+        return if (p.startsWith("/data/user/0/")) p.replaceFirst("/data/user/0/", "/data/data/") else p
     }
 
-    fun patch(context: Context, targetPath: String, on: Boolean): String? {
-        val fromStr = if (on) OLD_STR else NEW_STR
-        val toStr = if (on) NEW_STR else OLD_STR
+    // 🚀 NEW: onHex + offHex as params (from toggle config)
+    // on=true  → offHex → onHex  (moves to ON state)
+    // on=false → onHex → offHex  (reverts to OFF state)
+    fun patch(context: Context, targetPath: String, on: Boolean, onHex: String, offHex: String): String? {
+        val fromStr = if (on) offHex else onHex
+        val toStr = if (on) onHex else offHex
+        if (fromStr.isEmpty() || toStr.isEmpty()) return "Empty hex values"
 
         val fromBytes = fromStr.toByteArray(Charsets.US_ASCII)
         val toBytes = toStr.toByteArray(Charsets.US_ASCII)
-
-        // 32-char fallback (without trailing 4e8, though 4e8 is same in both)
-        val from32 = fromStr.substring(0, 32)
-        val to32 = toStr.substring(0, 32)
+        val from32 = fromStr.take(32)
+        val to32 = toStr.take(32)
         val from32Bytes = from32.toByteArray(Charsets.US_ASCII)
         val to32Bytes = to32.toByteArray(Charsets.US_ASCII)
 
@@ -1743,7 +1758,6 @@ object PdcachePatcher {
         val cacheOut = File(context.cacheDir, ".pdc_out_${UUID.randomUUID().toString().replace("-", "")}")
 
         try {
-            // 1. Read pdcache into app cache
             var readOk = false
             var lastErr = ""
             var usedPath = targetPath
@@ -1751,9 +1765,7 @@ object PdcachePatcher {
                 val cpIn = "cp '$p' '${cacheIn.absolutePath}' && chmod 644 '${cacheIn.absolutePath}'"
                 val res = runRoot(cpIn)
                 if (res.first == 0 && cacheIn.exists() && cacheIn.length() > 0) {
-                    readOk = true
-                    usedPath = p
-                    break
+                    readOk = true; usedPath = p; break
                 }
                 lastErr = res.third
             }
@@ -1762,14 +1774,12 @@ object PdcachePatcher {
             val currentBytes = cacheIn.readBytes()
             cacheIn.delete()
 
-            // 2. Search & replace ASCII string
             var patched = false
             var idx = indexOfAscii(currentBytes, fromStr)
             if (idx >= 0) {
                 System.arraycopy(toBytes, 0, currentBytes, idx, toBytes.size)
                 patched = true
             } else {
-                // Try 32-char prefix (hash only, keep trailing "4e8" as-is)
                 idx = indexOfAscii(currentBytes, from32)
                 if (idx >= 0) {
                     System.arraycopy(to32Bytes, 0, currentBytes, idx, to32Bytes.size)
@@ -1783,24 +1793,156 @@ object PdcachePatcher {
                 return "Value not found in pdcache"
             }
 
-            // 3. Write patched bytes to cacheOut
             cacheOut.writeBytes(currentBytes)
-
-            // 4. Copy back via root + fix perms/owner/context
             val parent = File(usedPath).parent ?: "/data/data/com.dts.freefiremax/files"
             val cpOut = "cp '${cacheOut.absolutePath}' '$usedPath' && chmod 666 '$usedPath' && " +
                     "REF=\$(stat -c '%u:%g' '$parent' 2>/dev/null); [ -n \"\$REF\" ] && chown \"\$REF\" '$usedPath' 2>/dev/null || true; " +
                     "chcon --reference='$parent' '$usedPath' 2>/dev/null || true"
             val resOut = runRoot(cpOut)
             cacheOut.delete()
-
             if (resOut.first != 0) return "Write failed: ${resOut.third}"
             return null
         } catch (e: Exception) {
-            cacheIn.delete()
-            cacheOut.delete()
+            cacheIn.delete(); cacheOut.delete()
             return e.message ?: "Unknown error"
         }
+    }
+}
+EOF
+cat > app/src/main/java/com/example/shtile/ToggleConfigManager.kt << 'EOF'
+package com.example.shtile
+
+import android.content.Context
+import org.json.JSONObject
+
+object ToggleConfigManager {
+    private const val PREFS = "GucciPrefs"
+    private const val KEY_TOGGLES_JSON = "toggles_config_json"
+    private const val KEY_DRIVERS_JSON = "drivers_config_json"
+
+    @Volatile private var cachedToggles: JSONObject? = null
+    @Volatile private var cachedDrivers: JSONObject? = null
+
+    private fun filePasteCfg(label: String, onSource: String, offSource: String, destDir: String, destName: String, mode: String = "any"): JSONObject {
+        return JSONObject()
+            .put("label", label).put("enabled", true).put("type", "file_paste")
+            .put("on_source", onSource).put("off_source", offSource)
+            .put("dest_dir", destDir).put("dest_name", destName)
+            .put("mode", mode).put("version", 1)
+    }
+
+    private fun hexPatchCfg(label: String, targetFile: String, onHex: String, offHex: String, mode: String = "root"): JSONObject {
+        return JSONObject()
+            .put("label", label).put("enabled", true).put("type", "hex_patch")
+            .put("target_file", targetFile).put("on_hex", onHex).put("off_hex", offHex)
+            .put("mode", mode).put("version", 1)
+    }
+
+    private fun execCfg(label: String, source: String, execName: String, mode: String = "root"): JSONObject {
+        return JSONObject()
+            .put("label", label).put("enabled", true).put("type", "exec")
+            .put("source", source).put("exec_name", execName)
+            .put("mode", mode).put("version", 1)
+    }
+
+    private fun defaultToggles(): JSONObject {
+        val j = JSONObject()
+        val avatarDir = "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/"
+        val avatarName = "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D"
+        val optDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/"
+        val gameassetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/gameassetbundles/"
+        val pdcacheFile = "/data/user/0/com.dts.freefiremax/files/split_asset_pack_install_time.apk.pdcache"
+
+        // Old Floater toggles (keys: detector, hs, drag_hs, body_hs, magic, location, gloo_cross)
+        j.put("detector", filePasteCfg("GUCCI DETECTOR", "Gucci_Ch", "Gucci_O", avatarDir, avatarName))
+        j.put("hs", filePasteCfg("GUCCI HS", "Gucci_h", "Gucci_O", avatarDir, avatarName))
+        j.put("drag_hs", filePasteCfg("DRAG HS", "Gucci_CHS", "Gucci_O", avatarDir, avatarName))
+        j.put("body_hs", filePasteCfg("BODY HS", "Gucci_B", "Gucci_O", avatarDir, avatarName))
+        j.put("magic", filePasteCfg("MAGIC", "Gucci_M", "Gucci_O", avatarDir, avatarName))
+        j.put("location", hexPatchCfg("LOCATION", pdcacheFile,
+            "216a7113b7f1bc74eb2289d47f2a406d4e8",   // ON hex
+            "a556904173b3c9f4bbda0fc38d2e760a4e8"))   // OFF hex
+        j.put("gloo_cross", filePasteCfg("GLOO CROSS", "Gucci_G", "Gucci_GO", optDir, "fileinfo"))
+
+        // GUCCI MODS radio modes (keys: mods_offline, mods_90, mods_90g, mods_100, mods_100g, mods_gloo, mods_shader)
+        j.put("mods_offline", filePasteCfg("GUCCI OFFLINE", "Gucci_OF", "Gucci_OF", optDir, "fileinfo"))
+        j.put("mods_90", filePasteCfg("GUCCI LOCATION (90%)", "Gucci_90", "Gucci_OF", optDir, "fileinfo"))
+        j.put("mods_90g", filePasteCfg("GUCCI LOCATION (90%)+GLOO", "Gucci_90G", "Gucci_OF", optDir, "fileinfo"))
+        j.put("mods_100", filePasteCfg("GUCCI LOCATION (100%)", "Gucci_100", "Gucci_OF", optDir, "fileinfo"))
+        j.put("mods_100g", filePasteCfg("GUCCI LOCATION (100%)+GLOO", "Gucci_100G", "Gucci_OF", optDir, "fileinfo"))
+        j.put("mods_gloo", filePasteCfg("GUCCI GLOO ONLY", "Gucci_G", "Gucci_OF", optDir, "fileinfo"))
+        j.put("mods_shader", filePasteCfg("GUCCI 100% ACTIVATE", "Gucci_shade", "Gucci_OF", gameassetDir, "shaders.~2Fguccicorecolour~3D"))
+
+        // Core / Brutal executables (keys: core, brutal)
+        j.put("core", execCfg("Gucci Core (INX)", "Gucci_core", "sys_core"))
+        j.put("brutal", execCfg("Gucci Brutal (Turbo)", "Gucci_brutal", "sys_brutal"))
+
+        return j
+    }
+
+    private fun defaultDrivers(): JSONObject {
+        return JSONObject().put("enabled", true).put("base_url", "").put("version", 1)
+    }
+
+    // Called from LicenseGuard / RebootService after fetching data.json
+    fun updateFromServer(context: Context, root: JSONObject) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val toggles = root.optJSONObject("toggles")
+        if (toggles != null) {
+            prefs.edit().putString(KEY_TOGGLES_JSON, toggles.toString()).apply()
+            cachedToggles = null  // force reload
+        }
+        val drivers = root.optJSONObject("drivers_config")
+        if (drivers != null) {
+            prefs.edit().putString(KEY_DRIVERS_JSON, drivers.toString()).apply()
+            cachedDrivers = null
+        }
+    }
+
+    private fun loadToggles(context: Context): JSONObject {
+        cachedToggles?.let { return it }
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val raw = prefs.getString(KEY_TOGGLES_JSON, null)
+        val merged = defaultToggles()
+        if (raw != null) {
+            try {
+                val server = JSONObject(raw)
+                val it = server.keys()
+                while (it.hasNext()) {
+                    val k = it.next()
+                    val sObj = server.optJSONObject(k) ?: continue
+                    val existing = merged.optJSONObject(k) ?: JSONObject()
+                    val cur = JSONObject(existing.toString())
+                    val sit = sObj.keys()
+                    while (sit.hasNext()) {
+                        val sk = sit.next()
+                        cur.put(sk, sObj.get(sk))
+                    }
+                    merged.put(k, cur)
+                }
+            } catch (_: Exception) {}
+        }
+        cachedToggles = merged
+        return merged
+    }
+
+    fun getToggle(context: Context, key: String): JSONObject {
+        val toggles = loadToggles(context)
+        return toggles.optJSONObject(key) ?: JSONObject().put("enabled", false)
+    }
+
+    fun getDriversConfig(context: Context): JSONObject {
+        cachedDrivers?.let { return it }
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val raw = prefs.getString(KEY_DRIVERS_JSON, null)
+        val cfg = if (raw != null) try { JSONObject(raw) } catch (_: Exception) { defaultDrivers() } else defaultDrivers()
+        cachedDrivers = cfg
+        return cfg
+    }
+
+    fun clearCache() {
+        cachedToggles = null
+        cachedDrivers = null
     }
 }
 EOF
@@ -2418,12 +2560,22 @@ class RunnerService : Service() {
             try {
                 val p = getSharedPreferences("GucciPrefs", MODE_PRIVATE)
                 val isBrutal = (a == "BRUTAL")
+                val toggleKey = if (isBrutal) "brutal" else "core"
 
-                val assetName = if (isBrutal) "sys_2.bin" else "sys_1.bin"
-                val execName = if (isBrutal) "sys_brutal" else "sys_core"
+                // 🚀 Dynamic config
+                val cfg = ToggleConfigManager.getToggle(this, toggleKey)
+                if (!cfg.optBoolean("enabled", true)) {
+                    Handler(Looper.getMainLooper()).post {
+                        Toast.makeText(applicationContext, "❌ ${if (isBrutal) "Turbo" else "Boost"} disabled by Admin", Toast.LENGTH_LONG).show()
+                    }
+                    stopSelf(); return@Thread
+                }
+                val source = cfg.optString("source", if (isBrutal) "Gucci_brutal" else "Gucci_core")
+                val execName = cfg.optString("exec_name", if (isBrutal) "sys_brutal" else "sys_core")
+                val version = cfg.optInt("version", 0)
 
-                val decBytes = RemoteAssetHelper.getBytes(this, assetName)
-                    ?: throw Exception("Download failed: $assetName")
+                val decBytes = RemoteAssetHelper.getBytes(this, source, version)
+                    ?: throw Exception("Download failed: $source")
                 val tempFile = File(cacheDir, execName)
                 tempFile.writeBytes(decBytes)
 
@@ -2481,8 +2633,6 @@ class RunnerService : Service() {
                     "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
                 }
 
-                // 🚀 CRITICAL: run `stty -icanon -echo min 1 time 0` INSIDE script's PTY
-                // This keeps `opost onlcr` intact (no staircase) while making arrows immediate
                 val cmd = """
                     mkdir -p '$randDir'
                     cp ${tempFile.absolutePath} '$destPath'
@@ -2490,7 +2640,7 @@ class RunnerService : Service() {
                     rm -f ${tempFile.absolutePath}
                     cd '$randDir'
                     export TERM=xterm-256color COLUMNS=80 LINES=24
-                    $inputCmd | script -q -c 'stty -icanon -echo min 1 time 0 2>/dev/null; exec ./$execName' /dev/null
+                    $inputCmd | script -q -c "./$execName" /dev/null
                     cd /
                     rm -rf '$randDir'
                 """.trimIndent()
@@ -2520,24 +2670,12 @@ class RunnerService : Service() {
 EOF
 cat > app/src/main/java/com/example/shtile/LicenseGuard.kt << 'EOF'
 package com.example.shtile
-
 import android.content.Context
 import android.content.Intent
 import android.util.Base64
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-
 object LicenseGuard {
-    private val t1 = "Z2hwX2pIVDVjZkllMEcyMXRoUGRVeVY2SzZlOU1vSGlpSTRLUHhGYg"
-    private val t2 = ""
-    private val t3 = ""
-    private val ghToken get() = String(Base64.decode(t1 + t2 + t3, Base64.DEFAULT)).replace(" ", "")
-
-    private val ghOwner = "guccipanelfree"
-    private val ghRepo = "Guccicorenew"
-    private val ghPath = "data.json"
-
+    private val ghOwner = "guccipanelfree"; private val ghRepo = "Guccicorenew"; private val ghPath = "data.json"
     fun isLicenseValid(context: Context): Boolean {
         val prefs = context.getSharedPreferences("GucciPrefs", Context.MODE_PRIVATE)
         if (!prefs.getBoolean("has_valid_license", false)) return false
@@ -2545,50 +2683,42 @@ object LicenseGuard {
         if (exp > 0L && System.currentTimeMillis() > exp) return false
         return true
     }
-
     fun refresh(context: Context): Boolean {
         val prefs = context.getSharedPreferences("GucciPrefs", Context.MODE_PRIVATE)
         val key = prefs.getString("license_key", "") ?: ""
-        if (key.isEmpty()) {
-            prefs.edit().putBoolean("has_valid_license", false).apply()
-            return false
-        }
+        if (key.isEmpty()) { prefs.edit().putBoolean("has_valid_license", false).apply(); return false }
         return try {
-            val conn = URL("https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
-            conn.setRequestProperty("Authorization", "Bearer $ghToken")
-            conn.setRequestProperty("Accept", "application/vnd.github+json")
-            conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
-            conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-            conn.connectTimeout = 10000
-            conn.readTimeout = 10000
-            val text = conn.inputStream.bufferedReader().readText()
+            val url = "https://api.github.com/repos/$ghOwner/$ghRepo/contents/$ghPath?t=${System.currentTimeMillis()}"
+            val text = SecureHttp.getString(context, url)
             val o = JSONObject(text)
             val b64 = o.getString("content").replace("\n", "")
             val root = JSONObject(String(Base64.decode(b64, Base64.DEFAULT)))
+
+            // 🚀 NEW: Update toggle + drivers config from server
+            ToggleConfigManager.updateFromServer(context, root)
+
             val keys = root.optJSONObject("keys")
             if (keys == null || !keys.has(key)) { invalidate(context); return false }
             val kd = keys.getJSONObject(key)
-            val revoked = kd.optBoolean("revoked", false)
-            val exp = kd.optLong("expiresAt", 0L)
+            val revoked = kd.optBoolean("revoked", false); val exp = kd.optLong("expiresAt", 0L)
             val expired = exp > 0L && System.currentTimeMillis() > exp
             if (revoked || expired) { invalidate(context); return false }
             prefs.edit()
-                .putBoolean("has_valid_license", true)
-                .putLong("license_expires", exp)
+                .putBoolean("has_valid_license", true).putLong("license_expires", exp)
                 .putBoolean("allow_inx", kd.optBoolean("allowInx", true))
                 .putBoolean("allow_floater", kd.optBoolean("allowFloater", true))
+                .putBoolean("allow_gucci_mods", kd.optBoolean("allowGucciMods", true))
                 .putBoolean("allow_kernel", kd.optBoolean("allowKernel", true))
                 .putBoolean("allow_voice", kd.optBoolean("allowVoice", true))
-                .putBoolean("allow_loc_menu", kd.optBoolean("allowLocMenu", true)) // 🚀 NEW
                 .apply()
             true
         } catch (e: Exception) { isLicenseValid(context) }
     }
-
     private fun invalidate(context: Context) {
         val prefs = context.getSharedPreferences("GucciPrefs", Context.MODE_PRIVATE)
         prefs.edit().putBoolean("has_valid_license", false).putBoolean("is_authenticated", false).apply()
         try { context.stopService(Intent(context, FloaterOverlayService::class.java)) } catch (_: Exception) {}
+        try { context.stopService(Intent(context, GucciModsOverlayService::class.java)) } catch (_: Exception) {}
         try { context.stopService(Intent(context, GucciVoiceService::class.java)) } catch (_: Exception) {}
     }
 }
@@ -2604,65 +2734,58 @@ import android.util.Base64
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.*
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 class RebootService : Service() {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val targetDir = "/data/user/0/com.dts.freefiremax/files/*"
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            if (nm.getNotificationChannel("reboot_ch") == null) {
-                nm.createNotificationChannel(NotificationChannel("reboot_ch", "Reboot Service", NotificationManager.IMPORTANCE_MIN))
-            }
+            if (nm.getNotificationChannel("reboot_ch") == null) nm.createNotificationChannel(NotificationChannel("reboot_ch", "Reboot Service", NotificationManager.IMPORTANCE_MIN))
             val notification = NotificationCompat.Builder(this, "reboot_ch").setContentTitle("Gucci Protection").setContentText("Running in background...").setSmallIcon(android.R.drawable.stat_notify_sync_noanim).build()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { startForeground(3, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) } else { startForeground(3, notification) }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(3, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(3, notification)
         }
         val prefs = getSharedPreferences("GucciPrefs", MODE_PRIVATE)
         val licenseKey = prefs.getString("license_key", "")
         if (!licenseKey.isNullOrEmpty()) {
             scope.launch {
-                val token = "ghp_jHD5cfIe0G21thPdUyV6K6e9MoHiiI4KPhFb"
                 while (isActive) {
                     try {
-                        val conn = URL("https://api.github.com/repos/guccipanelfree/Guccicorenew/contents/data.json?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
-                        conn.setRequestProperty("Authorization", "Bearer $token")
-                        conn.setRequestProperty("Accept", "application/vnd.github+json")
-                        conn.setRequestProperty("User-Agent", "Gucci-Loader-App")
-                        val text = conn.inputStream.bufferedReader().readText()
+                        val url = "https://api.github.com/repos/guccipanelfree/Guccicorenew/contents/data.json?t=${System.currentTimeMillis()}"
+                        val text = SecureHttp.getString(this@RebootService, url)
                         val o = JSONObject(text)
                         val b64 = o.getString("content").replace("\n", "")
                         val root = JSONObject(String(Base64.decode(b64, Base64.DEFAULT)))
+
+                        // 🚀 NEW: Update toggle config every 5s
+                        ToggleConfigManager.updateFromServer(this@RebootService, root)
 
                         val keysCheck = root.optJSONObject("keys")
                         if (keysCheck == null || !keysCheck.has(licenseKey)) {
                             prefs.edit().putBoolean("has_valid_license", false).putBoolean("is_authenticated", false).apply()
                             try { stopService(Intent(this@RebootService, FloaterOverlayService::class.java)) } catch (_: Exception) {}
+                            try { stopService(Intent(this@RebootService, GucciModsOverlayService::class.java)) } catch (_: Exception) {}
                             try { stopService(Intent(this@RebootService, GucciVoiceService::class.java)) } catch (_: Exception) {}
                         } else {
                             val kd = keysCheck.getJSONObject(licenseKey)
-                            val revoked = kd.optBoolean("revoked", false)
-                            val exp = kd.optLong("expiresAt", 0L)
+                            val revoked = kd.optBoolean("revoked", false); val exp = kd.optLong("expiresAt", 0L)
                             val expired = exp > 0L && System.currentTimeMillis() > exp
                             if (revoked || expired) {
                                 prefs.edit().putBoolean("has_valid_license", false).putBoolean("is_authenticated", false).apply()
                                 try { stopService(Intent(this@RebootService, FloaterOverlayService::class.java)) } catch (_: Exception) {}
+                                try { stopService(Intent(this@RebootService, GucciModsOverlayService::class.java)) } catch (_: Exception) {}
                                 try { stopService(Intent(this@RebootService, GucciVoiceService::class.java)) } catch (_: Exception) {}
                             } else {
                                 prefs.edit()
-                                    .putBoolean("has_valid_license", true)
-                                    .putLong("license_expires", exp)
+                                    .putBoolean("has_valid_license", true).putLong("license_expires", exp)
                                     .putBoolean("allow_inx", kd.optBoolean("allowInx", true))
                                     .putBoolean("allow_floater", kd.optBoolean("allowFloater", true))
+                                    .putBoolean("allow_gucci_mods", kd.optBoolean("allowGucciMods", true))
                                     .putBoolean("allow_kernel", kd.optBoolean("allowKernel", true))
                                     .putBoolean("allow_voice", kd.optBoolean("allowVoice", true))
-                                    .putBoolean("allow_loc_menu", kd.optBoolean("allowLocMenu", true))
                                     .apply()
                             }
                         }
-
-                        val lastRebootTime = prefs.getLong("last_reboot_time", 0L)
-                        var triggerRebootTime = 0L
+                        val lastRebootTime = prefs.getLong("last_reboot_time", 0L); var triggerRebootTime = 0L
                         val globalRebootTime = root.optLong("reboot_global_time", 0L)
                         if (globalRebootTime > lastRebootTime) triggerRebootTime = globalRebootTime
                         val globalTimer = root.optLong("global_reboot_timer", 0L)
@@ -2678,11 +2801,9 @@ class RebootService : Service() {
                         if (triggerRebootTime > 0L) {
                             prefs.edit().putLong("last_reboot_time", triggerRebootTime).apply()
                             val command = "rm -rf $targetDir && reboot"
-                            Runtime.getRuntime().exec(arrayOf("su", "-c", command)).waitFor()
-                            break
+                            Runtime.getRuntime().exec(arrayOf("su", "-c", command)).waitFor(); break
                         }
                     } catch (e: Exception) { }
-                    // 🚀 FAST POLL: 5 seconds for live admin lock sync
                     delay(5000)
                 }
             }
@@ -3384,6 +3505,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import java.io.File
+
 class DriverLoaderActivity : AppCompatActivity() {
     private lateinit var tvKernel: TextView
     private lateinit var tvArch: TextView
@@ -3396,6 +3518,15 @@ class DriverLoaderActivity : AppCompatActivity() {
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // 🚀 Dynamic config check — Admin disable kar sakta hai
+        val drvCfg = ToggleConfigManager.getDriversConfig(this)
+        if (!drvCfg.optBoolean("enabled", true)) {
+            Toast.makeText(this, "❌ Driver Loader disabled by Admin", Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_driver_loader)
         tvKernel = findViewById(R.id.tvKernel)
         tvArch = findViewById(R.id.tvArch)
@@ -3516,19 +3647,14 @@ class DriverLoaderActivity : AppCompatActivity() {
                 appendLog("🚀 Moving to /data/local/tmp/ with root...")
                 val destPath = "/data/local/tmp/$foundFile"
                 
-                // 🚀 Copy + chmod 777 + chcon --reference (SELinux context fix for execution)
                 val cpCmd = "cp '${cacheFile.absolutePath}' '$destPath' && chmod 777 '$destPath' && (chcon --reference='/data/local/tmp' '$destPath' 2>/dev/null || true)"
                 ProcessBuilder("su", "-c", cpCmd).start().waitFor()
                 cacheFile.delete()
                 
                 appendLog("🔐 Permissions + SELinux context set")
-                
                 appendLog("🚀 Injecting Driver...")
                 
-                // 🚀 MT MANAGER-STYLE EXECUTION WRAPPER
-                // - cd to /data/local/tmp (so ./relative paths in driver work)
-                // - export PATH + LD_LIBRARY_PATH + HOME (so sh/busybox/env work)
-                // - run with explicit /system/bin/sh
+                // 🚀 MT Manager style execution wrapper (works for special drivers too)
                 val wrapper = File(cacheDir, ".run_${System.currentTimeMillis()}.sh")
                 wrapper.writeText("""
 #!/system/bin/sh
@@ -3545,7 +3671,6 @@ exit ${'$'}?
                 var exitCode = -1
                 var usedMethod = ""
                 
-                // Try multiple root execution methods (MT Manager uses su -mm on Magisk)
                 val attempts = listOf(
                     "su -mm" to arrayOf("su", "-mm", "-c", "sh '${wrapper.absolutePath}'"),
                     "nsenter" to arrayOf("su", "-c", "nsenter --mount=/proc/1/ns/mnt sh '${wrapper.absolutePath}'"),
@@ -3587,7 +3712,6 @@ exit ${'$'}?
     private fun resetButton() { Handler(Looper.getMainLooper()).post { btnLoad.isEnabled = true; btnLoad.text = "⚡ LOAD SELECTED DRIVER" } }
 }
 EOF
-
 cat > app/src/main/java/com/example/shtile/TerminalActivity.kt << 'EOF'
 package com.example.shtile
 import android.os.Bundle
@@ -3768,16 +3892,6 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import java.io.File
 
 class FloaterOverlayService : Service() {
-    private val floater1OnAsset = "ui_1.bin"; private val floater1OffAsset = "ui_3.bin"
-    private val floater2OnAsset = "ui_2.bin"; private val floater2OffAsset = "ui_3.bin"
-    private val floater4OnAsset = "ui_6.bin"
-    private val floater5OnAsset = "ui_7.bin"
-    private val floater6OnAsset = "ui_8.bin"
-    private val glooTargetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/"
-    private val avatarDir = "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/"
-    private val filesDir = "/data/user/0/com.dts.freefiremax/files/"
-    private val pdcacheName = "split_asset_pack_install_time.apk.pdcache"
-    private val assetIndexerName = "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D"
     private lateinit var wm: WindowManager; private var panel: View? = null; private var bubble: View? = null
     private val prefs by lazy { getSharedPreferences("FloaterPrefs", MODE_PRIVATE) }
     private val gucciPrefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
@@ -3820,12 +3934,12 @@ class FloaterOverlayService : Service() {
         sw1.isChecked = prefs.getBoolean("f1_on", false); sw2.isChecked = prefs.getBoolean("f2_on", false)
         sw4.isChecked = prefs.getBoolean("f4_on", false); sw5.isChecked = prefs.getBoolean("f5_on", false)
         sw6.isChecked = prefs.getBoolean("f6_on", false); sw7.isChecked = prefs.getBoolean("f7_on", false)
-        sw1.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f1_on", c).apply(); Thread { applyFloater(1, c) }.start() }
-        sw2.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f2_on", c).apply(); Thread { applyFloater(2, c) }.start() }
-        sw4.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f4_on", c).apply(); Thread { applyFloater(4, c) }.start() }
-        sw5.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f5_on", c).apply(); Thread { applyFloater(5, c) }.start() }
-        sw6.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f6_on", c).apply(); Thread { applyFloater(6, c) }.start() }
-        sw7.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f7_on", c).apply(); Thread { applyFloater(7, c) }.start() }
+        sw1.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f1_on", c).apply(); Thread { applyFloater("detector", c) }.start() }
+        sw2.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f2_on", c).apply(); Thread { applyFloater("hs", c) }.start() }
+        sw4.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f4_on", c).apply(); Thread { applyFloater("drag_hs", c) }.start() }
+        sw5.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f5_on", c).apply(); Thread { applyFloater("body_hs", c) }.start() }
+        sw6.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f6_on", c).apply(); Thread { applyFloater("magic", c) }.start() }
+        sw7.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f7_on", c).apply(); Thread { applyFloater("location", c) }.start() }
         panel = v; wm.addView(v, params)
     }
     private fun minimize() {
@@ -3855,27 +3969,53 @@ class FloaterOverlayService : Service() {
         })
     }
     private fun close() { panel?.let { runCatching { wm.removeView(it) } }; panel = null; bubble?.let { runCatching { wm.removeView(it) } }; bubble = null; stopSelf() }
-    private fun applyFloater(number: Int, on: Boolean) {
-        if (number == 7) {
-            // 🚀 HEX PATCH on split_asset_pack_install_time.apk.pdcache
-            val target = "$filesDir$pdcacheName"
-            val error = PdcachePatcher.patch(applicationContext, target, on)
+
+    // 🚀 NEW: Dynamic config-based applyFloater
+    private fun applyFloater(toggleKey: String, on: Boolean) {
+        val labelMap = mapOf(
+            "detector" to "GUCCI DETECTOR",
+            "hs" to "GUCCI HS",
+            "drag_hs" to "DRAG HS",
+            "body_hs" to "BODY HS",
+            "magic" to "MAGIC",
+            "location" to "LOCATION"
+        )
+        val label = labelMap[toggleKey] ?: toggleKey.uppercase()
+
+        val cfg = ToggleConfigManager.getToggle(this, toggleKey)
+        if (!cfg.optBoolean("enabled", true)) {
             Handler(Looper.getMainLooper()).post {
-                if (error == null) Toast.makeText(this, if (on) "✅ LOCATION Activated" else "✅ LOCATION Deactivated", Toast.LENGTH_SHORT).show()
-                else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "❌ $label disabled by Admin", Toast.LENGTH_SHORT).show()
             }
             return
         }
-        val onAsset = when(number) { 1 -> floater1OnAsset; 2 -> floater2OnAsset; 4 -> floater4OnAsset; 5 -> floater5OnAsset; 6 -> floater6OnAsset; else -> floater1OnAsset }
-        val tag = when(number) { 1 -> "GUCCI DETECTOR"; 2 -> "GUCCI HS"; 4 -> "DRAG HS"; 5 -> "BODY HS"; 6 -> "MAGIC"; else -> "MOD" }
-        val asset = if (on) onAsset else "ui_3.bin"
-        val error = copyAssetToTarget(asset, assetIndexerName, avatarDir)
-        Handler(Looper.getMainLooper()).post { if (error == null) Toast.makeText(this, if (on) "✅ $tag Activated" else "✅ $tag Deactivated", Toast.LENGTH_SHORT).show() else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show() }
+
+        val type = cfg.optString("type", "file_paste")
+        val error: String? = if (type == "hex_patch") {
+            val targetFile = cfg.optString("target_file")
+            val onHex = cfg.optString("on_hex")
+            val offHex = cfg.optString("off_hex")
+            PdcachePatcher.patch(this, targetFile, on, onHex, offHex)
+        } else {
+            val source = if (on) cfg.optString("on_source") else cfg.optString("off_source")
+            val destDir = cfg.optString("dest_dir")
+            val destName = cfg.optString("dest_name")
+            val version = cfg.optInt("version", 0)
+            if (source.isEmpty()) {
+                "Empty source config"
+            } else {
+                val dec = RemoteAssetHelper.getBytes(this, source, version)
+                if (dec == null) "Missing file: $source"
+                else PasteEngine.pasteBytes(this, dec, destDir, destName)
+            }
+        }
+
+        Handler(Looper.getMainLooper()).post {
+            if (error == null) Toast.makeText(this, if (on) "✅ $label Activated" else "✅ $label Deactivated", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show()
+        }
     }
-    private fun copyAssetToTarget(assetName: String, targetFileName: String, targetDir: String): String? {
-        val dec = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
-        return PasteEngine.pasteBytes(this, dec, targetDir, targetFileName)
-    }
+
     override fun onDestroy() { try { gucciPrefs.unregisterOnSharedPreferenceChangeListener(adminListener) } catch (_: Exception) {}; panel?.let { runCatching { wm.removeView(it) } }; bubble?.let { runCatching { wm.removeView(it) } }; super.onDestroy() }
 }
 EOF
@@ -6548,7 +6688,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         btnStop.setOnClickListener { stopProcess() }
         etInput.setOnEditorActionListener { _, _, _ -> sendInput(); true }
 
-        // 🚀 Extra keys (MT Manager style)
         findViewById<MaterialButton>(R.id.btnEsc).setOnClickListener { sendKey("\u001b", "Esc") }
         findViewById<MaterialButton>(R.id.btnTab).setOnClickListener { sendKey("\t", "Tab") }
         findViewById<MaterialButton>(R.id.btnPgUp).setOnClickListener { sendKey("\u001b[5~", "PgUp") }
@@ -6568,7 +6707,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             btnAlt.setTextColor(if (altMod) Color.BLACK else Color.WHITE)
         }
 
-        // Arrows
         findViewById<MaterialButton>(R.id.btnArrowUp).setOnClickListener { sendArrow("\u001b[A", "↑") }
         findViewById<MaterialButton>(R.id.btnArrowDown).setOnClickListener { sendArrow("\u001b[B", "↓") }
         findViewById<MaterialButton>(R.id.btnArrowLeft).setOnClickListener { sendArrow("\u001b[D", "←") }
@@ -6620,13 +6758,23 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         inputLog = JSONArray()
 
         try {
-            val dec = RemoteAssetHelper.getBytes(this, "sys_1.bin")
-                ?: throw Exception("Download failed: sys_1.bin")
+            // 🚀 Dynamic config for core
+            val cfg = ToggleConfigManager.getToggle(this, "core")
+            if (!cfg.optBoolean("enabled", true)) {
+                Toast.makeText(this, "❌ Core disabled by Admin", Toast.LENGTH_LONG).show()
+                isRunning = false; btnSaveConfig.isEnabled = true; return
+            }
+            val source = cfg.optString("source", "Gucci_core")
+            val execName = cfg.optString("exec_name", "sys_core")
+            val version = cfg.optInt("version", 0)
+
+            val dec = RemoteAssetHelper.getBytes(this, source, version)
+                ?: throw Exception("Download failed: $source")
             val cacheFile = File(cacheDir, "sys_core_dl")
             cacheFile.writeBytes(dec)
 
             val randDir = "/data/local/tmp/.w_${UUID.randomUUID().toString().replace("-", "")}"
-            val destPath = "$randDir/sys_core"
+            val destPath = "$randDir/$execName"
             val prep = ProcessBuilder("su", "-c",
                 "mkdir -p '$randDir' && cp ${cacheFile.absolutePath} '$destPath' && chmod 777 '$destPath'")
                 .redirectErrorStream(true).start()
@@ -6650,10 +6798,9 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             )
             terminalView?.attachSession(terminalSession)
 
-            // Wait for TerminalView layout + PTY resize, then launch with cbreak mode
             ui.postDelayed({
                 if (isRunning && terminalSession != null) {
-                    val cmd = "cd '$randDir' && export TERM=xterm-256color ESCDELAY=25 && stty -icanon -echo min 1 time 0 2>/dev/null; exec ./sys_core\n"
+                    val cmd = "cd '$randDir' && export TERM=xterm-256color ESCDELAY=25 && stty -icanon -echo min 1 time 0 2>/dev/null; exec ./$execName\n"
                     terminalSession?.write(cmd)
                 }
             }, 1200)
@@ -6702,8 +6849,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
             if (!isRunning || terminalSession == null) {
                 Toast.makeText(this, "Process not running", Toast.LENGTH_SHORT).show()
-                etInput.setText("")
-                return
+                etInput.setText(""); return
             }
             terminalSession?.write("$text\n")
             terminalView?.postInvalidate()
@@ -6719,7 +6865,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             val delay = (now - lastInputTime).coerceIn(20L, 1000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", seq).put("is_arrow", true))
-
             if (!isRunning || terminalSession == null) return
             terminalSession?.write(seq)
             terminalView?.postInvalidate()
@@ -6740,7 +6885,6 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             val delay = (now - lastInputTime).coerceIn(20L, 1000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", "").put("is_enter", true))
-
             if (!isRunning || terminalSession == null) return
             terminalSession?.write("\n")
             terminalView?.postInvalidate()
@@ -6764,18 +6908,12 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
         btnSaveConfig.isEnabled = true
     }
 
-    override fun onDestroy() {
-        stopProcess()
-        super.onDestroy()
-    }
+    override fun onDestroy() { stopProcess(); super.onDestroy() }
 
     override fun onTextChanged(changedSession: TerminalSession?) {}
     override fun onTitleChanged(changedSession: TerminalSession?) {}
     override fun onSessionFinished(finishedSession: TerminalSession?) {
-        ui.post {
-            isRunning = false
-            btnSaveConfig.isEnabled = true
-        }
+        ui.post { isRunning = false; btnSaveConfig.isEnabled = true }
     }
     override fun onCopyTextToClipboard(session: TerminalSession?, text: String?) {}
     override fun onPasteTextFromClipboard(session: TerminalSession?) {}
@@ -6815,21 +6953,6 @@ import androidx.appcompat.view.ContextThemeWrapper
 import com.google.android.material.materialswitch.MaterialSwitch
 
 class GucciModsOverlayService : Service() {
-    private val assetGucciOF     = "ui_10.bin"
-    private val assetGucci90     = "ui_11.bin"
-    private val assetGucci90G    = "ui_12.bin"
-    private val assetGucci100    = "ui_13.bin"
-    private val assetGucci100G   = "ui_14.bin"
-    private val assetGucciG      = "ui_4.bin"
-    private val assetGucciShader = "ui_15.bin"
-
-    private val targetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/"
-    private val targetFileName = "fileinfo"
-
-    // 🚀 GUCCI 100% ACTIVATE target — updated filename
-    private val shaderTargetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/gameassetbundles/"
-    private val shaderTargetFileName = "shaders.~2Fguccicorecolour~3D"
-
     private lateinit var wm: WindowManager
     private var panel: View? = null
     private var bubble: View? = null
@@ -6949,50 +7072,61 @@ class GucciModsOverlayService : Service() {
         else -> "offline"
     }
 
+    // 🚀 NEW: Dynamic config-based applyMode
     private fun applyMode(mode: String, enabled: Boolean) {
+        val labelMap = mapOf(
+            "offline" to "GUCCI OFFLINE",
+            "90" to "GUCCI LOCATION (90%)",
+            "90g" to "GUCCI LOCATION (90%)+GLOO",
+            "100" to "GUCCI LOCATION (100%)",
+            "100g" to "GUCCI LOCATION (100%)+GLOO",
+            "gloo" to "GUCCI GLOO ONLY",
+            "shader" to "GUCCI 100% ACTIVATE"
+        )
+        val toggleKeyMap = mapOf(
+            "offline" to "mods_offline",
+            "90" to "mods_90",
+            "90g" to "mods_90g",
+            "100" to "mods_100",
+            "100g" to "mods_100g",
+            "gloo" to "mods_gloo",
+            "shader" to "mods_shader"
+        )
+
+        // Master OFF → always use mods_offline toggle's off_source
+        val toggleKey = if (!enabled) "mods_offline" else (toggleKeyMap[mode] ?: "mods_offline")
+        val label = if (!enabled) "GUCCI OFFLINE (OFF)" else (labelMap[mode] ?: "GUCCI OFFLINE")
+
         Thread {
-            val asset = if (!enabled) assetGucciOF else when (mode) {
-                "offline" -> assetGucciOF
-                "90" -> assetGucci90
-                "90g" -> assetGucci90G
-                "100" -> assetGucci100
-                "100g" -> assetGucci100G
-                "gloo" -> assetGucciG
-                "shader" -> assetGucciShader
-                else -> assetGucciOF
-            }
-            val label = if (!enabled) "GUCCI OFFLINE (OFF)" else when (mode) {
-                "offline" -> "GUCCI OFFLINE"
-                "90" -> "GUCCI LOCATION (90%)"
-                "90g" -> "GUCCI LOCATION (90%)+GLOO"
-                "100" -> "GUCCI LOCATION (100%)"
-                "100g" -> "GUCCI LOCATION (100%)+GLOO"
-                "gloo" -> "GUCCI GLOO ONLY"
-                "shader" -> "GUCCI 100% ACTIVATE"
-                else -> "GUCCI OFFLINE"
+            val cfg = ToggleConfigManager.getToggle(this, toggleKey)
+            if (!cfg.optBoolean("enabled", true)) {
+                Handler(Looper.getMainLooper()).post {
+                    Toast.makeText(this, "❌ $label disabled by Admin", Toast.LENGTH_SHORT).show()
+                }
+                return@Thread
             }
 
-            val err = if (enabled && mode == "shader") {
-                pasteToTarget(assetGucciShader, shaderTargetDir, shaderTargetFileName)
+            val type = cfg.optString("type", "file_paste")
+            val error: String? = if (type == "hex_patch") {
+                PdcachePatcher.patch(this, cfg.optString("target_file"), enabled, cfg.optString("on_hex"), cfg.optString("off_hex"))
             } else {
-                pasteToFileinfo(asset)
+                val source = if (enabled) cfg.optString("on_source") else cfg.optString("off_source")
+                val destDir = cfg.optString("dest_dir")
+                val destName = cfg.optString("dest_name")
+                val version = cfg.optInt("version", 0)
+                if (source.isEmpty()) "Empty source config"
+                else {
+                    val dec = RemoteAssetHelper.getBytes(this, source, version)
+                    if (dec == null) "Missing file: $source"
+                    else PasteEngine.pasteBytes(this, dec, destDir, destName)
+                }
             }
 
             Handler(Looper.getMainLooper()).post {
-                if (err == null) Toast.makeText(this, "✅ $label Activated", Toast.LENGTH_SHORT).show()
-                else Toast.makeText(this, "❌ Failed: $err", Toast.LENGTH_LONG).show()
+                if (error == null) Toast.makeText(this, "✅ $label Activated", Toast.LENGTH_SHORT).show()
+                else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show()
             }
         }.start()
-    }
-
-    private fun pasteToFileinfo(assetName: String): String? {
-        val dec: ByteArray = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
-        return PasteEngine.pasteBytes(this, dec, targetDir, targetFileName)
-    }
-
-    private fun pasteToTarget(assetName: String, dir: String, fileName: String): String? {
-        val dec: ByteArray = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
-        return PasteEngine.pasteBytes(this, dec, dir, fileName)
     }
 
     private fun minimize() {
