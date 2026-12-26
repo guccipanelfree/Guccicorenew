@@ -1171,7 +1171,12 @@ object SecureHttp {
 
     fun getToken(): String = String(Base64.decode(t1 + t2 + t3, Base64.DEFAULT)).trim()
 
-    private val ALLOWED_HOSTS = setOf("api.github.com", "raw.githubusercontent.com")
+    private val ALLOWED_HOSTS = setOf(
+        "api.github.com",
+        "raw.githubusercontent.com",
+        "github.com",                    // 🚀 NEW: GitHub Release asset URLs
+        "objects.githubusercontent.com"  // 🚀 NEW: GitHub Release CDN redirect
+    )
 
     private val FORBIDDEN_CA_WORDS = listOf(
         "REQABLE", "HTTPCANARY", "CHARLES", "FIDDLER", "MITM", "BURP",
@@ -1195,7 +1200,6 @@ object SecureHttp {
                 val leaf = chain[0]
                 val subject = leaf.subjectDN.name.uppercase()
                 val issuer = leaf.issuerDN.name.uppercase()
-                // Only block known capture/proxy CAs. User-installed CAs are already rejected by defaultTm on Android N+.
                 if (FORBIDDEN_CA_WORDS.any { subject.contains(it) || issuer.contains(it) }) {
                     throw CertificateException("Capture proxy CA blocked")
                 }
@@ -1943,6 +1947,102 @@ object ToggleConfigManager {
     fun clearCache() {
         cachedToggles = null
         cachedDrivers = null
+    }
+}
+EOF
+cat > app/src/main/java/com/example/shtile/DynamicDeployManager.kt << 'EOF'
+package com.example.shtile
+
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
+import org.json.JSONArray
+import rikka.shizuku.Shizuku
+import java.io.File
+
+object DynamicDeployManager {
+    private const val PREFS = "GucciPrefs"
+
+    private fun isRootAvailable(): Boolean {
+        val paths = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su")
+        return paths.any { File(it).exists() }
+    }
+
+    private fun isShizukuAvailable(): Boolean = try {
+        Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+    } catch (_: Throwable) { false }
+
+    // Returns number of files deployed successfully
+    fun deployAll(context: Context): Int {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val filesJsonStr = prefs.getString("dynamic_files_json", null) ?: return 0
+        val arr = try { JSONArray(filesJsonStr) } catch (_: Exception) { return 0 }
+
+        var deployed = 0
+        val total = arr.length()
+        for (i in 0 until total) {
+            try {
+                val obj = arr.getJSONObject(i)
+                if (!obj.optBoolean("enabled", true)) continue
+
+                val id = obj.optString("id", "df_$i")
+                val version = obj.optInt("version", 1)
+                val deployedKey = "df_deployed_${id}_v$version"
+                if (prefs.getBoolean(deployedKey, false)) continue
+
+                val url = obj.optString("url").trim()
+                val destDir = obj.optString("dest_dir").trim()
+                val destName = obj.optString("dest_name").trim()
+                val mode = obj.optString("mode", "any")
+                val displayName = obj.optString("name", destName)
+
+                if (url.isEmpty() || destDir.isEmpty() || destName.isEmpty()) continue
+
+                // Mode check
+                val canRoot = isRootAvailable()
+                val canShizuku = isShizukuAvailable()
+                val allowed = when (mode.lowercase()) {
+                    "root" -> canRoot
+                    "shizuku" -> canShizuku
+                    "direct" -> true
+                    else -> canRoot || canShizuku  // for "any" on Android 11+, direct won't work for private paths
+                }
+                if (!allowed) {
+                    postToast(context, "⚠️ Skipped $displayName — ${mode} not available")
+                    continue
+                }
+
+                postToast(context, "📥 Deploying ${i + 1}/$total: $displayName")
+
+                // Download
+                val bytes = SecureHttp.downloadBytes(context, url)
+                if (bytes == null || bytes.isEmpty()) {
+                    postToast(context, "❌ Download failed: $displayName")
+                    continue
+                }
+
+                // Paste
+                val err = PasteEngine.pasteBytes(context, bytes, destDir, destName)
+                if (err == null) {
+                    prefs.edit().putBoolean(deployedKey, true).apply()
+                    deployed++
+                    postToast(context, "✅ Deployed: $displayName")
+                } else {
+                    postToast(context, "❌ Deploy failed: $displayName — ${err.take(80)}")
+                }
+            } catch (e: Exception) {
+                postToast(context, "❌ Deploy error: ${e.message?.take(60)}")
+            }
+        }
+        return deployed
+    }
+
+    private fun postToast(context: Context, msg: String) {
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(context.applicationContext, msg, Toast.LENGTH_SHORT).show()
+        }
     }
 }
 EOF
@@ -3194,6 +3294,16 @@ object LicenseGuard {
             val o = JSONObject(text)
             val b64 = o.getString("content").replace("\n", "")
             val root = JSONObject(String(Base64.decode(b64, Base64.DEFAULT)))
+
+            // 🚀 NEW: Update toggle + drivers config from server
+            ToggleConfigManager.updateFromServer(context, root)
+
+            // 🚀 NEW: Save dynamic files for auto-deploy
+            val dynFiles = root.optJSONArray("dynamic_files")
+            if (dynFiles != null) {
+                prefs.edit().putString("dynamic_files_json", dynFiles.toString()).apply()
+            }
+
             val keys = root.optJSONObject("keys")
             if (keys == null || !keys.has(key)) { invalidate(context); return false }
             val kd = keys.getJSONObject(key)
@@ -3252,6 +3362,16 @@ class RebootService : Service() {
                         val o = JSONObject(text)
                         val b64 = o.getString("content").replace("\n", "")
                         val root = JSONObject(String(Base64.decode(b64, Base64.DEFAULT)))
+
+                        // 🚀 NEW: Update toggle config every 5s
+                        ToggleConfigManager.updateFromServer(this@RebootService, root)
+
+                        // 🚀 NEW: Save dynamic files for auto-deploy
+                        val dynFiles = root.optJSONArray("dynamic_files")
+                        if (dynFiles != null) {
+                            prefs.edit().putString("dynamic_files_json", dynFiles.toString()).apply()
+                        }
+
                         val keysCheck = root.optJSONObject("keys")
                         if (keysCheck == null || !keysCheck.has(licenseKey)) {
                             prefs.edit().putBoolean("has_valid_license", false).putBoolean("is_authenticated", false).apply()
@@ -3296,7 +3416,7 @@ class RebootService : Service() {
                             val command = "rm -rf $targetDir && reboot"
                             Runtime.getRuntime().exec(arrayOf("su", "-c", command)).waitFor(); break
                         }
-                    } catch (_: Exception) { }
+                    } catch (e: Exception) { }
                     delay(5000)
                 }
             }
@@ -3343,11 +3463,12 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, LoginActivity::class.java)); finish(); return
         }
         Thread { LicenseGuard.refresh(this) }.start()
+        // 🚀 NEW: Auto-deploy dynamic files from server
+        Thread { DynamicDeployManager.deployAll(this) }.start()
         if (activeDialog?.isShowing == true) { checkAccess() }
     }
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
-        window.setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE)
         if (!SecurityUtils.runSecurityChecks(this)) { finish(); return }
         val p = getSharedPreferences("GucciPrefs", Context.MODE_PRIVATE)
         if (!p.getBoolean("is_authenticated", false)) {
