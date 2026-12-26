@@ -1664,6 +1664,102 @@ object PasteEngine {
     }
 }
 EOF
+cat > app/src/main/java/com/example/shtile/PdcachePatcher.kt << 'EOF'
+package com.example.shtile
+
+import android.content.Context
+import java.io.File
+import java.util.UUID
+
+object PdcachePatcher {
+    // 🚀 Hex-style ASCII strings (35 chars each) — in-place patch
+    private const val OLD_STR = "a556904173b3c9f4bbda0fc38d2e760a4e8"
+    private const val NEW_STR = "216a7113b7f1bc74eb2289d47f2a406d4e8"
+
+    private fun indexOf(haystack: ByteArray, needle: ByteArray): Int {
+        if (needle.isEmpty() || haystack.size < needle.size) return -1
+        outer@ for (i in 0..(haystack.size - needle.size)) {
+            for (j in needle.indices) {
+                if (haystack[i + j] != needle[j]) continue@outer
+            }
+            return i
+        }
+        return -1
+    }
+
+    private fun resolveSuPath(): String {
+        val candidates = listOf(
+            "/data/adb/ap/bin/su",
+            "/data/adb/ksu/bin/su",
+            "/data/adb/magisk/su",
+            "/system/bin/su",
+            "/system/xbin/su"
+        )
+        for (p in candidates) if (File(p).exists()) return p
+        return "su"
+    }
+
+    // Returns null on success, error string on failure
+    fun patch(context: Context, targetPath: String, on: Boolean): String? {
+        val fromStr = if (on) OLD_STR else NEW_STR
+        val toStr = if (on) NEW_STR else OLD_STR
+        val fromBytes = fromStr.toByteArray(Charsets.US_ASCII)
+        val toBytes = toStr.toByteArray(Charsets.US_ASCII)
+
+        val suPath = resolveSuPath()
+        try {
+            // 1. Read current file content via su
+            val readProc = ProcessBuilder(suPath, "-c", "cat '$targetPath'").start()
+            val currentBytes = readProc.inputStream.readBytes()
+            val readCode = readProc.waitFor()
+
+            if (readCode != 0 || currentBytes.isEmpty()) {
+                return "Cannot read pdcache (exit $readCode)"
+            }
+
+            // 2. Search for from-pattern
+            val idx = indexOf(currentBytes, fromBytes)
+            if (idx < 0) {
+                // Already patched? (target pattern already present)
+                if (indexOf(currentBytes, toBytes) >= 0) return null
+                return "Value not found in pdcache"
+            }
+
+            // 3. Replace in-memory
+            System.arraycopy(toBytes, 0, currentBytes, idx, toBytes.size)
+
+            // 4. Write patched bytes to app cache
+            val cacheFile = File(context.cacheDir, ".pdc_patched_${UUID.randomUUID().toString().replace("-", "")}")
+            cacheFile.writeBytes(currentBytes)
+
+            // 5. Move via su: cache → /data/local/tmp → target
+            val tmpPath = "/data/local/tmp/.pdc_tmp_${UUID.randomUUID().toString().replace("-", "")}"
+            val cp1 = ProcessBuilder(suPath, "-c",
+                "cp '${cacheFile.absolutePath}' '$tmpPath' && chmod 644 '$tmpPath'"
+            ).redirectErrorStream(true).start()
+            val cp1Out = cp1.inputStream.bufferedReader().readText()
+            val cp1Code = cp1.waitFor()
+            cacheFile.delete()
+            if (cp1Code != 0) return "cp to tmp failed: ${cp1Out.take(80)}"
+
+            // 6. Copy tmp → target + fix perms/context
+            val parent = File(targetPath).parent ?: "/data/user/0/com.dts.freefiremax/files"
+            val cp2 = ProcessBuilder(suPath, "-c",
+                "cp '$tmpPath' '$targetPath' && chmod 666 '$targetPath' && " +
+                "(chcon --reference='$parent' '$targetPath' 2>/dev/null || true) && " +
+                "rm -f '$tmpPath'"
+            ).redirectErrorStream(true).start()
+            val cp2Out = cp2.inputStream.bufferedReader().readText()
+            val cp2Code = cp2.waitFor()
+            if (cp2Code != 0) return "Write to target failed: ${cp2Out.take(80)}"
+
+            return null
+        } catch (e: Exception) {
+            return e.message ?: "Unknown error"
+        }
+    }
+}
+EOF
 cat > app/src/main/java/com/example/shtile/AudioRouter.kt << 'EOF'
 package com.example.shtile
 
@@ -3625,25 +3721,22 @@ import android.widget.ImageButton
 import android.widget.Toast
 import androidx.appcompat.view.ContextThemeWrapper
 import com.google.android.material.materialswitch.MaterialSwitch
-
+import java.io.File
 class FloaterOverlayService : Service() {
     private val floater1OnAsset = "ui_1.bin"; private val floater1OffAsset = "ui_3.bin"
     private val floater2OnAsset = "ui_2.bin"; private val floater2OffAsset = "ui_3.bin"
     private val floater4OnAsset = "ui_6.bin"
     private val floater5OnAsset = "ui_7.bin"
     private val floater6OnAsset = "ui_8.bin"
-    private val floater7OnAsset = "ui_9.bin"
-
+    // GLOO CROSS (floater3) and old LOCATION (floater7 copy) REMOVED
     private val glooTargetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/"
     private val avatarDir = "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/"
     private val filesDir = "/data/user/0/com.dts.freefiremax/files/"
     private val pdcacheName = "split_asset_pack_install_time.apk.pdcache"
     private val assetIndexerName = "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D"
-
     private lateinit var wm: WindowManager; private var panel: View? = null; private var bubble: View? = null
     private val prefs by lazy { getSharedPreferences("FloaterPrefs", MODE_PRIVATE) }
     private val gucciPrefs by lazy { getSharedPreferences("GucciPrefs", MODE_PRIVATE) }
-
     private val adminListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "allow_floater" && !gucciPrefs.getBoolean("allow_floater", true)) {
             Handler(Looper.getMainLooper()).post {
@@ -3652,10 +3745,8 @@ class FloaterOverlayService : Service() {
             }
         }
     }
-
     override fun onCreate() { super.onCreate(); gucciPrefs.registerOnSharedPreferenceChangeListener(adminListener) }
     override fun onBind(intent: Intent?): IBinder? = null
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!gucciPrefs.getBoolean("allow_floater", true)) {
             Toast.makeText(this, "🔒 Floater locked by Admin", Toast.LENGTH_SHORT).show(); stopSelf(); return START_NOT_STICKY
@@ -3670,9 +3761,7 @@ class FloaterOverlayService : Service() {
         if (panel == null && bubble == null) { try { showPanel() } catch (e: Exception) { Toast.makeText(this, "Draw Error: ${e.message}", Toast.LENGTH_LONG).show() } }
         return START_REDELIVER_INTENT
     }
-
     private fun overlayParams(w: Int, h: Int) = WindowManager.LayoutParams(w, h, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.START; x = 100; y = 200 }
-
     private fun showPanel() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val themedContext = ContextThemeWrapper(this, R.style.AppTheme)
@@ -3695,7 +3784,6 @@ class FloaterOverlayService : Service() {
         sw7.setOnCheckedChangeListener { _, c -> prefs.edit().putBoolean("f7_on", c).apply(); Thread { applyFloater(7, c) }.start() }
         panel = v; wm.addView(v, params)
     }
-
     private fun minimize() {
         panel?.let { runCatching { wm.removeView(it) } }; panel = null
         val b = LayoutInflater.from(this).inflate(R.layout.overlay_bubble, null); val params = overlayParams(120, 120)
@@ -3710,7 +3798,6 @@ class FloaterOverlayService : Service() {
         }
         bubble = b; wm.addView(b, params)
     }
-
     private fun setupDrag(handle: View, rootView: View, params: WindowManager.LayoutParams) {
         handle.setOnTouchListener(object : View.OnTouchListener {
             var initialX = 0; var initialY = 0; var initialTouchX = 0f; var initialTouchY = 0f
@@ -3723,12 +3810,15 @@ class FloaterOverlayService : Service() {
             }
         })
     }
-
     private fun close() { panel?.let { runCatching { wm.removeView(it) } }; panel = null; bubble?.let { runCatching { wm.removeView(it) } }; bubble = null; stopSelf() }
-
     private fun applyFloater(number: Int, on: Boolean) {
         if (number == 7) {
-            val error = copyNoBackup(floater7OnAsset, pdcacheName, filesDir, on)
+            // 🚀 HEX PATCH on split_asset_pack_install_time.apk.pdcache
+            // ON : a556904173b3c9f4bbda0fc38d2e760a4e8 → 216a7113b7f1bc74eb2289d47f2a406d4e8
+            // OFF: reverse
+            // (Gucci_L / ui_9.bin file no longer needed)
+            val target = "$filesDir$pdcacheName"
+            val error = PdcachePatcher.patch(applicationContext, target, on)
             Handler(Looper.getMainLooper()).post {
                 if (error == null) Toast.makeText(this, if (on) "✅ LOCATION Activated" else "✅ LOCATION Deactivated", Toast.LENGTH_SHORT).show()
                 else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show()
@@ -3739,32 +3829,13 @@ class FloaterOverlayService : Service() {
         val tag = when(number) { 1 -> "GUCCI DETECTOR"; 2 -> "GUCCI HS"; 4 -> "DRAG HS"; 5 -> "BODY HS"; 6 -> "MAGIC"; else -> "MOD" }
         val asset = if (on) onAsset else "ui_3.bin"
         val error = copyAssetToTarget(asset, assetIndexerName, avatarDir)
-        Handler(Looper.getMainLooper()).post {
-            if (error == null) Toast.makeText(this, if (on) "✅ $tag Activated" else "✅ $tag Deactivated", Toast.LENGTH_SHORT).show()
-            else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show()
-        }
+        Handler(Looper.getMainLooper()).post { if (error == null) Toast.makeText(this, if (on) "✅ $tag Activated" else "✅ $tag Deactivated", Toast.LENGTH_SHORT).show() else Toast.makeText(this, "❌ Failed: $error", Toast.LENGTH_LONG).show() }
     }
-
     private fun copyAssetToTarget(assetName: String, targetFileName: String, targetDir: String): String? {
         val dec = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
         return PasteEngine.pasteBytes(this, dec, targetDir, targetFileName)
     }
-
-    private fun copyNoBackup(assetName: String, targetName: String, targetDir: String, enable: Boolean): String? {
-        return if (enable) {
-            val dec = RemoteAssetHelper.getBytes(this, assetName) ?: return "Missing file: $assetName"
-            PasteEngine.pasteBytes(this, dec, targetDir, targetName)
-        } else {
-            PasteEngine.deleteFile(this, targetDir, targetName)
-        }
-    }
-
-    override fun onDestroy() {
-        try { gucciPrefs.unregisterOnSharedPreferenceChangeListener(adminListener) } catch (_: Exception) {}
-        panel?.let { runCatching { wm.removeView(it) } }
-        bubble?.let { runCatching { wm.removeView(it) } }
-        super.onDestroy()
-    }
+    override fun onDestroy() { try { gucciPrefs.unregisterOnSharedPreferenceChangeListener(adminListener) } catch (_: Exception) {}; panel?.let { runCatching { wm.removeView(it) } }; bubble?.let { runCatching { wm.removeView(it) } }; super.onDestroy() }
 }
 EOF
 cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
@@ -6714,9 +6785,9 @@ class GucciModsOverlayService : Service() {
     private val targetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/"
     private val targetFileName = "fileinfo"
 
-    // 🚀 GUCCI 100% ACTIVATE target
+    // 🚀 GUCCI 100% ACTIVATE target — filename updated
     private val shaderTargetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/gameassetbundles/"
-    private val shaderTargetFileName = "shaders.~guccicorecolour~3D"
+    private val shaderTargetFileName = "shaders.~2Fguccicorecolour~3D"
 
     private lateinit var wm: WindowManager
     private var panel: View? = null
