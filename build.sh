@@ -1672,21 +1672,13 @@ import java.io.File
 import java.util.UUID
 
 object PdcachePatcher {
-    private const val OLD_HEX = "a556904173b3c9f4bbda0fc38d2e760a4e8"
-    private const val NEW_HEX = "216a7113b7f1bc74eb2289d47f2a406d4e8"
+    // 🚀 File me ye values ASCII text ke roop me hain (0x31F6B1 se)
+    private const val OLD_STR = "a556904173b3c9f4bbda0fc38d2e760a4e8"
+    private const val NEW_STR = "216a7113b7f1bc74eb2289d47f2a406d4e8"
 
-    private fun hexToBytes(hex: String): ByteArray {
-        val clean = hex.replace(Regex("[^0-9a-fA-F]"), "")
-        val evenLen = clean.length - (clean.length % 2)
-        val out = ByteArray(evenLen / 2)
-        for (i in out.indices) {
-            out[i] = clean.substring(i * 2, i * 2 + 2).toInt(16).toByte()
-        }
-        return out
-    }
-
-    private fun indexOf(haystack: ByteArray, needle: ByteArray): Int {
-        if (needle.isEmpty() || haystack.size < needle.size) return -1
+    // 🚀 ASCII bytes search (case-insensitive)
+    private fun indexOfAscii(haystack: ByteArray, needleStr: String): Int {
+        val needle = needleStr.toByteArray(Charsets.US_ASCII)
         outer@ for (i in 0..(haystack.size - needle.size)) {
             for (j in needle.indices) {
                 if (haystack[i + j] != needle[j]) continue@outer
@@ -1696,15 +1688,15 @@ object PdcachePatcher {
         return -1
     }
 
-    // 🚀 Try multiple su invocations + global mount namespace
+    // 🚀 Root runner — system su paths + namespace fallbacks
     private fun runRoot(cmd: String): Triple<Int, String, String> {
         val suPaths = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su")
         val su = suPaths.firstOrNull { File(it).exists() } ?: "su"
         val attempts = listOf(
-            arrayOf(su, "-mm", "-c", cmd),  // Magisk global namespace
-            arrayOf(su, "-M", "-c", cmd),   // KernelSU/APatch global namespace
-            arrayOf(su, "-c", "nsenter --mount=/proc/1/ns/mnt sh -c \"$cmd\""), // universal namespace escape
-            arrayOf(su, "-c", cmd)          // plain fallback
+            arrayOf(su, "-mm", "-c", cmd),
+            arrayOf(su, "-M", "-c", cmd),
+            arrayOf(su, "-c", "nsenter --mount=/proc/1/ns/mnt sh -c \"$cmd\""),
+            arrayOf(su, "-c", cmd)
         )
         var lastErr = ""
         for (cmdArr in attempts) {
@@ -1721,7 +1713,6 @@ object PdcachePatcher {
         return Triple(-1, "", lastErr)
     }
 
-    // 🚀 Normalize path: /data/user/0/ → /data/data/ (visible in every namespace)
     private fun normalizePath(p: String): String {
         return if (p.startsWith("/data/user/0/"))
             p.replaceFirst("/data/user/0/", "/data/data/")
@@ -1729,18 +1720,24 @@ object PdcachePatcher {
     }
 
     fun patch(context: Context, targetPath: String, on: Boolean): String? {
-        val fromHex = if (on) OLD_HEX else NEW_HEX
-        val toHex = if (on) NEW_HEX else OLD_HEX
-        val from17 = hexToBytes(fromHex); val to17 = hexToBytes(toHex)
-        val from16 = hexToBytes(fromHex.take(32)); val to16 = hexToBytes(toHex.take(32))
+        val fromStr = if (on) OLD_STR else NEW_STR
+        val toStr = if (on) NEW_STR else OLD_STR
 
-        // Try both original and normalized (/data/data) paths
+        val fromBytes = fromStr.toByteArray(Charsets.US_ASCII)
+        val toBytes = toStr.toByteArray(Charsets.US_ASCII)
+
+        // 32-char fallback (without trailing 4e8, though 4e8 is same in both)
+        val from32 = fromStr.substring(0, 32)
+        val to32 = toStr.substring(0, 32)
+        val from32Bytes = from32.toByteArray(Charsets.US_ASCII)
+        val to32Bytes = to32.toByteArray(Charsets.US_ASCII)
+
         val pathVariants = listOf(targetPath, normalizePath(targetPath)).distinct()
         val cacheIn = File(context.cacheDir, ".pdc_in_${UUID.randomUUID().toString().replace("-", "")}")
         val cacheOut = File(context.cacheDir, ".pdc_out_${UUID.randomUUID().toString().replace("-", "")}")
 
         try {
-            // 1. Read from whichever path works in root namespace
+            // 1. Read pdcache into app cache
             var readOk = false
             var lastErr = ""
             var usedPath = targetPath
@@ -1759,31 +1756,43 @@ object PdcachePatcher {
             val currentBytes = cacheIn.readBytes()
             cacheIn.delete()
 
-            // 2. Patch
+            // 2. Search & replace ASCII string
             var patched = false
-            var idx = indexOf(currentBytes, from17)
-            if (idx >= 0) { System.arraycopy(to17, 0, currentBytes, idx, to17.size); patched = true }
-            else {
-                idx = indexOf(currentBytes, from16)
-                if (idx >= 0) { System.arraycopy(to16, 0, currentBytes, idx, to16.size); patched = true }
-            }
-            if (!patched) {
-                if (indexOf(currentBytes, to17) >= 0 || indexOf(currentBytes, to16) >= 0) return null
-                return "Hash not found in pdcache"
+            var idx = indexOfAscii(currentBytes, fromStr)
+            if (idx >= 0) {
+                System.arraycopy(toBytes, 0, currentBytes, idx, toBytes.size)
+                patched = true
+            } else {
+                // Try 32-char prefix (hash only, keep trailing "4e8" as-is)
+                idx = indexOfAscii(currentBytes, from32)
+                if (idx >= 0) {
+                    System.arraycopy(to32Bytes, 0, currentBytes, idx, to32Bytes.size)
+                    patched = true
+                }
             }
 
-            // 3. Write to cacheOut and copy back to usedPath
+            if (!patched) {
+                // Already in target state?
+                if (indexOfAscii(currentBytes, toStr) >= 0 || indexOfAscii(currentBytes, to32) >= 0) return null
+                return "Value not found in pdcache"
+            }
+
+            // 3. Write patched bytes to cacheOut
             cacheOut.writeBytes(currentBytes)
+
+            // 4. Copy back via root + fix perms/owner/context
             val parent = File(usedPath).parent ?: "/data/data/com.dts.freefiremax/files"
             val cpOut = "cp '${cacheOut.absolutePath}' '$usedPath' && chmod 666 '$usedPath' && " +
                     "REF=\$(stat -c '%u:%g' '$parent' 2>/dev/null); [ -n \"\$REF\" ] && chown \"\$REF\" '$usedPath' 2>/dev/null || true; " +
                     "chcon --reference='$parent' '$usedPath' 2>/dev/null || true"
             val resOut = runRoot(cpOut)
             cacheOut.delete()
+
             if (resOut.first != 0) return "Write failed: ${resOut.third}"
             return null
         } catch (e: Exception) {
-            cacheIn.delete(); cacheOut.delete()
+            cacheIn.delete()
+            cacheOut.delete()
             return e.message ?: "Unknown error"
         }
     }
