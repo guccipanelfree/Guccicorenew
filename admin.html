@@ -1,584 +1,602 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GUCCI Admin Panel</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #0a0e14; color: #ffffff; padding: 20px; display: flex; justify-content: center; }
-        .container { width: 100%; max-width: 700px; }
-        .card { background-color: #11161f; padding: 24px; border-radius: 12px; border: 1px solid #1f2633; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        h2 { color: #2dd4a7; margin-bottom: 20px; font-size: 22px; }
-        h3 { color: #ffffff; margin-bottom: 15px; font-size: 18px; }
-        .input-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-size: 14px; color: #8b949e; }
-        input[type="text"], input[type="password"], select { width: 100%; padding: 12px; background-color: #1a222c; border: 1px solid #2a3645; border-radius: 8px; color: white; font-size: 15px; outline: none; }
-        input:focus, select:focus { border-color: #2dd4a7; }
-        button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; transition: 0.2s; }
-        .btn-main { width: 100%; background-color: #2dd4a7; color: #000000; font-size: 16px; padding: 14px; }
-        .btn-main:hover { background-color: #24b78f; }
-        .hidden { display: none !important; }
-        .msg { margin-top: 10px; font-size: 14px; text-align: center; font-weight: bold; }
-        .msg.success { color: #2dd4a7; }
-        .msg.error { color: #ff4d4d; }
-        .global-actions { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        .btn-global-off { background-color: #ff4d4d; color: white; flex: 1; min-width: 45%; }
-        .btn-global-on { background-color: #2dd4a7; color: black; flex: 1; min-width: 45%; }
-        .btn-delete-all { background-color: #c0392b; color: white; flex: 1; border: 1px solid #e74c3c; min-width: 100%; }
-        .btn-reset-all { background-color: #f39c12; color: white; flex: 1; border: 1px solid #d35400; min-width: 100%; margin-top: 5px;}
-        .global-reboot-box { background-color: #1a1a1a; border: 1px solid #e67e22; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-        .btn-reboot-global { background-color: #e67e22; color: white; flex: 1; font-size: 14px; padding: 12px; }
-        .btn-reboot-timer-global { background-color: #d35400; color: white; flex: 1; font-size: 14px; padding: 12px; }
-        .btn-stop-reboot-global { background-color: #333; color: #ff4d4d; border: 1px solid #ff4d4d; flex: 1; font-size: 14px; padding: 12px; }
-        .bulk-feature-box { background-color: #0e131a; border: 1px solid #3498db; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-        .bulk-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; } 
-        @media (max-width: 600px) { .bulk-grid { grid-template-columns: 1fr 1fr; } }
-        .bulk-col { display: flex; flex-direction: column; gap: 8px; }
-        .bulk-col-title { text-align: center; color: #3498db; font-weight: bold; font-size: 12px; margin-bottom: 5px; }
-        .btn-bulk-on { background-color: #2dd4a7; color: black; font-size: 11px; padding: 8px 4px; }
-        .btn-bulk-off { background-color: #ff4d4d; color: white; font-size: 11px; padding: 8px 4px; }
-        .key-item { background-color: #1a222c; border-radius: 8px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #2dd4a7; }
-        .key-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .key-title { font-weight: bold; font-size: 16px; color: #ffffff; word-break: break-all; }
-        .key-status { font-size: 12px; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
-        .status-bound { background-color: rgba(45, 212, 167, 0.2); color: #2dd4a7; }
-        .status-unbound { background-color: rgba(255, 77, 77, 0.2); color: #ff4d4d; }
-        .status-revoked { background-color: #333; color: #888; }
-        .status-timer { background-color: rgba(230, 126, 34, 0.2); color: #e67e22; animation: blink 2s infinite; }
-        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-        .key-details { font-size: 13px; color: #8b949e; line-height: 1.6; margin-bottom: 15px; }
-        .key-details b { color: #ffffff; }
-        .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
-        .btn-action { flex: 1; padding: 8px; font-size: 12px; text-align: center; border-radius: 6px; }
-        .btn-reset { background-color: #f39c12; color: white; }
-        .btn-edit { background-color: #3498db; color: white; }
-        .btn-toggle { background-color: #9b59b6; color: white; }
-        .btn-delete { background-color: #e74c3c; color: white; }
-        .btn-copy { background-color: #3498db; color: white; padding: 4px 8px; font-size: 11px; border-radius: 4px; margin-left: 10px; }
-        .btn-reboot-key { background-color: #e67e22; color: white; flex: 1; padding: 8px; font-size: 12px; text-align: center; border-radius: 6px; font-weight: bold;}
-        .btn-reboot-timer-key { background-color: #d35400; color: white; flex: 1; padding: 8px; font-size: 12px; text-align: center; border-radius: 6px; font-weight: bold;}
-        .btn-stop-reboot-key { background-color: #333; color: #ff4d4d; border: 1px solid #ff4d4d; flex: 1; padding: 8px; font-size: 12px; text-align: center; border-radius: 6px; font-weight: bold;}
-        .feature-toggles { display: flex; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #2a3645; flex-wrap: wrap; }
-        .feature-label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #ffffff; cursor: pointer; background: #11161f; padding: 6px 10px; border-radius: 6px; border: 1px solid #2a3645; }
-        .feature-label input { accent-color: #2dd4a7; width: 16px; height: 16px; cursor: pointer; }
-        .btn-uncheck { background: #333; color: #ff4d4d; border: 1px solid #ff4d4d; padding: 6px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; margin-left: 5px; }
-        .btn-check { background: #333; color: #2dd4a7; border: 1px solid #2dd4a7; padding: 6px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; margin-left: 5px; }
-        .search-container { margin-bottom: 15px; position: relative; }
-        .search-container input { width: 100%; padding: 12px 12px 12px 40px; background-color: #1a222c; border: 1px solid #2a3645; border-radius: 8px; color: white; font-size: 14px; }
-        .search-container::before { content: '🔍'; position: absolute; left: 12px; top: 12px; font-size: 16px; }
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background: #11161f; padding: 24px; border-radius: 12px; border: 1px solid #2dd4a7; width: 90%; max-width: 400px; text-align: center; }
-        .modal-content h3 { color: #e67e22; margin-bottom: 15px; }
-        .modal-selects { display: flex; gap: 10px; margin-bottom: 20px; }
-        .modal-selects select { flex: 1; text-align: center; font-size: 18px; font-weight: bold; }
-        .device-list { margin-top: 8px; }
-        .device-row-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0f141c; border: 1px solid #2a3645; border-radius: 6px; padding: 6px 8px; margin-top: 6px; font-size: 12px; }
-        .device-row-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-        .device-row-name { color: #c9d1d9; word-break: break-word; font-size: 13px; }
-        .device-row-hwid { color: #6e7681; font-size: 11px; word-break: break-all; font-family: monospace; }
-        .btn-unbind-device { background: transparent; color: #ff4d4d; border: 1px solid #ff4d4d; padding: 3px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; flex-shrink: 0; font-weight: bold; }
-        .btn-unbind-device:hover { background: rgba(255,77,77,0.15); }
-        .btn-bind-hwid { background-color: #2dd4a7; color: black; flex: 1; padding: 8px; font-size: 12px; text-align: center; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; }
-        .btn-bind-hwid:hover { background-color: #24b78f; }
-        .device-empty { color: #8b949e; font-size: 12px; margin-top: 6px; font-style: italic; }
-        .toggle-config-box { background: #0e131a; border: 1px solid #f39c12; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-        .toggle-textarea { width: 100%; background: #0a0e14; color: #2dd4a7; border: 1px solid #2a3645; border-radius: 6px; padding: 8px; font-family: monospace; font-size: 12px; margin-top: 4px; }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUCCI Admin Panel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{background:#0a0e14;color:#fff;padding:16px;display:flex;justify-content:center}
+.container{width:100%;max-width:820px}
+.card{background:#11161f;padding:20px;border-radius:12px;border:1px solid #1f2633;margin-bottom:16px;box-shadow:0 4px 6px rgba(0,0,0,.3)}
+h2{color:#2dd4a7;margin-bottom:16px;font-size:22px}h3{color:#fff;margin-bottom:12px;font-size:17px}
+.input-group{margin-bottom:12px}
+label{display:block;margin-bottom:4px;font-size:13px;color:#8b949e}
+input[type="text"],input[type="password"],input[type="number"],select{width:100%;padding:10px;background:#1a222c;border:1px solid #2a3645;border-radius:8px;color:#fff;font-size:14px;outline:none}
+input:focus,select:focus{border-color:#2dd4a7}
+button{padding:8px 14px;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;transition:.2s}
+.btn-main{width:100%;background:#2dd4a7;color:#000;font-size:15px;padding:14px}
+.hidden{display:none!important}
+.msg{margin-top:8px;font-size:13px;text-align:center;font-weight:bold}
+.msg.success{color:#2dd4a7}.msg.error{color:#ff4d4d}
+.tab-nav{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;border-bottom:1px solid #1f2633;padding-bottom:8px}
+.tab-btn{background:#1a222c;color:#8b949e;border:1px solid #2a3645;padding:8px 14px;border-radius:8px;font-size:13px}
+.tab-btn.active{background:#2dd4a7;color:#000;border-color:#2dd4a7}
+.toggle-card{background:#0e131a;border:1px solid #1f2633;border-radius:10px;padding:14px;margin-bottom:12px}
+.toggle-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.toggle-title{display:flex;align-items:center;gap:8px;font-weight:bold;color:#fff}
+.toggle-badge{background:#1a222c;color:#3498db;font-size:10px;padding:3px 8px;border-radius:4px;font-weight:bold;letter-spacing:.5px}
+.toggle-badge.hex{color:#f39c12}.toggle-badge.exec{color:#9b59b6}
+.switch-wrap{display:flex;align-items:center;gap:6px;font-size:12px;color:#8b949e;cursor:pointer}
+.switch-wrap input{accent-color:#2dd4a7;width:16px;height:16px}
+.toggle-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column}
+.field label{font-size:11px;color:#8b949e;margin-bottom:3px;font-weight:bold}
+.field input,.field select{padding:8px;font-size:12px;background:#151a22;border:1px solid #2a3645;border-radius:6px;color:#fff}
+.field-wide{grid-column:1/-1}
+.field-small{grid-column:span 1}
+.field-save{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.btn-save{background:#2dd4a7;color:#000;padding:7px 16px;border-radius:6px;font-size:12px;font-weight:bold}
+.btn-del{background:#c0392b;color:#fff;padding:7px 12px;border-radius:6px;font-size:12px;font-weight:bold}
+.bulk-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;background:#0e131a;border:1px solid #f39c12;padding:12px;border-radius:8px}
+.btn-bulk{background:#1a222c;color:#f39c12;border:1px solid #f39c12;padding:7px 12px;border-radius:6px;font-size:12px}
+.btn-bulk.on{background:#2dd4a7;color:#000;border-color:#2dd4a7}
+.btn-bulk.off{background:#ff4d4d;color:#fff;border-color:#ff4d4d}
+.btn-add{background:#3498db;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:bold;margin-bottom:12px}
+.dynfile-card{background:#0e131a;border:1px solid #2a3645;border-radius:10px;padding:12px;margin-bottom:10px}
+.global-actions{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.btn-global-off{background:#ff4d4d;color:#fff;flex:1;min-width:45%}
+.btn-global-on{background:#2dd4a7;color:#000;flex:1;min-width:45%}
+.btn-delete-all{background:#c0392b;color:#fff;flex:1;min-width:100%}
+.btn-reset-all{background:#f39c12;color:#fff;flex:1;min-width:100%;margin-top:5px}
+.global-reboot-box{background:#1a1a1a;border:1px solid #e67e22;padding:14px;border-radius:8px;margin-bottom:16px}
+.btn-reboot-global{background:#e67e22;color:#fff;flex:1;font-size:13px;padding:10px}
+.btn-reboot-timer-global{background:#d35400;color:#fff;flex:1;font-size:13px;padding:10px}
+.btn-stop-reboot-global{background:#333;color:#ff4d4d;border:1px solid #ff4d4d;flex:1;font-size:13px;padding:10px}
+.bulk-feature-box{background:#0e131a;border:1px solid #3498db;padding:14px;border-radius:8px;margin-bottom:16px}
+.bulk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+@media(max-width:600px){.bulk-grid{grid-template-columns:1fr 1fr}}
+.bulk-col{display:flex;flex-direction:column;gap:6px}
+.bulk-col-title{text-align:center;color:#3498db;font-weight:bold;font-size:11px}
+.btn-bulk-on{background:#2dd4a7;color:#000;font-size:10px;padding:6px 4px}
+.btn-bulk-off{background:#ff4d4d;color:#fff;font-size:10px;padding:6px 4px}
+.key-item{background:#1a222c;border-radius:8px;padding:14px;margin-bottom:12px;border-left:4px solid #2dd4a7}
+.key-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:5px}
+.key-title{font-weight:bold;font-size:15px;color:#fff;word-break:break-all}
+.key-status{font-size:11px;padding:3px 7px;border-radius:4px;font-weight:bold}
+.status-bound{background:rgba(45,212,167,.2);color:#2dd4a7}
+.status-unbound{background:rgba(255,77,77,.2);color:#ff4d4d}
+.status-revoked{background:#333;color:#888}
+.status-timer{background:rgba(230,126,34,.2);color:#e67e22;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.key-details{font-size:12px;color:#8b949e;line-height:1.6;margin-bottom:12px}
+.key-details b{color:#fff}
+.action-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btn-action{flex:1;padding:7px;font-size:11px;text-align:center;border-radius:6px}
+.btn-reset{background:#f39c12;color:#fff}.btn-edit{background:#3498db;color:#fff}.btn-toggle{background:#9b59b6;color:#fff}.btn-delete{background:#e74c3c;color:#fff}
+.btn-copy{background:#3498db;color:#fff;padding:3px 8px;font-size:10px;border-radius:4px;margin-left:8px}
+.btn-reboot-key{background:#e67e22;color:#fff;flex:1;padding:7px;font-size:11px;text-align:center;border-radius:6px;font-weight:bold}
+.btn-reboot-timer-key{background:#d35400;color:#fff;flex:1;padding:7px;font-size:11px;text-align:center;border-radius:6px;font-weight:bold}
+.btn-stop-reboot-key{background:#333;color:#ff4d4d;border:1px solid #ff4d4d;flex:1;padding:7px;font-size:11px;text-align:center;border-radius:6px;font-weight:bold}
+.feature-toggles{display:flex;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #2a3645;flex-wrap:wrap}
+.feature-label{display:flex;align-items:center;gap:5px;font-size:12px;color:#fff;cursor:pointer;background:#11161f;padding:5px 8px;border-radius:6px;border:1px solid #2a3645}
+.feature-label input{accent-color:#2dd4a7;width:14px;height:14px}
+.search-container{margin-bottom:12px;position:relative}
+.search-container input{width:100%;padding:10px 10px 10px 36px;background:#1a222c;border:1px solid #2a3645;border-radius:8px;color:#fff;font-size:13px}
+.search-container::before{content:'🔍';position:absolute;left:10px;top:10px;font-size:14px}
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);display:flex;justify-content:center;align-items:center;z-index:1000;padding:20px}
+.modal-content{background:#11161f;padding:20px;border-radius:12px;border:1px solid #2dd4a7;width:100%;max-width:420px}
+.modal-content h3{color:#f39c12;margin-bottom:14px}
+.modal-selects{display:flex;gap:8px;margin-bottom:14px}
+.modal-selects select{flex:1;text-align:center;font-size:16px;font-weight:bold}
+.device-list{margin-top:8px}
+.device-row-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f141c;border:1px solid #2a3645;border-radius:6px;padding:6px 8px;margin-top:5px;font-size:12px}
+.device-row-info{display:flex;flex-direction:column;min-width:0;flex:1}
+.device-row-name{color:#c9d1d9;word-break:break-word;font-size:12px}
+.device-row-hwid{color:#6e7681;font-size:10px;word-break:break-all;font-family:monospace}
+.btn-unbind-device{background:transparent;color:#ff4d4d;border:1px solid #ff4d4d;padding:2px 7px;border-radius:4px;font-size:10px;cursor:pointer;flex-shrink:0;font-weight:bold}
+.btn-bind-hwid{background:#2dd4a7;color:#000;flex:1;padding:7px;font-size:11px;text-align:center;border-radius:6px;border:none;font-weight:bold;cursor:pointer}
+.device-empty{color:#8b949e;font-size:11px;margin-top:5px;font-style:italic}
+.empty-msg{color:#8b949e;font-size:13px;text-align:center;padding:20px}
+</style>
 </head>
 <body>
 <div class="container">
-    <div class="card" id="loginCard">
-        <h2>Admin Login</h2>
-        <div class="input-group"><label>GitHub Username</label><input type="text" id="ghUser" placeholder="guccipanelfree"></div>
-        <div class="input-group"><label>Repository Name</label><input type="text" id="ghRepo" placeholder="Guccicorenew"></div>
-        <div class="input-group"><label>GitHub Token (ghp_...)</label><input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxx"></div>
-        <button class="btn-main" onclick="connectAdmin()">Connect</button>
-        <div id="loginMsg" class="msg error"></div>
-    </div>
-
-    <div class="card hidden" id="dashboardCard">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2 style="margin: 0;">Admin Dashboard</h2>
-            <button style="background: transparent; color: #8b949e; border: 1px solid #8b949e; padding: 6px 12px;" onclick="logout()">Logout</button>
-        </div>
-
-        <!-- BULK FEATURE CONTROLS -->
-        <div class="bulk-feature-box">
-            <h3 style="color:#3498db; margin-bottom:5px;">⚡ BULK FEATURE CONTROL (ALL KEYS)</h3>
-            <p style="font-size:12px; color:#8b949e; margin-bottom:10px;">Apply permissions to every single key instantly.</p>
-            <div class="bulk-grid">
-                <div class="bulk-col">
-                    <div class="bulk-col-title">INX</div>
-                    <button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowInx', true)">Enable All</button>
-                    <button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowInx', false)">Disable All</button>
-                </div>
-                <div class="bulk-col">
-                    <div class="bulk-col-title">FLOATER</div>
-                    <button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowFloater', true)">Enable All</button>
-                    <button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowFloater', false)">Disable All</button>
-                </div>
-                <div class="bulk-col">
-                    <div class="bulk-col-title">GUCCI MODS</div>
-                    <button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowGucciMods', true)">Enable All</button>
-                    <button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowGucciMods', false)">Disable All</button>
-                </div>
-                <div class="bulk-col">
-                    <div class="bulk-col-title">KERNEL</div>
-                    <button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowKernel', true)">Enable All</button>
-                    <button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowKernel', false)">Disable All</button>
-                </div>
-                <div class="bulk-col">
-                    <div class="bulk-col-title">VOICE</div>
-                    <button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowVoice', true)">Enable All</button>
-                    <button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowVoice', false)">Disable All</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- GLOBAL REBOOT CONTROLS -->
-        <div class="global-reboot-box">
-            <h3 style="color:#e67e22; margin-bottom:15px;">🚨 GLOBAL REBOOT (ALL PHONES)</h3>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <button class="btn-reboot-global" onclick="rebootAllDevices()">🔄 REBOOT ALL NOW</button>
-                <button class="btn-reboot-timer-global" onclick="openGlobalTimerModal()">⏱️ SET GLOBAL REBOOT TIMER</button>
-                <button class="btn-stop-reboot-global" onclick="stopGlobalReboot()">🛑 CANCEL GLOBAL REBOOT</button>
-            </div>
-        </div>
-
-        <!-- ⚙️ DYNAMIC TOGGLE CONFIGS -->
-        <div class="toggle-config-box">
-            <h3 style="color: #f39c12; margin-bottom: 5px;">⚙️ DYNAMIC TOGGLE CONFIGS</h3>
-            <p style="font-size: 12px; color: #8b949e; margin-bottom: 10px;">
-                Source file, dest name, dest path, hex values control karo. <br>
-                <b style="color: #ff4d4d;">⚠️ Jo field badle, uska <code>version</code> +1 karna zaroori hai — warna app cache use karega.</b>
-            </p>
-            <div>
-                <label style="color: #2dd4a7; font-weight: bold; font-size: 13px;">Toggles JSON:</label>
-                <textarea id="togglesJson" class="toggle-textarea" style="height: 180px;" placeholder='{"detector": {...}, "mods_shader": {...}}'></textarea>
-            </div>
-            <div style="margin-top: 10px;">
-                <label style="color: #3498db; font-weight: bold; font-size: 13px;">Drivers Config JSON:</label>
-                <textarea id="driversJson" class="toggle-textarea" style="height: 60px; color: #3498db;" placeholder='{"enabled": true, "base_url": "", "version": 1}'></textarea>
-            </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
-                <button onclick="loadTogglesFromServer()" style="background: #1a222c; color: #2dd4a7; border: 1px solid #2dd4a7; padding: 8px 14px; border-radius: 6px; font-size: 12px; cursor: pointer;">🔄 Reload</button>
-                <button onclick="saveTogglesToServer()" style="background: #2dd4a7; color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;">💾 Save Toggles</button>
-                <button onclick="saveDriversToServer()" style="background: #3498db; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;">💾 Save Drivers</button>
-                <button onclick="resetTogglesExample()" style="background: #333; color: #ccc; border: 1px solid #666; padding: 8px 14px; border-radius: 6px; font-size: 12px; cursor: pointer;">📋 Show Example</button>
-            </div>
-            <div id="toggleMsg" class="msg"></div>
-        </div>
-
-        <hr style="border: 0; border-top: 1px solid #1f2633; margin: 25px 0;">
-
-        <!-- KEY GENERATION -->
-        <div class="input-group">
-            <label>Custom Key (Leave empty for Random Key)</label>
-            <input type="text" id="customKeyInput" placeholder="e.g. GUCCI-VIP-2024" style="text-transform: uppercase;">
-        </div>
-        <div class="input-group">
-            <label>Key Duration (For New Keys)</label>
-            <select id="keyDuration">
-                <option value="1">1 Day</option>
-                <option value="7">7 Days</option>
-                <option value="30">30 Days</option>
-                <option value="0">Lifetime</option>
-            </select>
-        </div>
-        <div class="input-group">
-            <label>Max Devices (For New Keys)</label>
-            <select id="maxDevicesSel" onchange="toggleCustomMax()">
-                <option value="1">1 Device</option>
-                <option value="2">2 Devices</option>
-                <option value="3">3 Devices</option>
-                <option value="4">4 Devices</option>
-                <option value="0">Unlimited</option>
-                <option value="custom">Custom...</option>
-            </select>
-        </div>
-        <div class="input-group hidden" id="customMaxWrap">
-            <label>Custom Device Limit</label>
-            <input type="text" id="customMax" value="2">
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <label style="color: #2dd4a7; font-weight: bold; margin: 0;">Select Features for NEW key:</label>
-            <div>
-                <button class="btn-check" onclick="checkAllFeatures()">Check All</button>
-                <button class="btn-uncheck" onclick="uncheckAllFeatures()">Uncheck All</button>
-            </div>
-        </div>
-        <div class="feature-toggles" style="margin-bottom: 20px; border: none; padding: 0;">
-            <label class="feature-label"><input type="checkbox" id="allowInx" checked> Allow INX</label>
-            <label class="feature-label"><input type="checkbox" id="allowFloater" checked> Allow Floater</label>
-            <label class="feature-label"><input type="checkbox" id="allowGucciMods" checked> Allow GUCCI MODS</label>
-            <label class="feature-label"><input type="checkbox" id="allowKernel" checked> Allow Kernel</label>
-            <label class="feature-label"><input type="checkbox" id="allowVoice" checked> Allow Voice</label>
-        </div>
-
-        <button class="btn-main" style="margin-bottom: 25px;" onclick="generateKey()">Generate New Key</button>
-        <div id="genMsg" class="msg"></div>
-
-        <hr style="border: 0; border-top: 1px solid #1f2633; margin: 25px 0;">
-
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h3>Active Keys</h3>
-            <button style="background: #1a222c; color: #2dd4a7; border: 1px solid #2dd4a7; padding: 6px 12px; font-size: 12px;" onclick="loadKeys()">Refresh</button>
-        </div>
-        
-        <div class="global-actions" style="margin-top: 15px;">
-            <button class="btn-global-off" onclick="toggleAllKeys(true)">🚨 Kill ALL Keys</button>
-            <button class="btn-global-on" onclick="toggleAllKeys(false)">✅ Enable ALL Keys</button>
-            <button class="btn-delete-all" onclick="deleteAllKeys()">🗑️ Delete ALL Keys</button>
-            <button class="btn-reset-all" onclick="resetAllKeys()">🔄 Reset ALL Keys (Unbind, Unrevoke, Stop Reboots)</button>
-        </div>
-
-        <div class="search-container">
-            <input type="text" id="searchKey" oninput="renderKeys()" placeholder="Search by Key, HWID or Device Name...">
-        </div>
-
-        <div id="keysContainer"></div>
-    </div>
+<div class="card" id="loginCard">
+<h2>Admin Login</h2>
+<div class="input-group"><label>GitHub Username</label><input type="text" id="ghUser" placeholder="guccipanelfree"></div>
+<div class="input-group"><label>Repository Name</label><input type="text" id="ghRepo" placeholder="Guccicorenew"></div>
+<div class="input-group"><label>GitHub Token (ghp_...)</label><input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxx"></div>
+<button class="btn-main" onclick="connectAdmin()">Connect</button>
+<div id="loginMsg" class="msg error"></div>
 </div>
 
-<!-- CUSTOM TIMER MODAL -->
+<div class="card hidden" id="dashboardCard">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+<h2 style="margin:0">Admin Dashboard</h2>
+<button style="background:transparent;color:#8b949e;border:1px solid #8b949e;padding:6px 12px" onclick="logout()">Logout</button>
+</div>
+
+<div class="tab-nav">
+<button class="tab-btn active" data-tab="toggles" onclick="switchTab('toggles')">⚙️ Toggles</button>
+<button class="tab-btn" data-tab="files" onclick="switchTab('files')">📁 Dynamic Files</button>
+<button class="tab-btn" data-tab="keys" onclick="switchTab('keys')">🔑 Keys</button>
+<button class="tab-btn" data-tab="global" onclick="switchTab('global')">🌐 Global</button>
+</div>
+
+<!-- TAB: TOGGLES -->
+<div id="tab_toggles" class="tab-content">
+<div class="bulk-bar">
+<button class="btn-bulk on" onclick="bulkToggleEnabled(true)">✅ Enable All</button>
+<button class="btn-bulk off" onclick="bulkToggleEnabled(false)">❌ Disable All</button>
+<button class="btn-bulk" onclick="bulkBumpVersions()">⬆ Bump All Versions</button>
+<button class="btn-bulk" onclick="openBulkDestDialog()">📂 Bulk Dest Dir</button>
+</div>
+<div id="toggleList"></div>
+</div>
+
+<!-- TAB: DYNAMIC FILES -->
+<div id="tab_files" class="tab-content hidden">
+<p style="font-size:12px;color:#8b949e;margin-bottom:12px">Add any file URL + destination path. App will download and paste on app open (version-based, auto-deploy).</p>
+<button class="btn-add" onclick="openAddFileDialog()">+ Add New Dynamic File</button>
+<div id="dynamicFilesList"></div>
+</div>
+
+<!-- TAB: KEYS -->
+<div id="tab_keys" class="tab-content hidden">
+<div class="input-group"><label>Custom Key (leave empty for random)</label><input type="text" id="customKeyInput" placeholder="GUCCI-VIP-2024" style="text-transform:uppercase"></div>
+<div class="input-group"><label>Key Duration</label><select id="keyDuration"><option value="1">1 Day</option><option value="7">7 Days</option><option value="30">30 Days</option><option value="0">Lifetime</option></select></div>
+<div class="input-group"><label>Max Devices</label><select id="maxDevicesSel" onchange="toggleCustomMax()"><option value="1">1 Device</option><option value="2">2 Devices</option><option value="3">3 Devices</option><option value="4">4 Devices</option><option value="0">Unlimited</option><option value="custom">Custom...</option></select></div>
+<div class="input-group hidden" id="customMaxWrap"><label>Custom Limit</label><input type="text" id="customMax" value="2"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+<label style="color:#2dd4a7;font-weight:bold;margin:0">Features for NEW key:</label>
+<div><button class="btn-bulk on" style="padding:5px 10px;font-size:11px" onclick="checkAllFeatures()">Check All</button><button class="btn-bulk off" style="padding:5px 10px;font-size:11px" onclick="uncheckAllFeatures()">Uncheck All</button></div>
+</div>
+<div class="feature-toggles" style="margin-bottom:14px;border:none;padding:0">
+<label class="feature-label"><input type="checkbox" id="allowInx" checked> INX</label>
+<label class="feature-label"><input type="checkbox" id="allowFloater" checked> Floater</label>
+<label class="feature-label"><input type="checkbox" id="allowGucciMods" checked> GUCCI MODS</label>
+<label class="feature-label"><input type="checkbox" id="allowKernel" checked> Kernel</label>
+<label class="feature-label"><input type="checkbox" id="allowVoice" checked> Voice</label>
+</div>
+<button class="btn-main" style="margin-bottom:16px" onclick="generateKey()">Generate New Key</button>
+<div id="genMsg" class="msg"></div>
+<hr style="border:0;border-top:1px solid #1f2633;margin:16px 0">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<h3>Active Keys</h3>
+<button style="background:#1a222c;color:#2dd4a7;border:1px solid #2dd4a7;padding:5px 10px;font-size:11px" onclick="loadKeys()">Refresh</button>
+</div>
+<div class="global-actions">
+<button class="btn-global-off" onclick="toggleAllKeys(true)">🚨 Kill ALL</button>
+<button class="btn-global-on" onclick="toggleAllKeys(false)">✅ Enable ALL</button>
+<button class="btn-delete-all" onclick="deleteAllKeys()">🗑️ Delete ALL</button>
+<button class="btn-reset-all" onclick="resetAllKeys()">🔄 Reset ALL</button>
+</div>
+<div class="search-container"><input type="text" id="searchKey" oninput="renderKeys()" placeholder="Search by Key, HWID or Device Name..."></div>
+<div id="keysContainer"></div>
+</div>
+
+<!-- TAB: GLOBAL -->
+<div id="tab_global" class="tab-content hidden">
+<div class="bulk-feature-box">
+<h3 style="color:#3498db;margin-bottom:4px">⚡ BULK FEATURE CONTROL</h3>
+<p style="font-size:11px;color:#8b949e;margin-bottom:8px">Apply permissions to every key instantly.</p>
+<div class="bulk-grid">
+<div class="bulk-col"><div class="bulk-col-title">INX</div><button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowInx',true)">Enable All</button><button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowInx',false)">Disable All</button></div>
+<div class="bulk-col"><div class="bulk-col-title">FLOATER</div><button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowFloater',true)">Enable All</button><button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowFloater',false)">Disable All</button></div>
+<div class="bulk-col"><div class="bulk-col-title">GUCCI MODS</div><button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowGucciMods',true)">Enable All</button><button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowGucciMods',false)">Disable All</button></div>
+<div class="bulk-col"><div class="bulk-col-title">KERNEL</div><button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowKernel',true)">Enable All</button><button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowKernel',false)">Disable All</button></div>
+<div class="bulk-col"><div class="bulk-col-title">VOICE</div><button class="btn-bulk-on" onclick="bulkFeatureUpdate('allowVoice',true)">Enable All</button><button class="btn-bulk-off" onclick="bulkFeatureUpdate('allowVoice',false)">Disable All</button></div>
+</div>
+</div>
+<div class="global-reboot-box">
+<h3 style="color:#e67e22;margin-bottom:12px">🚨 GLOBAL REBOOT</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn-reboot-global" onclick="rebootAllDevices()">🔄 REBOOT ALL NOW</button>
+<button class="btn-reboot-timer-global" onclick="openGlobalTimerModal()">⏱️ SET TIMER</button>
+<button class="btn-stop-reboot-global" onclick="stopGlobalReboot()">🛑 CANCEL</button>
+</div>
+</div>
+<div class="toggle-card">
+<div class="toggle-header"><div class="toggle-title"><span class="toggle-badge">DRIVERS</span><span>Driver Loader</span></div>
+<label class="switch-wrap"><input type="checkbox" id="drvEnabled" checked><span>Enabled</span></label></div>
+<div class="toggle-fields">
+<div class="field field-wide"><label>Base URL (optional, future)</label><input type="text" id="drvBaseUrl" placeholder="leave empty for APK assets"></div>
+<div class="field field-small"><label>Version</label><input type="number" id="drvVersion" value="1"></div>
+<div class="field-save"><button class="btn-save" onclick="saveDriversConfig()">💾 Save</button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Timer Modal -->
 <div id="timerModal" class="modal-overlay hidden">
-    <div class="modal-content">
-        <h3>⏱️ Select Reboot Time</h3>
-        <p style="font-size:13px; color:#8b949e; margin-bottom:15px;">Choose the exact time until the phone restarts.</p>
-        <div class="modal-selects">
-            <select id="timerHours">
-                <option value="0">0 Hours</option>
-                <option value="1">1 Hour</option>
-                <option value="2">2 Hours</option>
-                <option value="3">3 Hours</option>
-                <option value="4">4 Hours</option>
-                <option value="6">6 Hours</option>
-                <option value="12">12 Hours</option>
-                <option value="24">24 Hours</option>
-            </select>
-            <select id="timerMinutes">
-                <option value="0">0 Mins</option>
-                <option value="5">5 Mins</option>
-                <option value="10">10 Mins</option>
-                <option value="15">15 Mins</option>
-                <option value="30">30 Mins</option>
-                <option value="45">45 Mins</option>
-            </select>
-        </div>
-        <button class="btn-main" style="margin-bottom:10px;" onclick="confirmTimer()">Confirm Timer</button>
-        <button class="btn-stop-reboot-global" style="width:100%;" onclick="closeTimerModal()">Cancel</button>
-    </div>
+<div class="modal-content">
+<h3>⏱️ Select Reboot Time</h3>
+<div class="modal-selects">
+<select id="timerHours"><option value="0">0 Hours</option><option value="1">1 Hour</option><option value="2">2 Hours</option><option value="3">3 Hours</option><option value="4">4 Hours</option><option value="6">6 Hours</option><option value="12">12 Hours</option><option value="24">24 Hours</option></select>
+<select id="timerMinutes"><option value="0">0 Mins</option><option value="5">5 Mins</option><option value="10">10 Mins</option><option value="15">15 Mins</option><option value="30">30 Mins</option><option value="45">45 Mins</option></select>
+</div>
+<button class="btn-main" style="margin-bottom:8px" onclick="confirmTimer()">Confirm</button>
+<button class="btn-stop-reboot-global" style="width:100%" onclick="closeTimerModal()">Cancel</button>
+</div>
+</div>
+
+<!-- Add Dynamic File Modal -->
+<div id="addFileModal" class="modal-overlay hidden">
+<div class="modal-content" style="border-color:#3498db">
+<h3 style="color:#3498db">📁 Add Dynamic File</h3>
+<div class="input-group"><label>Display Name</label><input type="text" id="dfName" placeholder="e.g. New Mod File"></div>
+<div class="input-group"><label>File URL (https://...)</label><input type="text" id="dfUrl" placeholder="https://raw.githubusercontent.com/..."></div>
+<div class="input-group"><label>Dest Directory</label><input type="text" id="dfDestDir" placeholder="/storage/emulated/0/..."></div>
+<div class="input-group"><label>Dest Filename</label><input type="text" id="dfDestName" placeholder="fileinfo"></div>
+<div class="input-group"><label>Deploy Mode</label><select id="dfMode">
+<option value="any">Auto (Direct → Shizuku → Root)</option>
+<option value="root">Root only</option>
+<option value="shizuku">Shizuku only</option>
+<option value="direct">Direct only</option>
+</select></div>
+<button class="btn-main" style="margin-bottom:8px" onclick="saveNewDynamicFile()">💾 Save</button>
+<button class="btn-stop-reboot-global" style="width:100%" onclick="closeAddFileModal()">Cancel</button>
+</div>
 </div>
 
 <script>
-    let token, user, repo, currentSha, currentJson;
-    let activeTimerKey = null;
+let token, user, repo, currentSha, currentJson;
+let activeTimerKey = null;
 
-    function esc(s) {
-        return String(s).replace(/[&<>"']/g, function(c) {
-            return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
-        });
-    }
+const TOGGLE_DEFS = [
+{key:'detector',label:'GUCCI DETECTOR',type:'file_paste'},
+{key:'hs',label:'GUCCI HS',type:'file_paste'},
+{key:'drag_hs',label:'DRAG HS',type:'file_paste'},
+{key:'body_hs',label:'BODY HS',type:'file_paste'},
+{key:'magic',label:'MAGIC',type:'file_paste'},
+{key:'gloo_cross',label:'GLOO CROSS',type:'file_paste'},
+{key:'location',label:'LOCATION (Hex Patch)',type:'hex_patch'},
+{key:'mods_offline',label:'GUCCI OFFLINE',type:'file_paste'},
+{key:'mods_90',label:'LOCATION (90%)',type:'file_paste'},
+{key:'mods_90g',label:'LOCATION (90%)+GLOO',type:'file_paste'},
+{key:'mods_100',label:'LOCATION (100%)',type:'file_paste'},
+{key:'mods_100g',label:'LOCATION (100%)+GLOO',type:'file_paste'},
+{key:'mods_gloo',label:'GLOO ONLY',type:'file_paste'},
+{key:'mods_shader',label:'GUCCI 100% ACTIVATE',type:'file_paste'},
+{key:'core',label:'Gucci Core (INX)',type:'exec'},
+{key:'brutal',label:'Gucci Brutal (Turbo)',type:'exec'}
+];
 
-    function connectAdmin() {
-        user = document.getElementById('ghUser').value.trim();
-        repo = document.getElementById('ghRepo').value.trim();
-        token = document.getElementById('ghToken').value.trim();
-        const msg = document.getElementById('loginMsg');
-        if(!user || !repo || !token) { msg.innerText = "Please fill all fields."; return; }
-        msg.innerText = "Connecting..."; msg.className = "msg";
-        fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, {
-            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json" }
-        })
-        .then(res => { if(!res.ok) throw new Error("Check your Token or Repo name."); return res.json(); })
-        .then(data => {
-            currentSha = data.sha;
-            currentJson = JSON.parse(atob(data.content));
-            document.getElementById('loginCard').classList.add('hidden');
-            document.getElementById('dashboardCard').classList.remove('hidden');
-            renderKeys();
-            loadTogglesFromServer();
-        })
-        .catch(err => { msg.innerText = "Error: " + err.message; msg.className = "msg error"; });
-    }
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-    function loadKeys() {
-        document.getElementById('searchKey').value = '';
-        fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, {
-            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json" }
-        })
-        .then(res => res.json())
-        .then(data => {
-            currentSha = data.sha;
-            currentJson = JSON.parse(atob(data.content));
-            renderKeys();
-            loadTogglesFromServer();
-        });
-    }
+function switchTab(name){
+document.querySelectorAll('.tab-content').forEach(el=>el.classList.add('hidden'));
+document.getElementById('tab_'+name).classList.remove('hidden');
+document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+}
 
-    function saveToGitHub(commitMsg, msgElement) {
-        const newContent = btoa(JSON.stringify(currentJson, null, 2));
-        fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`, {
-            method: 'PUT',
-            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github.v3+json", "Content-Type": "application/json" },
-            body: JSON.stringify({ message: commitMsg, content: newContent, sha: currentSha })
-        })
-        .then(res => { if(!res.ok) throw new Error("Failed to save."); return res.json(); })
-        .then(data => {
-            currentSha = data.content.sha;
-            renderKeys(); 
-            if(msgElement) { msgElement.innerText = "✅ " + commitMsg; msgElement.className = "msg success"; setTimeout(() => msgElement.innerText = "", 3000); }
-        })
-        .catch(err => { alert(err.message); });
-    }
+function connectAdmin(){
+user=document.getElementById('ghUser').value.trim();
+repo=document.getElementById('ghRepo').value.trim();
+token=document.getElementById('ghToken').value.trim();
+const msg=document.getElementById('loginMsg');
+if(!user||!repo||!token){msg.innerText="Fill all fields";return}
+msg.innerText="Connecting...";msg.className="msg";
+fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`,{headers:{"Authorization":`Bearer ${token}`,"Accept":"application/vnd.github.v3+json"}})
+.then(res=>{if(!res.ok)throw new Error("Invalid token/repo");return res.json()})
+.then(data=>{currentSha=data.sha;currentJson=JSON.parse(atob(data.content));
+document.getElementById('loginCard').classList.add('hidden');
+document.getElementById('dashboardCard').classList.remove('hidden');
+renderAll();})
+.catch(err=>{msg.innerText="Error: "+err.message;msg.className="msg error"});
+}
 
-    function copyKey(text) {
-        navigator.clipboard.writeText(text).then(() => { alert("✅ Key Copied: " + text); }).catch(err => { alert("❌ Failed to copy: " + err); });
-    }
+function loadKeys(){
+fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`,{headers:{"Authorization":`Bearer ${token}`,"Accept":"application/vnd.github.v3+json"}})
+.then(res=>res.json()).then(data=>{currentSha=data.sha;currentJson=JSON.parse(atob(data.content));renderAll()});
+}
 
-    function updateFeature(keyName, featureName, isChecked) {
-        currentJson.keys[keyName][featureName] = isChecked;
-        saveToGitHub(`Updated ${featureName} for ${keyName} to ${isChecked}`);
-    }
+function saveToGitHub(commitMsg,msgElement){
+const newContent=btoa(JSON.stringify(currentJson,null,2));
+fetch(`https://api.github.com/repos/${user}/${repo}/contents/data.json`,{method:'PUT',headers:{"Authorization":`Bearer ${token}`,"Accept":"application/vnd.github.v3+json","Content-Type":"application/json"},body:JSON.stringify({message:commitMsg,content:newContent,sha:currentSha})})
+.then(res=>{if(!res.ok)throw new Error("Save failed");return res.json()})
+.then(data=>{currentSha=data.content.sha;renderAll();
+if(msgElement){msgElement.innerText="✅ "+commitMsg;msgElement.className="msg success";setTimeout(()=>{msgElement.innerText="";msgElement.className="msg"},3000)}
+}).catch(err=>alert(err.message));
+}
 
-    function checkAllFeatures() { 
-        document.getElementById('allowInx').checked = true; 
-        document.getElementById('allowFloater').checked = true; 
-        document.getElementById('allowGucciMods').checked = true; 
-        document.getElementById('allowKernel').checked = true; 
-        document.getElementById('allowVoice').checked = true; 
-    }
-    
-    function uncheckAllFeatures() { 
-        document.getElementById('allowInx').checked = false; 
-        document.getElementById('allowFloater').checked = false; 
-        document.getElementById('allowGucciMods').checked = false; 
-        document.getElementById('allowKernel').checked = false; 
-        document.getElementById('allowVoice').checked = false; 
-    }
+function renderAll(){renderToggles();renderDynamicFiles();renderKeys();renderGlobalTab();}
 
-    function bulkFeatureUpdate(featureName, state) {
-        let action = state ? "Enable" : "Disable";
-        let featureLabel = featureName.replace("allow", "");
-        if(!confirm(`Are you sure you want to ${action} ${featureLabel} for ALL keys?`)) return;
-        if(!currentJson.keys) return;
-        for(let k in currentJson.keys) {
-            currentJson.keys[k][featureName] = state;
-        }
-        saveToGitHub(`Bulk: ${action}d ${featureLabel} for ALL keys`);
-    }
+// ============ TOGGLES ============
+function renderToggles(){
+const container=document.getElementById('toggleList');
+container.innerHTML='';
+const toggles=currentJson.toggles||{};
+TOGGLE_DEFS.forEach(def=>{
+const cfg=toggles[def.key]||{};
+const badgeClass=def.type==='hex_patch'?'hex':def.type==='exec'?'exec':'';
+const card=document.createElement('div');
+card.className='toggle-card';
+card.dataset.toggleKey=def.key;
+card.dataset.type=def.type;
+let fieldsHtml='';
+if(def.type==='file_paste'){
+fieldsHtml=`
+<div class="field"><label>ON Source (server)</label><input data-field="on_source" type="text" value="${esc(cfg.on_source||'')}" placeholder="Gucci_Ch"></div>
+<div class="field"><label>OFF Source (server)</label><input data-field="off_source" type="text" value="${esc(cfg.off_source||'')}" placeholder="Gucci_O"></div>
+<div class="field field-wide"><label>Destination Directory</label><input data-field="dest_dir" type="text" value="${esc(cfg.dest_dir||'')}" placeholder="/data/user/0/..."></div>
+<div class="field field-wide"><label>Destination Filename</label><input data-field="dest_name" type="text" value="${esc(cfg.dest_name||'')}" placeholder="fileinfo"></div>
+<div class="field field-small"><label>Version (bump to force cache refresh)</label><input data-field="version" type="number" value="${cfg.version||1}"></div>`;
+}else if(def.type==='hex_patch'){
+fieldsHtml=`
+<div class="field field-wide"><label>Target File (root)</label><input data-field="target_file" type="text" value="${esc(cfg.target_file||'')}" placeholder="/data/user/0/.../pdcache"></div>
+<div class="field field-wide"><label>ON Hex (new value when toggle ON)</label><input data-field="on_hex" type="text" value="${esc(cfg.on_hex||'')}" placeholder="216a7113..."></div>
+<div class="field field-wide"><label>OFF Hex (original value when toggle OFF)</label><input data-field="off_hex" type="text" value="${esc(cfg.off_hex||'')}" placeholder="a5569041..."></div>
+<div class="field field-small"><label>Version</label><input data-field="version" type="number" value="${cfg.version||1}"></div>`;
+}else if(def.type==='exec'){
+fieldsHtml=`
+<div class="field"><label>Source (server filename)</label><input data-field="source" type="text" value="${esc(cfg.source||'')}" placeholder="Gucci_core"></div>
+<div class="field"><label>Exec Name (in /data/local/tmp)</label><input data-field="exec_name" type="text" value="${esc(cfg.exec_name||'')}" placeholder="sys_core"></div>
+<div class="field field-small"><label>Version</label><input data-field="version" type="number" value="${cfg.version||1}"></div>`;
+}
+card.innerHTML=`
+<div class="toggle-header"><div class="toggle-title"><span class="toggle-badge ${badgeClass}">${def.type.toUpperCase()}</span><span>${def.label}</span></div>
+<label class="switch-wrap"><input data-field="enabled" type="checkbox" ${cfg.enabled!==false?'checked':''}><span>Enabled</span></label></div>
+<div class="toggle-fields">${fieldsHtml}<div class="field-save"><button class="btn-save" onclick="saveToggle(this)">💾 Save</button></div></div>`;
+container.appendChild(card);
+});
+}
 
-    function toggleCustomMax() {
-        const sel = document.getElementById('maxDevicesSel');
-        const wrap = document.getElementById('customMaxWrap');
-        if(!sel || !wrap) return;
-        wrap.classList.toggle('hidden', sel.value !== 'custom');
-    }
+function saveToggle(btn){
+const card=btn.closest('.toggle-card');
+const key=card.dataset.toggleKey;
+const obj={};
+card.querySelectorAll('[data-field]').forEach(inp=>{
+const f=inp.dataset.field;
+if(inp.type==='checkbox')obj[f]=inp.checked;
+else if(inp.type==='number')obj[f]=parseInt(inp.value)||0;
+else obj[f]=inp.value;
+});
+if(!currentJson.toggles)currentJson.toggles={};
+currentJson.toggles[key]=obj;
+saveToGitHub(`Updated toggle: ${key}`);
+}
 
-    function getSelectedMaxDevices() {
-        const sel = document.getElementById('maxDevicesSel');
-        if(!sel) return 1;
-        if(sel.value === 'custom') {
-            const n = parseInt(document.getElementById('customMax').value, 10);
-            return (isNaN(n) || n < 1) ? 1 : n;
-        }
-        return parseInt(sel.value, 10);
-    }
+function bulkToggleEnabled(state){
+if(!currentJson.toggles)currentJson.toggles={};
+TOGGLE_DEFS.forEach(def=>{
+if(!currentJson.toggles[def.key])currentJson.toggles[def.key]={};
+currentJson.toggles[def.key].enabled=state;
+});
+saveToGitHub(`Bulk: ${state?'Enabled':'Disabled'} all toggles`);
+}
 
-    function generateKey() {
-        const days = parseInt(document.getElementById('keyDuration').value);
-        const customKey = document.getElementById('customKeyInput').value.trim().toUpperCase();
-        const newKey = customKey || ("GUCCI-" + Math.random().toString(36).substring(2, 8).toUpperCase());
-        if(!currentJson.keys) currentJson.keys = {};
-        if(currentJson.keys[newKey]) { alert("Key already exists!"); return; }
-        currentJson.keys[newKey] = {
-            "deviceIds": [], "hwidNames": {}, "maxDevices": getSelectedMaxDevices(), "revoked": false,
-            "expiresAt": days > 0 ? Date.now() + (days * 24 * 60 * 60 * 1000) : 0,
-            "allowInx": document.getElementById('allowInx').checked,
-            "allowFloater": document.getElementById('allowFloater').checked,
-            "allowGucciMods": document.getElementById('allowGucciMods').checked,
-            "allowKernel": document.getElementById('allowKernel').checked,
-            "allowVoice": document.getElementById('allowVoice').checked,
-            "reboot_now_time": 0, "reboot_timer": 0
-        };
-        document.getElementById('customKeyInput').value = "";
-        saveToGitHub(`Generated key ${newKey}`, document.getElementById('genMsg'));
-    }
+function bulkBumpVersions(){
+if(!currentJson.toggles)return;
+TOGGLE_DEFS.forEach(def=>{
+const t=currentJson.toggles[def.key]||{};
+t.version=(t.version||1)+1;
+currentJson.toggles[def.key]=t;
+});
+saveToGitHub("Bulk: Bumped all versions");
+}
 
-    function bindHwid(keyName) {
-        const data = currentJson.keys[keyName]; if(!data) return;
-        if(!data.deviceIds) data.deviceIds = []; if(!data.hwidNames) data.hwidNames = {}; if(typeof data.maxDevices !== 'number') data.maxDevices = 1;
-        const hwid = prompt("Enter the HWID to bind:"); if(!hwid || !hwid.trim()) return; const cleanHwid = hwid.trim();
-        if(data.deviceIds.includes(cleanHwid)) { alert("This HWID is already bound!"); return; }
-        if(data.maxDevices !== 0 && data.deviceIds.length >= data.maxDevices) { alert(`Device limit reached (${data.maxDevices}).`); return; }
-        const name = prompt("Device name (optional):", ""); if(name === null) return;
-        data.deviceIds.push(cleanHwid); data.hwidNames[cleanHwid] = name.trim() || "Manual entry";
-        saveToGitHub(`Bound ${cleanHwid} to ${keyName}`);
-    }
+function openBulkDestDialog(){
+const newDir=prompt("Enter new Destination Directory to apply to all file_paste toggles:");
+if(!newDir||!newDir.trim())return;
+if(!currentJson.toggles)currentJson.toggles={};
+TOGGLE_DEFS.filter(d=>d.type==='file_paste').forEach(def=>{
+const t=currentJson.toggles[def.key]||{};
+t.dest_dir=newDir.trim();
+t.version=(t.version||1)+1;
+currentJson.toggles[def.key]=t;
+});
+saveToGitHub(`Bulk: Changed dest_dir for all file_paste toggles`);
+}
 
-    function unbindHwid(keyName, hwid) {
-        const data = currentJson.keys[keyName]; if(!data) return;
-        if(!confirm(`Unbind this device from ${keyName}?\n\n${hwid}`)) return;
-        data.deviceIds = data.deviceIds.filter(x => x !== hwid); if(data.hwidNames) delete data.hwidNames[hwid];
-        saveToGitHub(`Unbound ${hwid} from ${keyName}`);
-    }
+// ============ DYNAMIC FILES ============
+function renderDynamicFiles(){
+const container=document.getElementById('dynamicFilesList');
+const files=currentJson.dynamic_files||[];
+if(files.length===0){container.innerHTML='<p class="empty-msg">No dynamic files yet. Click "Add New Dynamic File" to add.</p>';return}
+container.innerHTML=files.map((f,i)=>`
+<div class="dynfile-card">
+<div class="toggle-header"><div class="toggle-title"><span class="toggle-badge" style="color:#3498db">DYNAMIC</span><span>${esc(f.name||'Unnamed')}</span></div>
+<label class="switch-wrap"><input type="checkbox" ${f.enabled!==false?'checked':''} onchange="updateDynamicFile(${i},'enabled',this.checked)"><span>Enabled</span></label></div>
+<div class="toggle-fields">
+<div class="field field-wide"><label>File URL</label><input type="text" value="${esc(f.url||'')}" onchange="updateDynamicFile(${i},'url',this.value)"></div>
+<div class="field field-wide"><label>Dest Directory</label><input type="text" value="${esc(f.dest_dir||'')}" onchange="updateDynamicFile(${i},'dest_dir',this.value)"></div>
+<div class="field"><label>Dest Filename</label><input type="text" value="${esc(f.dest_name||'')}" onchange="updateDynamicFile(${i},'dest_name',this.value)"></div>
+<div class="field"><label>Mode</label><select onchange="updateDynamicFile(${i},'mode',this.value)">
+<option value="any" ${f.mode==='any'?'selected':''}>Auto</option>
+<option value="root" ${f.mode==='root'?'selected':''}>Root only</option>
+<option value="shizuku" ${f.mode==='shizuku'?'selected':''}>Shizuku only</option>
+<option value="direct" ${f.mode==='direct'?'selected':''}>Direct only</option>
+</select></div>
+<div class="field field-small"><label>Version</label><input type="number" value="${f.version||1}" onchange="updateDynamicFile(${i},'version',parseInt(this.value)||1)"></div>
+<div class="field-save"><button class="btn-del" onclick="deleteDynamicFile(${i})">🗑 Delete</button></div>
+</div></div>`).join('');
+}
 
-    function resetAllKeys() {
-        if(!confirm("⚠️ Reset ALL keys?")) return; if(!currentJson.keys) return;
-        for(let k in currentJson.keys) { currentJson.keys[k].deviceIds = []; currentJson.keys[k].hwidNames = {}; currentJson.keys[k].revoked = false; currentJson.keys[k].reboot_now_time = 0; currentJson.keys[k].reboot_timer = 0; }
-        saveToGitHub("🔄 Reset ALL keys");
-    }
+function updateDynamicFile(index,field,value){
+if(!currentJson.dynamic_files)return;
+currentJson.dynamic_files[index][field]=value;
+saveToGitHub(`Updated dynamic file #${index}: ${field}`);
+}
 
-    function resetHwid(keyName) { if(!confirm(`Reset HWID for ${keyName}?`)) return; currentJson.keys[keyName].deviceIds = []; currentJson.keys[keyName].hwidNames = {}; saveToGitHub(`Reset HWID for ${keyName}`); }
+function deleteDynamicFile(index){
+if(!confirm("Delete this dynamic file config?"))return;
+currentJson.dynamic_files.splice(index,1);
+saveToGitHub(`Deleted dynamic file #${index}`);
+}
 
-    function editDays(keyName) {
-        let days = prompt("Enter days (0 for Lifetime):"); if(days !== null) { days = parseInt(days); if(isNaN(days)) return alert("Invalid number");
-        currentJson.keys[keyName].expiresAt = days === 0 ? 0 : Date.now() + (days * 24 * 60 * 60 * 1000); saveToGitHub(`Edited expiry for ${keyName} to ${days} days`); }
-    }
+function openAddFileDialog(){
+document.getElementById('dfName').value='';
+document.getElementById('dfUrl').value='';
+document.getElementById('dfDestDir').value='';
+document.getElementById('dfDestName').value='';
+document.getElementById('dfMode').value='any';
+document.getElementById('addFileModal').classList.remove('hidden');
+}
 
-    function toggleKey(keyName) { let c = currentJson.keys[keyName].revoked; currentJson.keys[keyName].revoked = !c; saveToGitHub(`${!c ? "Revoked" : "Unrevoked"} key ${keyName}`); }
-    function deleteKey(keyName) { if(!confirm(`Permanently DELETE ${keyName}?`)) return; delete currentJson.keys[keyName]; saveToGitHub(`Deleted key ${keyName}`); }
-    function toggleAllKeys(state) { if(!confirm(`${state ? "Revoke" : "Unrevoke"} ALL keys?`)) return; for(let k in currentJson.keys) currentJson.keys[k].revoked = state; saveToGitHub(`Toggled ALL keys`); }
-    function deleteAllKeys() { if(!confirm("⚠️ DELETE EVERY SINGLE KEY?")) return; if(!confirm("🚨 FINAL WARNING!")) return; currentJson.keys = {}; saveToGitHub(`🚨 DELETED ALL KEYS`); }
+function closeAddFileModal(){document.getElementById('addFileModal').classList.add('hidden')}
 
-    function openGlobalTimerModal() { activeTimerKey = "GLOBAL"; document.getElementById('timerHours').value = "1"; document.getElementById('timerMinutes').value = "0"; document.getElementById('timerModal').classList.remove('hidden'); }
-    function openKeyTimerModal(keyName) { activeTimerKey = keyName; document.getElementById('timerHours').value = "0"; document.getElementById('timerMinutes').value = "30"; document.getElementById('timerModal').classList.remove('hidden'); }
-    function closeTimerModal() { document.getElementById('timerModal').classList.add('hidden'); activeTimerKey = null; }
+function saveNewDynamicFile(){
+const name=document.getElementById('dfName').value.trim();
+const url=document.getElementById('dfUrl').value.trim();
+const destDir=document.getElementById('dfDestDir').value.trim();
+const destName=document.getElementById('dfDestName').value.trim();
+const mode=document.getElementById('dfMode').value;
+if(!url||!destDir||!destName){alert("URL, Dest Dir, Dest Name required");return}
+if(!url.startsWith("https://")){alert("URL must start with https://");return}
+if(!currentJson.dynamic_files)currentJson.dynamic_files=[];
+currentJson.dynamic_files.push({
+id:"df_"+Date.now(),
+name:name||"File "+(currentJson.dynamic_files.length+1),
+url,dest_dir:destDir,dest_name:destName,mode,enabled:true,version:1
+});
+closeAddFileModal();
+saveToGitHub(`Added dynamic file: ${name||url}`);
+}
 
-    function confirmTimer() {
-        const h = parseInt(document.getElementById('timerHours').value); const m = parseInt(document.getElementById('timerMinutes').value); const totalMins = (h * 60) + m;
-        if(totalMins <= 0) { alert("Select valid time."); return; } const timeInMs = Date.now() + (totalMins * 60000);
-        if(activeTimerKey === "GLOBAL") { currentJson.global_reboot_timer = timeInMs; saveToGitHub(`⏱️ Global Reboot timer set in ${totalMins} min`); }
-        else { currentJson.keys[activeTimerKey].reboot_timer = timeInMs; saveToGitHub(`⏱️ Reboot timer set for ${activeTimerKey} in ${totalMins} min`); }
-        closeTimerModal();
-    }
+// ============ KEYS (same as before) ============
+function copyKey(t){navigator.clipboard.writeText(t).then(()=>alert("✅ Copied: "+t)).catch(e=>alert("❌ "+e))}
+function updateFeature(k,f,c){currentJson.keys[k][f]=c;saveToGitHub(`Updated ${f} for ${k}`)}
+function checkAllFeatures(){['allowInx','allowFloater','allowGucciMods','allowKernel','allowVoice'].forEach(id=>document.getElementById(id).checked=true)}
+function uncheckAllFeatures(){['allowInx','allowFloater','allowGucciMods','allowKernel','allowVoice'].forEach(id=>document.getElementById(id).checked=false)}
+function bulkFeatureUpdate(fn,state){
+const label=fn.replace("allow","");
+if(!confirm(`${state?'Enable':'Disable'} ${label} for ALL keys?`))return;
+if(!currentJson.keys)return;
+for(let k in currentJson.keys)currentJson.keys[k][fn]=state;
+saveToGitHub(`Bulk: ${state?'Enabled':'Disabled'} ${label} for ALL keys`);
+}
+function toggleCustomMax(){document.getElementById('customMaxWrap').classList.toggle('hidden',document.getElementById('maxDevicesSel').value!=='custom')}
+function getSelectedMaxDevices(){
+const sel=document.getElementById('maxDevicesSel');
+if(sel.value==='custom'){const n=parseInt(document.getElementById('customMax').value,10);return (isNaN(n)||n<1)?1:n}
+return parseInt(sel.value,10);
+}
+function generateKey(){
+const days=parseInt(document.getElementById('keyDuration').value);
+const customKey=document.getElementById('customKeyInput').value.trim().toUpperCase();
+const newKey=customKey||("GUCCI-"+Math.random().toString(36).substring(2,8).toUpperCase());
+if(!currentJson.keys)currentJson.keys={};
+if(currentJson.keys[newKey]){alert("Key exists!");return}
+currentJson.keys[newKey]={deviceIds:[],hwidNames:{},maxDevices:getSelectedMaxDevices(),revoked:false,
+expiresAt:days>0?Date.now()+(days*24*60*60*1000):0,
+allowInx:document.getElementById('allowInx').checked,
+allowFloater:document.getElementById('allowFloater').checked,
+allowGucciMods:document.getElementById('allowGucciMods').checked,
+allowKernel:document.getElementById('allowKernel').checked,
+allowVoice:document.getElementById('allowVoice').checked,
+reboot_now_time:0,reboot_timer:0};
+document.getElementById('customKeyInput').value="";
+saveToGitHub(`Generated key ${newKey}`,document.getElementById('genMsg'));
+}
+function bindHwid(k){
+const d=currentJson.keys[k];if(!d)return;
+if(!d.deviceIds)d.deviceIds=[];if(!d.hwidNames)d.hwidNames={};if(typeof d.maxDevices!=='number')d.maxDevices=1;
+const hwid=prompt("Enter HWID:");if(!hwid||!hwid.trim())return;const clean=hwid.trim();
+if(d.deviceIds.includes(clean)){alert("Already bound");return}
+if(d.maxDevices!==0&&d.deviceIds.length>=d.maxDevices){alert(`Limit reached (${d.maxDevices})`);return}
+const name=prompt("Device name:","");if(name===null)return;
+d.deviceIds.push(clean);d.hwidNames[clean]=name.trim()||"Manual entry";
+saveToGitHub(`Bound ${clean} to ${k}`);
+}
+function unbindHwid(k,hwid){
+const d=currentJson.keys[k];if(!d)return;
+if(!confirm(`Unbind ${hwid} from ${k}?`))return;
+d.deviceIds=d.deviceIds.filter(x=>x!==hwid);if(d.hwidNames)delete d.hwidNames[hwid];
+saveToGitHub(`Unbound ${hwid} from ${k}`);
+}
+function resetAllKeys(){
+if(!confirm("⚠️ Reset ALL keys?"))return;if(!currentJson.keys)return;
+for(let k in currentJson.keys){const d=currentJson.keys[k];d.deviceIds=[];d.hwidNames={};d.revoked=false;d.reboot_now_time=0;d.reboot_timer=0}
+saveToGitHub("Reset ALL keys");
+}
+function resetHwid(k){if(!confirm(`Reset HWID for ${k}?`))return;currentJson.keys[k].deviceIds=[];currentJson.keys[k].hwidNames={};saveToGitHub(`Reset HWID for ${k}`)}
+function editDays(k){let days=prompt("Days (0 for Lifetime):");if(days!==null){days=parseInt(days);if(isNaN(days))return alert("Invalid");currentJson.keys[k].expiresAt=days===0?0:Date.now()+(days*24*60*60*1000);saveToGitHub(`Edited expiry for ${k}`)}}
+function toggleKey(k){const c=currentJson.keys[k].revoked;currentJson.keys[k].revoked=!c;saveToGitHub(`${!c?"Revoked":"Unrevoked"} ${k}`)}
+function deleteKey(k){if(!confirm(`DELETE ${k}?`))return;delete currentJson.keys[k];saveToGitHub(`Deleted ${k}`)}
+function toggleAllKeys(s){if(!confirm(`${s?"Revoke":"Unrevoke"} ALL?`))return;for(let k in currentJson.keys)currentJson.keys[k].revoked=s;saveToGitHub("Toggled ALL keys")}
+function deleteAllKeys(){if(!confirm("⚠️ DELETE ALL KEYS?"))return;if(!confirm("🚨 FINAL WARNING!"))return;currentJson.keys={};saveToGitHub("DELETED ALL KEYS")}
 
-    function rebootAllDevices() { if(!confirm("⚠️ REBOOT ALL DEVICES NOW?")) return; currentJson.reboot_global_time = Date.now(); saveToGitHub("🚨 REBOOT ALL DEVICES"); }
-    function stopGlobalReboot() { if(!confirm("Cancel Global Reboot?")) return; currentJson.reboot_global_time = 0; currentJson.global_reboot_timer = 0; saveToGitHub(`🛑 Global Reboot Canceled`); }
-    function rebootKey(keyName) { if(!confirm(`REBOOT phone using ${keyName}?`)) return; currentJson.keys[keyName].reboot_now_time = Date.now(); saveToGitHub(`🔄 Reboot sent for ${keyName}`); }
-    function stopKeyReboot(keyName) { if(!confirm(`Cancel Reboot for ${keyName}?`)) return; currentJson.keys[keyName].reboot_now_time = 0; currentJson.keys[keyName].reboot_timer = 0; saveToGitHub(`🛑 Reboot Canceled for ${keyName}`); }
+function openGlobalTimerModal(){activeTimerKey="GLOBAL";document.getElementById('timerHours').value="1";document.getElementById('timerMinutes').value="0";document.getElementById('timerModal').classList.remove('hidden')}
+function openKeyTimerModal(k){activeTimerKey=k;document.getElementById('timerHours').value="0";document.getElementById('timerMinutes').value="30";document.getElementById('timerModal').classList.remove('hidden')}
+function closeTimerModal(){document.getElementById('timerModal').classList.add('hidden');activeTimerKey=null}
+function confirmTimer(){
+const h=parseInt(document.getElementById('timerHours').value);const m=parseInt(document.getElementById('timerMinutes').value);const totalMins=(h*60)+m;
+if(totalMins<=0){alert("Select valid time");return}
+const timeInMs=Date.now()+(totalMins*60000);
+if(activeTimerKey==="GLOBAL"){currentJson.global_reboot_timer=timeInMs;saveToGitHub(`⏱️ Global Reboot timer in ${totalMins}min`)}
+else{currentJson.keys[activeTimerKey].reboot_timer=timeInMs;saveToGitHub(`⏱️ Reboot timer for ${activeTimerKey} in ${totalMins}min`)}
+closeTimerModal();
+}
+function rebootAllDevices(){if(!confirm("⚠️ REBOOT ALL?"))return;currentJson.reboot_global_time=Date.now();saveToGitHub("REBOOT ALL DEVICES")}
+function stopGlobalReboot(){if(!confirm("Cancel Global Reboot?"))return;currentJson.reboot_global_time=0;currentJson.global_reboot_timer=0;saveToGitHub("Canceled Global Reboot")}
+function rebootKey(k){if(!confirm(`REBOOT via ${k}?`))return;currentJson.keys[k].reboot_now_time=Date.now();saveToGitHub(`Reboot sent for ${k}`)}
+function stopKeyReboot(k){if(!confirm(`Cancel Reboot for ${k}?`))return;currentJson.keys[k].reboot_now_time=0;currentJson.keys[k].reboot_timer=0;saveToGitHub(`Canceled Reboot for ${k}`)}
 
-    // =============================================
-    // TOGGLE CONFIG EDITOR
-    // =============================================
-    function loadTogglesFromServer() {
-        if (!currentJson) return;
-        const toggles = currentJson.toggles || {};
-        const drivers = currentJson.drivers_config || { enabled: true, base_url: "", version: 1 };
-        document.getElementById('togglesJson').value = JSON.stringify(toggles, null, 2);
-        document.getElementById('driversJson').value = JSON.stringify(drivers, null, 2);
-    }
+function renderGlobalTab(){
+const d=currentJson.drivers_config||{enabled:true,base_url:"",version:1};
+document.getElementById('drvEnabled').checked=d.enabled!==false;
+document.getElementById('drvBaseUrl').value=d.base_url||"";
+document.getElementById('drvVersion').value=d.version||1;
+}
+function saveDriversConfig(){
+currentJson.drivers_config={
+enabled:document.getElementById('drvEnabled').checked,
+base_url:document.getElementById('drvBaseUrl').value.trim(),
+version:parseInt(document.getElementById('drvVersion').value)||1
+};
+saveToGitHub("Updated drivers_config");
+}
 
-    function saveTogglesToServer() {
-        const raw = document.getElementById('togglesJson').value.trim();
-        if (!raw) { showToggleMsg('Toggles JSON is empty', 'error'); return; }
-        let parsed;
-        try { parsed = JSON.parse(raw); } catch (e) { showToggleMsg('JSON parse error: ' + e.message, 'error'); return; }
-        if (typeof parsed !== 'object' || Array.isArray(parsed)) { showToggleMsg('Root must be an object', 'error'); return; }
-        currentJson.toggles = parsed;
-        saveToGitHub('Updated toggles config', document.getElementById('toggleMsg'));
-    }
+document.getElementById('keysContainer').addEventListener('click',function(e){
+const bindBtn=e.target.closest('[data-bind-key]');if(bindBtn){bindHwid(bindBtn.getAttribute('data-bind-key'));return}
+const unbindBtn=e.target.closest('[data-unbind-key]');if(unbindBtn){unbindHwid(unbindBtn.getAttribute('data-unbind-key'),unbindBtn.getAttribute('data-unbind-hwid'));return}
+});
 
-    function saveDriversToServer() {
-        const raw = document.getElementById('driversJson').value.trim();
-        if (!raw) { showToggleMsg('Drivers JSON is empty', 'error'); return; }
-        let parsed;
-        try { parsed = JSON.parse(raw); } catch (e) { showToggleMsg('JSON parse error: ' + e.message, 'error'); return; }
-        currentJson.drivers_config = parsed;
-        saveToGitHub('Updated drivers config', document.getElementById('toggleMsg'));
-    }
-
-    function resetTogglesExample() {
-        const example = {
-            "detector": { "enabled": true, "type": "file_paste", "on_source": "Gucci_Ch", "off_source": "Gucci_O", "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/", "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D", "version": 1 },
-            "hs": { "enabled": true, "type": "file_paste", "on_source": "Gucci_h", "off_source": "Gucci_O", "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/", "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D", "version": 1 },
-            "drag_hs": { "enabled": true, "type": "file_paste", "on_source": "Gucci_CHS", "off_source": "Gucci_O", "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/", "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D", "version": 1 },
-            "body_hs": { "enabled": true, "type": "file_paste", "on_source": "Gucci_B", "off_source": "Gucci_O", "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/", "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D", "version": 1 },
-            "magic": { "enabled": true, "type": "file_paste", "on_source": "Gucci_M", "off_source": "Gucci_O", "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/", "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D", "version": 1 },
-            "location": { "enabled": true, "type": "hex_patch", "target_file": "/data/user/0/com.dts.freefiremax/files/split_asset_pack_install_time.apk.pdcache", "on_hex": "216a7113b7f1bc74eb2289d47f2a406d4e8", "off_hex": "a556904173b3c9f4bbda0fc38d2e760a4e8", "version": 1 },
-            "mods_offline": { "enabled": true, "type": "file_paste", "on_source": "Gucci_OF", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
-            "mods_90": { "enabled": true, "type": "file_paste", "on_source": "Gucci_90", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
-            "mods_90g": { "enabled": true, "type": "file_paste", "on_source": "Gucci_90G", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
-            "mods_100": { "enabled": true, "type": "file_paste", "on_source": "Gucci_100", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
-            "mods_100g": { "enabled": true, "type": "file_paste", "on_source": "Gucci_100G", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
-            "mods_gloo": { "enabled": true, "type": "file_paste", "on_source": "Gucci_G", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/", "dest_name": "fileinfo", "version": 1 },
-            "mods_shader": { "enabled": true, "type": "file_paste", "on_source": "Gucci_shade", "off_source": "Gucci_OF", "dest_dir": "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/gameassetbundles/", "dest_name": "shaders.~2Fguccicorecolour~3D", "version": 1 },
-            "core": { "enabled": true, "type": "exec", "source": "Gucci_core", "exec_name": "sys_core", "version": 1 },
-            "brutal": { "enabled": true, "type": "exec", "source": "Gucci_brutal", "exec_name": "sys_brutal", "version": 1 }
-        };
-        document.getElementById('togglesJson').value = JSON.stringify(example, null, 2);
-        showToggleMsg('📋 Example loaded — Save to apply', 'success');
-    }
-
-    function showToggleMsg(msg, cls) {
-        const el = document.getElementById('toggleMsg');
-        el.innerText = msg;
-        el.className = 'msg ' + cls;
-        setTimeout(() => { el.innerText = ''; el.className = 'msg'; }, 4000);
-    }
-
-    document.getElementById('keysContainer').addEventListener('click', function(e) {
-        const bindBtn = e.target.closest('[data-bind-key]'); if(bindBtn) { bindHwid(bindBtn.getAttribute('data-bind-key')); return; }
-        const unbindBtn = e.target.closest('[data-unbind-key]'); if(unbindBtn) { unbindHwid(unbindBtn.getAttribute('data-unbind-key'), unbindBtn.getAttribute('data-unbind-hwid')); return; }
-    });
-
-    function renderKeys() {
-        const container = document.getElementById('keysContainer'); container.innerHTML = "";
-        const keys = currentJson.keys || {}; const keyNames = Object.keys(keys).reverse();
-        const searchVal = document.getElementById('searchKey').value.toLowerCase();
-        if(keyNames.length === 0) { container.innerHTML = "<p style='color:#8b949e; font-size:14px; text-align:center;'>No keys found.</p>"; return; }
-        let hasVisibleKeys = false;
-        keyNames.forEach(k => {
-            const data = keys[k];
-            if(!data.deviceIds) data.deviceIds = []; if(!data.hwidNames) data.hwidNames = {}; if(typeof data.maxDevices !== 'number') data.maxDevices = 1;
-            let searchText = (k + ' ' + data.deviceIds.join(' ') + ' ' + Object.values(data.hwidNames).join(' ')).toLowerCase();
-            if(searchVal && !searchText.includes(searchVal)) return; hasVisibleKeys = true;
-            let timerHtml = "";
-            if (data.reboot_timer > 0) {
-                let remainingMs = data.reboot_timer - Date.now();
-                if (remainingMs > 0) { let remainingMins = Math.ceil(remainingMs / 60000); timerHtml = `<span class="key-status status-timer" style="margin-left:10px;">⏱️ Reboot in ${remainingMins}m</span>`; }
-                else timerHtml = `<span class="key-status status-timer" style="margin-left:10px; background:rgba(231,76,60,0.2); color:#e74c3c;">⏱️ Rebooting...</span>`;
-            }
-            let statusHtml = data.revoked ? `<span class="key-status status-revoked">REVOKED</span>` : (data.deviceIds.length > 0 ? `<span class="key-status status-bound">BOUND</span>` : `<span class="key-status status-unbound">UNBOUND</span>`);
-            let expiryText = data.expiresAt === 0 ? "Lifetime" : new Date(data.expiresAt).toLocaleString();
-            let toggleText = data.revoked ? "Unrevoke" : "Revoke"; let toggleColor = data.revoked ? "btn-global-on" : "btn-global-off";
-            let isInx = data.allowInx !== false; let isFloater = data.allowFloater !== false; let isGucciMods = data.allowGucciMods !== false; let isKernel = data.allowKernel !== false; let isVoice = data.allowVoice !== false;
-            const maxText = data.maxDevices === 0 ? 'Unlimited' : data.maxDevices;
-            let deviceListHtml = data.deviceIds.length > 0 ? `<div class="device-list">` + data.deviceIds.map(hwid => {
-                const name = data.hwidNames[hwid] || 'Unknown device';
-                return `<div class="device-row-item"><div class="device-row-info"><span class="device-row-name">${esc(name)}</span><code class="device-row-hwid">${esc(hwid)}</code></div><button class="btn-unbind-device" data-unbind-key="${esc(k)}" data-unbind-hwid="${esc(hwid)}">✕</button></div>`;
-            }).join('') + `</div>` : `<div class="device-empty">Waiting for first login...</div>`;
-            container.innerHTML += `
-                <div class="key-item" style="border-left-color: ${data.revoked ? '#888' : (data.deviceIds.length > 0 ? '#2dd4a7' : '#ff4d4d')}">
-                    <div class="key-header" style="flex-wrap:wrap; gap:5px;"><div style="display: flex; align-items: center;"><span class="key-title">${k}</span><button class="btn-copy" onclick="copyKey('${k}')">Copy</button></div><div>${statusHtml} ${timerHtml}</div></div>
-                    <div class="key-details"><b>Devices:</b> ${data.deviceIds.length} / ${maxText} <br><b>Expires:</b> ${expiryText}</div>
-                    ${deviceListHtml}
-                    <div class="feature-toggles">
-                        <label class="feature-label"><input type="checkbox" ${isInx ? 'checked' : ''} onchange="updateFeature('${k}', 'allowInx', this.checked)"> INX</label>
-                        <label class="feature-label"><input type="checkbox" ${isFloater ? 'checked' : ''} onchange="updateFeature('${k}', 'allowFloater', this.checked)"> Floater</label>
-                        <label class="feature-label"><input type="checkbox" ${isGucciMods ? 'checked' : ''} onchange="updateFeature('${k}', 'allowGucciMods', this.checked)"> GUCCI MODS</label>
-                        <label class="feature-label"><input type="checkbox" ${isKernel ? 'checked' : ''} onchange="updateFeature('${k}', 'allowKernel', this.checked)"> Kernel</label>
-                        <label class="feature-label"><input type="checkbox" ${isVoice ? 'checked' : ''} onchange="updateFeature('${k}', 'allowVoice', this.checked)"> Voice</label>
-                    </div>
-                    <div class="action-row" style="margin-top: 15px;">
-                        <button class="btn-action btn-reset" onclick="resetHwid('${k}')">Reset HWID</button>
-                        <button class="btn-action btn-edit" onclick="editDays('${k}')">Edit Days</button>
-                        <button class="btn-action btn-toggle ${toggleColor}" onclick="toggleKey('${k}')">${toggleText}</button>
-                        <button class="btn-action btn-delete" onclick="deleteKey('${k}')">Delete</button>
-                    </div>
-                    <div class="action-row" style="margin-top: 8px;"><button class="btn-bind-hwid" data-bind-key="${esc(k)}">🔗 Bind HWID Manually</button></div>
-                    <div class="action-row" style="margin-top: 8px;">
-                        <button class="btn-reboot-key" onclick="rebootKey('${k}')">🔄 REBOOT NOW</button>
-                        <button class="btn-reboot-timer-key" onclick="openKeyTimerModal('${k}')">⏱️ SET TIMER</button>
-                        <button class="btn-stop-reboot-key" onclick="stopKeyReboot('${k}')">🛑 STOP</button>
-                    </div>
-                </div>`;
-        });
-        if(!hasVisibleKeys) container.innerHTML = "<p style='color:#8b949e; font-size:14px; text-align:center;'>No keys matched your search.</p>";
-    }
-    function logout() { location.reload(); }
+function renderKeys(){
+const container=document.getElementById('keysContainer');container.innerHTML="";
+const keys=currentJson.keys||{};const keyNames=Object.keys(keys).reverse();
+const searchVal=document.getElementById('searchKey').value.toLowerCase();
+if(keyNames.length===0){container.innerHTML="<p style='color:#8b949e;font-size:13px;text-align:center'>No keys yet.</p>";return}
+let hasVisible=false;
+keyNames.forEach(k=>{
+const data=keys[k];
+if(!data.deviceIds)data.deviceIds=[];if(!data.hwidNames)data.hwidNames={};if(typeof data.maxDevices!=='number')data.maxDevices=1;
+const searchText=(k+' '+data.deviceIds.join(' ')+' '+Object.values(data.hwidNames).join(' ')).toLowerCase();
+if(searchVal&&!searchText.includes(searchVal))return;hasVisible=true;
+let timerHtml="";
+if(data.reboot_timer>0){const rem=data.reboot_timer-Date.now();
+if(rem>0){timerHtml=`<span class="key-status status-timer">⏱️ ${Math.ceil(rem/60000)}m</span>`}
+else{timerHtml=`<span class="key-status status-timer" style="background:rgba(231,76,60,.2);color:#e74c3c">⏱️ Rebooting...</span>`}}
+const statusHtml=data.revoked?`<span class="key-status status-revoked">REVOKED</span>`:(data.deviceIds.length>0?`<span class="key-status status-bound">BOUND</span>`:`<span class="key-status status-unbound">UNBOUND</span>`);
+const expiryText=data.expiresAt===0?"Lifetime":new Date(data.expiresAt).toLocaleString();
+const toggleText=data.revoked?"Unrevoke":"Revoke";const toggleColor=data.revoked?"btn-global-on":"btn-global-off";
+const isInx=data.allowInx!==false;const isFloater=data.allowFloater!==false;const isGucciMods=data.allowGucciMods!==false;const isKernel=data.allowKernel!==false;const isVoice=data.allowVoice!==false;
+const maxText=data.maxDevices===0?'Unlimited':data.maxDevices;
+let deviceListHtml=data.deviceIds.length>0?`<div class="device-list">`+data.deviceIds.map(hwid=>{
+const name=data.hwidNames[hwid]||'Unknown';
+return `<div class="device-row-item"><div class="device-row-info"><span class="device-row-name">${esc(name)}</span><code class="device-row-hwid">${esc(hwid)}</code></div><button class="btn-unbind-device" data-unbind-key="${esc(k)}" data-unbind-hwid="${esc(hwid)}">✕</button></div>`}).join('')+`</div>`:`<div class="device-empty">Waiting for first login...</div>`;
+container.innerHTML+=`<div class="key-item" style="border-left-color:${data.revoked?'#888':(data.deviceIds.length>0?'#2dd4a7':'#ff4d4d')}">
+<div class="key-header"><div style="display:flex;align-items:center"><span class="key-title">${k}</span><button class="btn-copy" onclick="copyKey('${k}')">Copy</button></div><div>${statusHtml} ${timerHtml}</div></div>
+<div class="key-details"><b>Devices:</b> ${data.deviceIds.length}/${maxText} <br><b>Expires:</b> ${expiryText}</div>
+${deviceListHtml}
+<div class="feature-toggles">
+<label class="feature-label"><input type="checkbox" ${isInx?'checked':''} onchange="updateFeature('${k}','allowInx',this.checked)"> INX</label>
+<label class="feature-label"><input type="checkbox" ${isFloater?'checked':''} onchange="updateFeature('${k}','allowFloater',this.checked)"> Floater</label>
+<label class="feature-label"><input type="checkbox" ${isGucciMods?'checked':''} onchange="updateFeature('${k}','allowGucciMods',this.checked)"> GUCCI MODS</label>
+<label class="feature-label"><input type="checkbox" ${isKernel?'checked':''} onchange="updateFeature('${k}','allowKernel',this.checked)"> Kernel</label>
+<label class="feature-label"><input type="checkbox" ${isVoice?'checked':''} onchange="updateFeature('${k}','allowVoice',this.checked)"> Voice</label>
+</div>
+<div class="action-row"><button class="btn-action btn-reset" onclick="resetHwid('${k}')">Reset HWID</button><button class="btn-action btn-edit" onclick="editDays('${k}')">Edit Days</button><button class="btn-action btn-toggle ${toggleColor}" onclick="toggleKey('${k}')">${toggleText}</button><button class="btn-action btn-delete" onclick="deleteKey('${k}')">Delete</button></div>
+<div class="action-row"><button class="btn-bind-hwid" data-bind-key="${esc(k)}">🔗 Bind HWID Manually</button></div>
+<div class="action-row"><button class="btn-reboot-key" onclick="rebootKey('${k}')">🔄 REBOOT</button><button class="btn-reboot-timer-key" onclick="openKeyTimerModal('${k}')">⏱️ TIMER</button><button class="btn-stop-reboot-key" onclick="stopKeyReboot('${k}')">🛑 STOP</button></div>
+</div>`;
+});
+if(!hasVisible)container.innerHTML="<p style='color:#8b949e;font-size:13px;text-align:center'>No keys matched.</p>";
+}
+function logout(){location.reload()}
 </script>
 </body>
 </html>
