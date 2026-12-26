@@ -1672,9 +1672,19 @@ import java.io.File
 import java.util.UUID
 
 object PdcachePatcher {
-    // 🚀 Hex-style ASCII strings (35 chars each) — in-place patch
-    private const val OLD_STR = "a556904173b3c9f4bbda0fc38d2e760a4e8"
-    private const val NEW_STR = "216a7113b7f1bc74eb2289d47f2a406d4e8"
+    // 🚀 35-char hex strings (first 34 chars = 17 bytes; 17th byte '4E' is common)
+    private const val OLD_HEX = "a556904173b3c9f4bbda0fc38d2e760a4e8"
+    private const val NEW_HEX = "216a7113b7f1bc74eb2289d47f2a406d4e8"
+
+    private fun hexToBytes(hex: String): ByteArray {
+        val clean = hex.replace(Regex("[^0-9a-fA-F]"), "")
+        val evenLen = clean.length - (clean.length % 2)
+        val out = ByteArray(evenLen / 2)
+        for (i in out.indices) {
+            out[i] = clean.substring(i * 2, i * 2 + 2).toInt(16).toByte()
+        }
+        return out
+    }
 
     private fun indexOf(haystack: ByteArray, needle: ByteArray): Int {
         if (needle.isEmpty() || haystack.size < needle.size) return -1
@@ -1687,74 +1697,96 @@ object PdcachePatcher {
         return -1
     }
 
-    private fun resolveSuPath(): String {
-        val candidates = listOf(
-            "/data/adb/ap/bin/su",
+    // 🚀 Try real su first ("su" -> /system/bin/su), APatch apd binary last
+    private fun runRoot(cmd: String): Triple<Int, String, String> {
+        val suCandidates = listOf(
+            "su",
+            "/system/bin/su",
             "/data/adb/ksu/bin/su",
             "/data/adb/magisk/su",
-            "/system/bin/su",
-            "/system/xbin/su"
+            "/data/adb/ap/bin/su"
         )
-        for (p in candidates) if (File(p).exists()) return p
-        return "su"
+        var lastErr = ""
+        for (su in suCandidates) {
+            try {
+                val p = ProcessBuilder(su, "-c", cmd).redirectErrorStream(true).start()
+                val out = p.inputStream.bufferedReader().readText()
+                val code = p.waitFor()
+                if (code == 0) return Triple(0, out, "")
+                lastErr = "$su (exit $code): ${out.take(120)}"
+            } catch (e: Exception) {
+                lastErr = "$su: ${e.message}"
+            }
+        }
+        return Triple(-1, "", lastErr)
     }
 
-    // Returns null on success, error string on failure
     fun patch(context: Context, targetPath: String, on: Boolean): String? {
-        val fromStr = if (on) OLD_STR else NEW_STR
-        val toStr = if (on) NEW_STR else OLD_STR
-        val fromBytes = fromStr.toByteArray(Charsets.US_ASCII)
-        val toBytes = toStr.toByteArray(Charsets.US_ASCII)
+        val fromHex = if (on) OLD_HEX else NEW_HEX
+        val toHex = if (on) NEW_HEX else OLD_HEX
 
-        val suPath = resolveSuPath()
+        val from17 = hexToBytes(fromHex)
+        val to17 = hexToBytes(toHex)
+        val from16 = hexToBytes(fromHex.take(32))
+        val to16 = hexToBytes(toHex.take(32))
+
+        val cacheIn = File(context.cacheDir, ".pdc_in_${UUID.randomUUID().toString().replace("-", "")}")
+        val cacheOut = File(context.cacheDir, ".pdc_out_${UUID.randomUUID().toString().replace("-", "")}")
+
         try {
-            // 1. Read current file content via su
-            val readProc = ProcessBuilder(suPath, "-c", "cat '$targetPath'").start()
-            val currentBytes = readProc.inputStream.readBytes()
-            val readCode = readProc.waitFor()
-
-            if (readCode != 0 || currentBytes.isEmpty()) {
-                return "Cannot read pdcache (exit $readCode)"
+            // 1. Copy pdcache from Free Fire private dir to app cache via root
+            val cpIn = "cp '$targetPath' '${cacheIn.absolutePath}' && chmod 644 '${cacheIn.absolutePath}'"
+            val resIn = runRoot(cpIn)
+            if (resIn.first != 0) {
+                return "Cannot read pdcache: ${resIn.third}"
             }
 
-            // 2. Search for from-pattern
-            val idx = indexOf(currentBytes, fromBytes)
-            if (idx < 0) {
-                // Already patched? (target pattern already present)
-                if (indexOf(currentBytes, toBytes) >= 0) return null
-                return "Value not found in pdcache"
+            if (!cacheIn.exists() || cacheIn.length() == 0L) {
+                cacheIn.delete()
+                return "Cannot read pdcache: empty file"
             }
 
-            // 3. Replace in-memory
-            System.arraycopy(toBytes, 0, currentBytes, idx, toBytes.size)
+            val currentBytes = cacheIn.readBytes()
+            cacheIn.delete()
 
-            // 4. Write patched bytes to app cache
-            val cacheFile = File(context.cacheDir, ".pdc_patched_${UUID.randomUUID().toString().replace("-", "")}")
-            cacheFile.writeBytes(currentBytes)
+            // 2. Search & patch 17-byte or 16-byte binary pattern
+            var patched = false
+            var idx = indexOf(currentBytes, from17)
+            if (idx >= 0) {
+                System.arraycopy(to17, 0, currentBytes, idx, to17.size)
+                patched = true
+            } else {
+                idx = indexOf(currentBytes, from16)
+                if (idx >= 0) {
+                    System.arraycopy(to16, 0, currentBytes, idx, to16.size)
+                    patched = true
+                }
+            }
 
-            // 5. Move via su: cache → /data/local/tmp → target
-            val tmpPath = "/data/local/tmp/.pdc_tmp_${UUID.randomUUID().toString().replace("-", "")}"
-            val cp1 = ProcessBuilder(suPath, "-c",
-                "cp '${cacheFile.absolutePath}' '$tmpPath' && chmod 644 '$tmpPath'"
-            ).redirectErrorStream(true).start()
-            val cp1Out = cp1.inputStream.bufferedReader().readText()
-            val cp1Code = cp1.waitFor()
-            cacheFile.delete()
-            if (cp1Code != 0) return "cp to tmp failed: ${cp1Out.take(80)}"
+            if (!patched) {
+                // Already patched?
+                if (indexOf(currentBytes, to17) >= 0 || indexOf(currentBytes, to16) >= 0) return null
+                return "Hash not found in pdcache"
+            }
 
-            // 6. Copy tmp → target + fix perms/context
+            // 3. Write patched bytes to cacheOut
+            cacheOut.writeBytes(currentBytes)
+
+            // 4. Copy back to target + fix owner/context
             val parent = File(targetPath).parent ?: "/data/user/0/com.dts.freefiremax/files"
-            val cp2 = ProcessBuilder(suPath, "-c",
-                "cp '$tmpPath' '$targetPath' && chmod 666 '$targetPath' && " +
-                "(chcon --reference='$parent' '$targetPath' 2>/dev/null || true) && " +
-                "rm -f '$tmpPath'"
-            ).redirectErrorStream(true).start()
-            val cp2Out = cp2.inputStream.bufferedReader().readText()
-            val cp2Code = cp2.waitFor()
-            if (cp2Code != 0) return "Write to target failed: ${cp2Out.take(80)}"
+            val cpOut = "cp '${cacheOut.absolutePath}' '$targetPath' && chmod 666 '$targetPath' && " +
+                    "REF=\$(stat -c '%u:%g' '$parent' 2>/dev/null); [ -n \"\$REF\" ] && chown \"\$REF\" '$targetPath' 2>/dev/null || true; " +
+                    "chcon --reference='$parent' '$targetPath' 2>/dev/null || true"
+            val resOut = runRoot(cpOut)
+            cacheOut.delete()
 
+            if (resOut.first != 0) {
+                return "Write failed: ${resOut.third}"
+            }
             return null
         } catch (e: Exception) {
+            cacheIn.delete()
+            cacheOut.delete()
             return e.message ?: "Unknown error"
         }
     }
@@ -3722,13 +3754,13 @@ import android.widget.Toast
 import androidx.appcompat.view.ContextThemeWrapper
 import com.google.android.material.materialswitch.MaterialSwitch
 import java.io.File
+
 class FloaterOverlayService : Service() {
     private val floater1OnAsset = "ui_1.bin"; private val floater1OffAsset = "ui_3.bin"
     private val floater2OnAsset = "ui_2.bin"; private val floater2OffAsset = "ui_3.bin"
     private val floater4OnAsset = "ui_6.bin"
     private val floater5OnAsset = "ui_7.bin"
     private val floater6OnAsset = "ui_8.bin"
-    // GLOO CROSS (floater3) and old LOCATION (floater7 copy) REMOVED
     private val glooTargetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/"
     private val avatarDir = "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/"
     private val filesDir = "/data/user/0/com.dts.freefiremax/files/"
@@ -3814,9 +3846,6 @@ class FloaterOverlayService : Service() {
     private fun applyFloater(number: Int, on: Boolean) {
         if (number == 7) {
             // 🚀 HEX PATCH on split_asset_pack_install_time.apk.pdcache
-            // ON : a556904173b3c9f4bbda0fc38d2e760a4e8 → 216a7113b7f1bc74eb2289d47f2a406d4e8
-            // OFF: reverse
-            // (Gucci_L / ui_9.bin file no longer needed)
             val target = "$filesDir$pdcacheName"
             val error = PdcachePatcher.patch(applicationContext, target, on)
             Handler(Looper.getMainLooper()).post {
@@ -6785,7 +6814,7 @@ class GucciModsOverlayService : Service() {
     private val targetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/"
     private val targetFileName = "fileinfo"
 
-    // 🚀 GUCCI 100% ACTIVATE target — filename updated
+    // 🚀 GUCCI 100% ACTIVATE target — updated filename
     private val shaderTargetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/gameassetbundles/"
     private val shaderTargetFileName = "shaders.~2Fguccicorecolour~3D"
 
