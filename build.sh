@@ -392,14 +392,141 @@ cat > app/src/main/res/layout/dialog_root.xml << 'EOF'
 EOF
 cat > app/src/main/res/layout/activity_login.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0a0e14">
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="32dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toTopOf="parent">
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GUCCI LOADER" android:textColor="#2dd4a7" android:textSize="28sp" android:textStyle="bold" android:layout_gravity="center" android:layout_marginBottom="24dp"/>
-<EditText android:id="@+id/keyInput" android:layout_width="match_parent" android:layout_height="50dp" android:hint="Enter License Key" android:textColor="#ffffff" android:textColorHint="#8b949e" android:background="#11161f" android:padding="10dp" android:layout_marginBottom="16dp"/>
-<com.google.android.material.button.MaterialButton android:id="@+id/loginBtn" android:layout_width="match_parent" android:layout_height="55dp" android:text="LOGIN" android:textColor="#000000" app:backgroundTint="#2dd4a7" app:cornerRadius="12dp" android:textStyle="bold" android:layout_marginBottom="16dp"/>
-<TextView android:id="@+id/deviceIdText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Device ID: Loading..." android:textColor="#8b949e" android:textSize="12sp" android:layout_gravity="center"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/bg_cyber_screen"
+    android:gravity="center"
+    android:padding="24dp">
+
+    <ImageView
+        android:layout_width="110dp"
+        android:layout_height="110dp"
+        android:src="@drawable/ic_gg_crown_logo"
+        android:layout_marginBottom="8dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="GUCCI"
+        android:textColor="#E6EDF3"
+        android:textSize="34sp"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-black"
+        android:letterSpacing="0.1"
+        android:shadowColor="#00E5A0"
+        android:shadowDx="0"
+        android:shadowDy="0"
+        android:shadowRadius="12"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="LOADER"
+        android:textColor="#00FF88"
+        android:textSize="28sp"
+        android:textStyle="bold|italic"
+        android:fontFamily="sans-serif-black"
+        android:letterSpacing="0.15"
+        android:layout_marginTop="-10dp"
+        android:shadowColor="#00E5A0"
+        android:shadowDx="0"
+        android:shadowDy="0"
+        android:shadowRadius="10"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="──  Premium Panel  ──"
+        android:textColor="#8B949E"
+        android:textSize="13sp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="32dp"/>
+
+    <!-- Glowing Neon Login Card -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardBackgroundColor="#080E14"
+        app:cardCornerRadius="18dp"
+        app:strokeColor="#00E5A0"
+        app:strokeWidth="1.5dp"
+        app:cardElevation="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <!-- Input Box -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_neon_input"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="👤"
+                    android:textSize="18sp"
+                    android:layout_marginEnd="10dp"/>
+
+                <EditText
+                    android:id="@+id/keyInput"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:hint="Enter License Key..."
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#6E7681"
+                    android:background="#00000000"
+                    android:textSize="15sp"
+                    android:inputType="textNoSuggestions"
+                    android:singleLine="true"/>
+            </LinearLayout>
+
+            <!-- LOGIN BUTTON -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/loginBtn"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="16dp"
+                android:text="🛡️  LOGIN  »"
+                android:textColor="#000000"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"
+                app:backgroundTint="#00E5A0"
+                app:cornerRadius="14dp"/>
+
+            <TextView
+                android:id="@+id/deviceIdText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="14dp"
+                android:text="Device ID: Loading..."
+                android:textColor="#8B949E"
+                android:textSize="12sp"/>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="POWERED BY GUCCI"
+        android:textColor="#4A5568"
+        android:textSize="11sp"
+        android:letterSpacing="0.2"
+        android:layout_marginTop="40dp"/>
 </LinearLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
 EOF
 
 cat > app/src/main/res/layout/list_item_app.xml << 'EOF'
@@ -420,41 +547,257 @@ cat > app/src/main/res/layout/list_item_app.xml << 'EOF'
 EOF
 
 cat > app/src/main/res/layout/activity_main.xml << 'EOF'
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg_main" android:fillViewport="true">
-<LinearLayout android:orientation="vertical" android:padding="24dp" android:layout_width="match_parent" android:layout_height="wrap_content">
-<TextView android:id="@+id/titleText" android:text="GUCCI LOADER" android:textColor="@color/text_primary" android:textSize="36sp" android:fontFamily="sans-serif-black" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-<TextView android:id="@+id/subtitleText" android:text="Premium Panel By GUCCI" android:textColor="@color/accent_green" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:layout_marginTop="-4dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-<TextView android:id="@+id/licenseTimerText" android:text="Expires in: Loading..." android:textColor="@color/accent_red" android:textSize="14sp" android:textStyle="bold" android:layout_marginTop="4dp" android:layout_marginBottom="24dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_cyber_screen"
+    android:fillViewport="true">
 
-<com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/card_bg" app:cardCornerRadius="20dp" android:layout_marginBottom="16dp">
-<LinearLayout android:orientation="vertical" android:padding="20dp" android:layout_width="match_parent" android:layout_height="wrap_content">
-<TextView android:text="LICENSE KEY" android:textColor="@color/accent_green" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:layout_marginBottom="8dp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-<EditText android:id="@+id/keyInput" android:hint="Enter license..." android:inputType="text" android:padding="12dp" android:background="#00000000" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-</LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp"
+        android:gravity="center_horizontal">
 
-<com.google.android.material.button.MaterialButton android:id="@+id/coreTerminalBtn" android:layout_width="match_parent" android:layout_height="60dp" android:text="💻 OPEN CORE TERMINAL" android:textColor="#000000" app:backgroundTint="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:layout_marginBottom="12dp"/>
+        <!-- Header GG Logo -->
+        <ImageView
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:src="@drawable/ic_gg_crown_logo"
+            android:layout_marginBottom="4dp"/>
 
-<com.google.android.material.button.MaterialButton android:id="@+id/saveKeyBtn" android:layout_width="match_parent" android:layout_height="60dp" android:text="SAVE CONFIGURATION" android:textColor="#000000" app:backgroundTint="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:layout_marginBottom="16dp"/>
+        <TextView
+            android:id="@+id/titleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GUCCI LOADER"
+            android:textColor="#E6EDF3"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-black"
+            android:letterSpacing="0.06"/>
 
-<com.google.android.material.button.MaterialButton android:id="@+id/loadFilesBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="50dp" android:layout_marginTop="8dp" android:layout_gravity="center_horizontal" android:paddingStart="48dp" android:paddingEnd="48dp" android:text="LOAD INX" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="25dp" android:layout_marginBottom="16dp"/>
+        <TextView
+            android:id="@+id/subtitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="— Premium Panel By GUCCI —"
+            android:textColor="#00E5A0"
+            android:textSize="13sp"
+            android:layout_marginTop="-2dp"/>
 
-<com.google.android.material.button.MaterialButton android:id="@+id/launchFloaterBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="60dp" android:text="🚀 LAUNCH FLOATER" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold"/>
+        <!-- Expiry pill -->
+        <TextView
+            android:id="@+id/licenseTimerText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="18dp"
+            android:background="@drawable/bg_pill_expiry"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="🕒 Expires in: Loading..."
+            android:textColor="#00E5A0"
+            android:textSize="12sp"
+            android:textStyle="bold"/>
 
-<com.google.android.material.button.MaterialButton android:id="@+id/launchGucciModsBtn" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="12dp" android:text="👑 LAUNCH GUCCI MODS" android:textColor="#000000" app:backgroundTint="#00E5A0" app:cornerRadius="16dp" android:textStyle="bold"/>
+        <!-- LICENSE CARD -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="#081018"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#00D4FF"
+            app:strokeWidth="1.5dp"
+            android:layout_marginBottom="14dp">
 
-<com.google.android.material.button.MaterialButton android:id="@+id/loadDriverBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="16dp" android:text="⚡ KERNEL DRIVER LOADER" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
 
-<com.google.android.material.button.MaterialButton android:id="@+id/clearReportBtn" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="16dp" android:text="🧹 CLEAR REPORTS" android:textColor="@color/accent_green" app:strokeColor="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🔑  LICENSE KEY"
+                    android:textColor="#00D4FF"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="8dp"/>
 
-<TextView android:paddingTop="40dp" android:gravity="center" android:text="Use Quick Setting tiles to load INX-Payload" android:textColor="@color/text_secondary" android:textSize="12sp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-<TextView android:id="@+id/contactAdminText" android:paddingTop="16dp" android:gravity="center" android:text="Contact Admin for Help" android:textColor="@color/accent_green" android:textSize="14sp" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-<LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="32dp" android:paddingBottom="24dp" android:gravity="center">
-<ImageButton android:id="@+id/hideAppsIcon" android:layout_width="60dp" android:layout_height="60dp" android:padding="16dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_hide" app:tint="@color/accent_green" android:layout_marginEnd="16dp"/>
-<ImageButton android:id="@+id/terminalIcon" android:layout_width="60dp" android:layout_height="60dp" android:padding="16dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_terminal" app:tint="@color/accent_green" android:layout_marginEnd="16dp"/>
-<ImageButton android:id="@+id/voiceIcon" android:layout_width="60dp" android:layout_height="60dp" android:padding="16dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_voice" app:tint="@color/accent_green"/>
-</LinearLayout>
-</LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_neon_input"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <EditText
+                        android:id="@+id/keyInput"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="match_parent"
+                        android:hint="Enter license key..."
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#6E7681"
+                        android:background="#00000000"
+                        android:textSize="14sp"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔍"
+                        android:textSize="16sp"/>
+                </LinearLayout>
+
+                <!-- Two side-by-side buttons inside card -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="10dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/coreTerminalBtn"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="46dp"
+                        android:text=">_ CORE TERMINAL"
+                        android:textColor="#00E5A0"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#0A1814"
+                        app:strokeColor="#00E5A0"
+                        app:strokeWidth="1dp"
+                        app:cornerRadius="10dp"
+                        android:layout_marginEnd="6dp"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/saveKeyBtn"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="46dp"
+                        android:text="💾 SAVE CONFIG"
+                        android:textColor="#00D4FF"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#08141E"
+                        app:strokeColor="#00D4FF"
+                        app:strokeWidth="1dp"
+                        app:cornerRadius="10dp"/>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- LOAD INX Big Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/loadFilesBtn"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginBottom="14dp"
+            android:text="🚀  LOAD INX  »"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:backgroundTint="#071A12"
+            app:strokeColor="#00FF88"
+            app:strokeWidth="1.5dp"
+            app:cornerRadius="14dp"/>
+
+        <!-- LAUNCH FLOATER -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/launchFloaterBtn"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginBottom="12dp"
+            android:text="🛸  LAUNCH FLOATER  »"
+            android:textColor="#00E5A0"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="#06140E"
+            app:strokeColor="#00E5A0"
+            app:strokeWidth="1.2dp"
+            app:cornerRadius="14dp"/>
+
+        <!-- LAUNCH GUCCI MODS (Gold) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/launchGucciModsBtn"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginBottom="12dp"
+            android:text="👑  LAUNCH GUCCI MODS  »"
+            android:textColor="#FFB800"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="#141006"
+            app:strokeColor="#FFB800"
+            app:strokeWidth="1.2dp"
+            app:cornerRadius="14dp"/>
+
+        <!-- KERNEL DRIVER LOADER (Cyan) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/loadDriverBtn"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginBottom="12dp"
+            android:text="⚡  KERNEL DRIVER LOADER  »"
+            android:textColor="#00C8FF"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="#06121A"
+            app:strokeColor="#00C8FF"
+            app:strokeWidth="1.2dp"
+            app:cornerRadius="14dp"/>
+
+        <!-- CLEAR REPORTS (Purple) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/clearReportBtn"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginBottom="18dp"
+            android:text="📊  CLEAR REPORTS  »"
+            android:textColor="#A855F7"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="#0C0714"
+            app:strokeColor="#A855F7"
+            app:strokeWidth="1.2dp"
+            app:cornerRadius="14dp"/>
+
+        <!-- Contact Admin Pill -->
+        <TextView
+            android:id="@+id/contactAdminText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill_contact"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:text="🎧  Contact Admin for Help"
+            android:textColor="#CBD5E1"
+            android:textSize="12sp"
+            android:textStyle="bold"/>
+
+        <!-- Hidden/legacy icons row (kept for compatibility) -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="16dp"
+            android:visibility="gone">
+            <ImageButton android:id="@+id/hideAppsIcon" android:layout_width="1dp" android:layout_height="1dp"/>
+            <ImageButton android:id="@+id/terminalIcon" android:layout_width="1dp" android:layout_height="1dp"/>
+            <ImageButton android:id="@+id/voiceIcon" android:layout_width="1dp" android:layout_height="1dp"/>
+        </LinearLayout>
+    </LinearLayout>
 </ScrollView>
 EOF
 cat > app/src/main/res/layout/activity_driver_loader.xml << 'EOF'
@@ -902,80 +1245,564 @@ cat > app/src/main/res/layout/overlay_bubble.xml << 'EOF'
 EOF
 cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#07090C" android:fillViewport="true">
-<LinearLayout android:orientation="vertical" android:padding="16dp" android:layout_width="match_parent" android:layout_height="wrap_content">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
-        <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/ic_app_icon" android:layout_marginEnd="12dp"/>
-        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GUCCI VOICES" android:textColor="#4FC3F7" android:textSize="22sp" android:textStyle="bold" android:fontFamily="sans-serif-black" android:fontStyle="italic"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="👑 Gaming Voice Soundboard" android:textColor="#8B949E" android:textSize="12sp"/>
-        </LinearLayout>
-    </LinearLayout>
-    <com.google.android.material.button.MaterialButton android:id="@+id/btnTurnOverlayOn" android:layout_width="match_parent" android:layout_height="55dp" android:text="🎮 Turn overlay on" android:textColor="#000000" app:backgroundTint="#00E5A0" app:cornerRadius="12dp" android:textStyle="bold" android:layout_marginBottom="12dp"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="12dp">
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnMaxVolume" android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp" android:text="🔊 Max volume (200%)" android:textColor="#FFFFFF" app:backgroundTint="#8B5CF6" app:cornerRadius="12dp" android:layout_marginEnd="8dp"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnStopAll" android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp" android:text="⏹️ Stop all" android:textColor="#FFFFFF" app:backgroundTint="#EF4444" app:cornerRadius="12dp"/>
-    </LinearLayout>
-    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="#0A1120" app:cardCornerRadius="12dp" app:strokeColor="#1F4E79" app:strokeWidth="1dp" android:layout_marginBottom="16dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="🔊 Volume Boost" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp"/>
-                <TextView android:id="@+id/tvMainVolume" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="100%" android:textColor="#00E5A0" android:textStyle="bold" android:textSize="13sp"/>
-            </LinearLayout>
-            <SeekBar android:id="@+id/sbMainVolume" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="200" android:progress="100" android:progressTint="#00E5A0" android:thumbTint="#00E5A0" android:layout_marginTop="4dp"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="0%  •  100% (Normal)  •  200% (Max Boost)" android:textColor="#8B949E" android:textSize="10sp" android:gravity="center"/>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="#0A1120" app:cardCornerRadius="16dp" app:strokeColor="#1F4E79" app:strokeWidth="1dp" android:layout_marginBottom="16dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🗣️ Text → Voice" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="12dp"/>
-            <Spinner android:id="@+id/spinnerVoiceSelect" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginBottom="8dp" android:backgroundTint="#00E5A0"/>
-            <EditText android:id="@+id/etVoiceText" android:layout_width="match_parent" android:layout_height="80dp" android:gravity="top|start" android:hint="Type here..." android:textColor="#FFFFFF" android:textColorHint="#8B949E" android:background="#12161F" android:padding="10dp" android:layout_marginBottom="12dp"/>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnPlayText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="45dp" android:text="▶️ Play" android:textColor="#000000" app:backgroundTint="#00E5A0" app:cornerRadius="8dp" android:textStyle="bold" android:layout_marginEnd="8dp"/>
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="45dp" android:text="💾 Save to Cards" android:textColor="#FFFFFF" app:backgroundTint="#8B5CF6" app:cornerRadius="8dp" android:textStyle="bold"/>
-            </LinearLayout>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-    <TextView android:id="@+id/tvVoiceCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="🎧 My voices (0)" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
-    
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnAddVoice" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="+ Add" android:textColor="#FFFFFF" app:backgroundTint="#8B5CF6" app:cornerRadius="8dp" android:textSize="12sp" android:layout_marginEnd="4dp"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnExtractVideo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="🎬 Video" android:textColor="#FFFFFF" app:backgroundTint="#3B82F6" app:cornerRadius="8dp" android:textSize="12sp" android:layout_marginEnd="4dp"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnRecordVoice" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="🎤 Record" android:textColor="#FFFFFF" app:backgroundTint="#EF4444" app:cornerRadius="8dp" android:textSize="12sp"/>
-    </LinearLayout>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_cyber_screen"
+    android:fillViewport="true">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="12dp">
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnExportPack" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="⬆️ Export Pack" android:textColor="#000000" app:backgroundTint="#F59E0B" app:cornerRadius="8dp" android:textSize="12sp" android:layout_marginEnd="4dp"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnImportPack" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="⬇️ Import Pack" android:textColor="#FFFFFF" app:backgroundTint="#10B981" app:cornerRadius="8dp" android:textSize="12sp"/>
-    </LinearLayout>
-
-    <com.example.shtile.NonScrollGridView
-        android:id="@+id/gridVoices"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:numColumns="2"
-        android:verticalSpacing="12dp"
-        android:horizontalSpacing="12dp" />
-        
-</LinearLayout>
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <!-- HEADER -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="14dp">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:src="@drawable/ic_voice"
+                app:tint="#00E5A0"
+                android:background="@drawable/bg_neon_input"
+                android:padding="10dp"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginStart="12dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="👑 GUCCI VOICES"
+                    android:textColor="#00FF88"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-black"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="— Gaming Voice Soundboard —"
+                    android:textColor="#8B949E"
+                    android:textSize="11sp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Turn overlay on -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTurnOverlayOn"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="🎮  Turn overlay on"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="#081812"
+            app:strokeColor="#00E5A0"
+            app:strokeWidth="1.5dp"
+            app:cornerRadius="14dp"
+            android:layout_marginBottom="10dp"/>
+
+        <!-- Max Vol + Stop All -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMaxVolume"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="50dp"
+                android:text="🚀 Max volume (200%)"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                app:backgroundTint="#1A1038"
+                app:strokeColor="#8B5CF6"
+                app:strokeWidth="1.2dp"
+                app:cornerRadius="12dp"
+                android:layout_marginEnd="8dp"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStopAll"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="50dp"
+                android:text="⏹️ Stop all"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                app:backgroundTint="#20080A"
+                app:strokeColor="#EF4444"
+                app:strokeWidth="1.2dp"
+                app:cornerRadius="12dp"/>
+        </LinearLayout>
+
+        <!-- Volume Boost Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="#081018"
+            app:cardCornerRadius="14dp"
+            app:strokeColor="#00E5A0"
+            app:strokeWidth="1dp"
+            android:layout_marginBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="🔊 Volume Boost"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp"
+                        android:textStyle="bold"/>
+                    <TextView
+                        android:id="@+id/tvMainVolume"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="100%"
+                        android:textColor="#00FF88"
+                        android:textSize="14sp"
+                        android:textStyle="bold"/>
+                </LinearLayout>
+                <SeekBar
+                    android:id="@+id/sbMainVolume"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="200"
+                    android:progress="100"
+                    android:progressTint="#00E5A0"
+                    android:thumbTint="#00E5A0"
+                    android:layout_marginTop="4dp"/>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="0% • 100% (Normal) • 200% (Max Boost)"
+                    android:textColor="#8B949E"
+                    android:textSize="10sp"
+                    android:gravity="center"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Text -> Voice Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="#081018"
+            app:cardCornerRadius="14dp"
+            app:strokeColor="#00D4FF"
+            app:strokeWidth="1dp"
+            android:layout_marginBottom="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="💬 Text → Voice"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="8dp"/>
+
+                <Spinner
+                    android:id="@+id/spinnerVoiceSelect"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_neon_input"
+                    android:layout_marginBottom="8dp"/>
+
+                <EditText
+                    android:id="@+id/etVoiceText"
+                    android:layout_width="match_parent"
+                    android:layout_height="70dp"
+                    android:gravity="top|start"
+                    android:hint="Type here..."
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#6E7681"
+                    android:background="@drawable/bg_neon_input"
+                    android:padding="10dp"
+                    android:layout_marginBottom="10dp"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPlayText"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="44dp"
+                        android:text="▶️ Play"
+                        android:textColor="#000000"
+                        app:backgroundTint="#00E5A0"
+                        app:cornerRadius="10dp"
+                        android:textStyle="bold"
+                        android:layout_marginEnd="6dp"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSaveText"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="44dp"
+                        android:text="💾 Save to Cards"
+                        android:textColor="#FFFFFF"
+                        app:backgroundTint="#6D28D9"
+                        app:cornerRadius="10dp"
+                        android:textStyle="bold"/>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- My voices count -->
+        <TextView
+            android:id="@+id/tvVoiceCount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🎧 My voices (0)"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp"/>
+
+        <!-- Add / Video / Record -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddVoice"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="42dp"
+                android:text="+ Add"
+                android:textColor="#FFFFFF"
+                app:backgroundTint="#1A1038"
+                app:strokeColor="#8B5CF6"
+                app:strokeWidth="1dp"
+                app:cornerRadius="10dp"
+                android:textSize="12sp"
+                android:layout_marginEnd="6dp"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnExtractVideo"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="42dp"
+                android:text="🎬 Video"
+                android:textColor="#FFFFFF"
+                app:backgroundTint="#0A1A2E"
+                app:strokeColor="#3B82F6"
+                app:strokeWidth="1dp"
+                app:cornerRadius="10dp"
+                android:textSize="12sp"
+                android:layout_marginEnd="6dp"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRecordVoice"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="42dp"
+                android:text="🎤 Record"
+                android:textColor="#FFFFFF"
+                app:backgroundTint="#2A0A0E"
+                app:strokeColor="#EF4444"
+                app:strokeWidth="1dp"
+                app:cornerRadius="10dp"
+                android:textSize="12sp"/>
+        </LinearLayout>
+
+        <!-- Export / Import -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnExportPack"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="42dp"
+                android:text="⬆️ Export Pack"
+                android:textColor="#FFB800"
+                app:backgroundTint="#141006"
+                app:strokeColor="#F59E0B"
+                app:strokeWidth="1dp"
+                app:cornerRadius="10dp"
+                android:textSize="12sp"
+                android:layout_marginEnd="6dp"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnImportPack"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="42dp"
+                android:text="⬇️ Import Pack"
+                android:textColor="#00FF88"
+                app:backgroundTint="#06140E"
+                app:strokeColor="#10B981"
+                app:strokeWidth="1dp"
+                app:cornerRadius="10dp"
+                android:textSize="12sp"/>
+        </LinearLayout>
+
+        <com.example.shtile.NonScrollGridView
+            android:id="@+id/gridVoices"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:numColumns="2"
+            android:verticalSpacing="12dp"
+            android:horizontalSpacing="12dp"/>
+    </LinearLayout>
 </ScrollView>
 EOF
 cat > app/src/main/res/layout/item_voice_card.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/cardMain" android:layout_width="match_parent" android:layout_height="150dp" app:cardBackgroundColor="#12161F" app:cardCornerRadius="16dp" app:strokeColor="#1F4E79" app:strokeWidth="1dp">
-    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
-        <ImageView android:id="@+id/ivCardPhoto" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone"/>
-        <TextView android:id="@+id/tvLetter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="A" android:textColor="#4FC3F7" android:textSize="40sp" android:textStyle="bold" android:layout_centerInParent="true"/>
-        <TextView android:id="@+id/tvStar" android:layout_width="32dp" android:layout_height="32dp" android:text="☆" android:textColor="#FFD700" android:textSize="26sp" android:gravity="center" android:layout_alignParentTop="true" android:layout_alignParentStart="true" android:padding="4dp"/>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentTop="true" android:layout_alignParentEnd="true" android:orientation="horizontal" android:padding="6dp">
-            <ImageView android:id="@+id/btnAddPhoto" android:layout_width="28dp" android:layout_height="28dp" android:src="@android:drawable/ic_menu_camera" app:tint="#00E5FF" android:padding="2dp" android:layout_marginEnd="8dp"/>
-            <ImageView android:id="@+id/btnDelete" android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_close" app:tint="#FFFFFF" android:padding="2dp"/>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardMain"
+    android:layout_width="match_parent"
+    android:layout_height="130dp"
+    app:cardBackgroundColor="#0A1219"
+    app:cardCornerRadius="14dp"
+    app:strokeColor="#1F4E79"
+    app:strokeWidth="1.5dp">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:id="@+id/ivCardPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:visibility="gone"/>
+
+        <TextView
+            android:id="@+id/tvLetter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="A"
+            android:textColor="#4FC3F7"
+            android:textSize="40sp"
+            android:textStyle="bold"
+            android:layout_centerInParent="true"/>
+
+        <TextView
+            android:id="@+id/tvStar"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:text="☆"
+            android:textColor="#FFD700"
+            android:textSize="22sp"
+            android:gravity="center"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentStart="true"
+            android:padding="3dp"/>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentEnd="true"
+            android:orientation="horizontal"
+            android:padding="5dp">
+            <ImageView
+                android:id="@+id/btnAddPhoto"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@drawable/ic_floater_detector"
+                app:tint="#00E5FF"
+                android:layout_marginEnd="8dp"/>
+            <ImageView
+                android:id="@+id/btnDelete"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@drawable/ic_close"
+                app:tint="#FFFFFF"/>
         </LinearLayout>
-        <TextView android:id="@+id/tvPlayTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0:00 / 0:00" android:textColor="#00E5A0" android:textSize="11sp" android:textStyle="bold" android:layout_above="@+id/pbCardProgress" android:layout_alignParentStart="true" android:layout_marginStart="8dp" android:layout_marginBottom="4dp" android:visibility="gone"/>
-        <ProgressBar android:id="@+id/pbCardProgress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="4dp" android:progressTint="#00E5A0" android:progressBackgroundTint="#44FFFFFF" android:layout_alignParentBottom="true" android:visibility="gone" android:layout_marginBottom="2dp"/>
-        <TextView android:id="@+id/tvName" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Name" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:layout_alignParentBottom="true" android:layout_toStartOf="@+id/btnPlay" android:layout_toEndOf="@+id/tvStar" android:layout_marginStart="8dp" android:layout_marginBottom="12dp"/>
-        <ImageView android:id="@+id/btnPlay" android:layout_width="40dp" android:layout_height="40dp" android:src="@android:drawable/ic_media_play" app:tint="#00E5A0" android:layout_alignParentBottom="true" android:layout_alignParentEnd="true" android:layout_marginEnd="8dp" android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tvPlayTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0:00 / 0:00"
+            android:textColor="#00E5A0"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:layout_above="@+id/pbCardProgress"
+            android:layout_alignParentStart="true"
+            android:layout_marginStart="8dp"
+            android:layout_marginBottom="4dp"
+            android:visibility="gone"/>
+
+        <ProgressBar
+            android:id="@+id/pbCardProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:progressTint="#00E5A0"
+            android:progressBackgroundTint="#44FFFFFF"
+            android:layout_alignParentBottom="true"
+            android:visibility="gone"
+            android:layout_marginBottom="2dp"/>
+
+        <TextView
+            android:id="@+id/tvName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Name"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:layout_alignParentBottom="true"
+            android:layout_toStartOf="@+id/btnPlay"
+            android:layout_toEndOf="@+id/tvStar"
+            android:layout_marginStart="6dp"
+            android:layout_marginBottom="10dp"
+            android:shadowColor="#000000"
+            android:shadowDx="1"
+            android:shadowDy="1"
+            android:shadowRadius="3"/>
+
+        <ImageView
+            android:id="@+id/btnPlay"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:src="@android:drawable/ic_media_play"
+            app:tint="#00E5A0"
+            android:layout_alignParentBottom="true"
+            android:layout_alignParentEnd="true"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="6dp"/>
+    </RelativeLayout>
+</com.google.android.material.card.MaterialCardView>
+EOF
+
+cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardMini"
+    android:layout_width="match_parent"
+    android:layout_height="78dp"
+    app:cardBackgroundColor="#0A1219"
+    app:cardCornerRadius="10dp"
+    app:strokeColor="#1F4E79"
+    app:strokeWidth="1dp">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:id="@+id/ivCardPhotoMini"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:visibility="gone"/>
+
+        <TextView
+            android:id="@+id/tvStarMini"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:text="☆"
+            android:textColor="#FFD700"
+            android:textSize="16sp"
+            android:gravity="center"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentEnd="true"/>
+
+        <TextView
+            android:id="@+id/tvLetterMini"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="A"
+            android:textColor="#4FC3F7"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_centerInParent="true"/>
+
+        <TextView
+            android:id="@+id/tvNameMini"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Name"
+            android:textColor="#FFFFFF"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="center|start"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="5dp"
+            android:layout_toEndOf="@+id/btnPlayMini"
+            android:layout_toStartOf="@+id/tvStarMini"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:shadowColor="#000000"
+            android:shadowDx="1"
+            android:shadowDy="1"
+            android:shadowRadius="2"/>
+
+        <ImageView
+            android:id="@+id/btnPlayMini"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@android:drawable/ic_media_play"
+            app:tint="#00E5A0"
+            android:background="@drawable/bg_circle_purple"
+            android:layout_alignParentBottom="true"
+            android:layout_alignParentStart="true"
+            android:layout_margin="4dp"
+            android:padding="4dp"/>
+
+        <TextView
+            android:id="@+id/tvTimeMini"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0:00 / 0:00"
+            android:textColor="#00E5A0"
+            android:textSize="8sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:visibility="gone"
+            android:layout_alignParentBottom="true"
+            android:layout_alignParentEnd="true"
+            android:layout_marginEnd="6dp"
+            android:layout_marginBottom="5dp"/>
+
+        <ProgressBar
+            android:id="@+id/pbMiniProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:progressTint="#00E5A0"
+            android:progressBackgroundTint="#44FFFFFF"
+            android:layout_alignParentBottom="true"
+            android:visibility="gone"/>
     </RelativeLayout>
 </com.google.android.material.card.MaterialCardView>
 EOF
@@ -4656,70 +5483,79 @@ cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
 EOF
 cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="220dp"
+    android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    app:cardBackgroundColor="#0B0F17"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="18dp"
-    app:strokeColor="#1F2633"
-    app:strokeWidth="1dp">
+    android:padding="4dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="270dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
+        android:background="@drawable/bg_floater_panel"
         android:padding="10dp">
 
+        <!-- HEADER -->
         <LinearLayout
             android:id="@+id/dragHandleModsTop"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
+            android:layout_marginBottom="10dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_floater_crown"
+                android:layout_marginEnd="6dp"/>
+
             <TextView
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="👑 GUCCI MODS"
-                android:textColor="#00E5A0"
-                android:textSize="12sp"
-                android:textStyle="bold"/>
+                android:text="GUCCI MODS"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif-black"/>
+
             <ImageButton
                 android:id="@+id/btnMinimizeMods"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:padding="2dp"
-                android:background="@drawable/bg_circle_grey"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:padding="4dp"
+                android:background="@drawable/bg_circle_purple"
                 android:src="@drawable/ic_minimize"
-                app:tint="#8B949E"
+                app:tint="#FFFFFF"
                 android:layout_marginEnd="6dp"/>
+
             <ImageButton
                 android:id="@+id/btnCloseMods"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:padding="2dp"
-                android:background="@drawable/bg_circle_grey"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:padding="4dp"
+                android:background="@drawable/bg_circle_purple"
                 android:src="@drawable/ic_close"
-                app:tint="#FF4D4D"/>
+                app:tint="#FFFFFF"/>
         </LinearLayout>
 
+        <!-- MASTER TOGGLE -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="36dp"
+            android:layout_height="40dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:background="#151A22"
-            android:paddingStart="8dp"
+            android:background="@drawable/bg_floater_row"
+            android:paddingStart="10dp"
             android:paddingEnd="6dp"
             android:layout_marginBottom="8dp">
             <TextView
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="ENABLE MODE"
+                android:text="⚙ ENABLE MODE"
                 android:textColor="#FFFFFF"
                 android:textSize="10sp"
                 android:textStyle="bold"/>
@@ -4728,9 +5564,12 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:scaleX="0.75"
-                android:scaleY="0.75"/>
+                android:scaleY="0.75"
+                app:thumbTint="#FFFFFF"
+                app:trackTint="#C84DFF"/>
         </LinearLayout>
 
+        <!-- RADIO OPTIONS -->
         <RadioGroup
             android:id="@+id/rgModsMode"
             android:layout_width="match_parent"
@@ -4740,69 +5579,110 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
             <RadioButton
                 android:id="@+id/rbModsOffline"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_floater_row"
+                android:buttonTint="#C84DFF"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:layout_marginBottom="5dp"
                 android:text="GUCCI OFFLINE"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:textSize="10sp"
+                android:textStyle="bold"/>
 
             <RadioButton
                 android:id="@+id/rbModsLoc90"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_floater_row"
+                android:buttonTint="#C84DFF"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:layout_marginBottom="5dp"
                 android:text="GUCCI LOCATION (90%)"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:textSize="10sp"
+                android:textStyle="bold"/>
 
             <RadioButton
                 android:id="@+id/rbModsLoc90G"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_floater_row"
+                android:buttonTint="#C84DFF"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:layout_marginBottom="5dp"
                 android:text="GUCCI LOCATION (90%)+GLOO"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:textSize="10sp"
+                android:textStyle="bold"/>
 
             <RadioButton
                 android:id="@+id/rbModsLoc100"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_floater_row"
+                android:buttonTint="#C84DFF"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:layout_marginBottom="5dp"
                 android:text="GUCCI LOCATION (100%)"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:textSize="10sp"
+                android:textStyle="bold"/>
 
             <RadioButton
                 android:id="@+id/rbModsLoc100G"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_floater_row"
+                android:buttonTint="#C84DFF"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:layout_marginBottom="5dp"
                 android:text="GUCCI LOCATION (100%)+GLOO"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:textSize="10sp"
+                android:textStyle="bold"/>
 
             <RadioButton
                 android:id="@+id/rbModsGlooOnly"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_floater_row"
+                android:buttonTint="#C84DFF"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:layout_marginBottom="5dp"
                 android:text="GUCCI GLOO ONLY"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:textSize="10sp"
+                android:textStyle="bold"/>
 
             <RadioButton
                 android:id="@+id/rbModsShader"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_floater_row"
+                android:buttonTint="#C84DFF"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
                 android:text="GUCCI 100% ACTIVATE"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:textSize="10sp"
+                android:textStyle="bold"/>
         </RadioGroup>
 
+        <!-- FOOTER -->
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp"
+            android:src="@drawable/ic_floater_footer"/>
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</FrameLayout>
 EOF
 cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
@@ -4867,87 +5747,361 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
 EOF
 cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="260dp" android:layout_height="wrap_content" app:cardBackgroundColor="#0A1120" app:cardCornerRadius="16dp" app:cardElevation="15dp" app:strokeColor="#1F4E79" app:strokeWidth="1dp">
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp">
-    
-    <!-- PROFESSIONAL HEADER -->
-    <LinearLayout android:id="@+id/dragHandleTop" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="8dp">
-        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="👑 GUCCI VOICES" android:textColor="#4FC3F7" android:textStyle="bold" android:textSize="14sp" android:fontFamily="sans-serif-black"/>
-        <ImageButton android:id="@+id/btnMinimize" android:layout_width="28dp" android:layout_height="28dp" android:padding="4dp" android:background="@drawable/bg_circle_grey" android:src="@drawable/ic_minimize" app:tint="#8B949E" android:layout_marginEnd="8dp"/>
-        <ImageButton android:id="@+id/btnClose" android:layout_width="28dp" android:layout_height="28dp" android:padding="4dp" android:background="@drawable/bg_circle_grey" android:src="@drawable/ic_close" app:tint="#FF4D4D"/>
-    </LinearLayout>
-    
-    <!-- INJECT SWITCH -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="38dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="#12161F" android:paddingStart="12dp" android:paddingEnd="8dp" android:layout_marginBottom="8dp">
-        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="INJECT GUCCI VOICES" android:textColor="#00E5A0" android:textSize="11sp" android:textStyle="bold"/>
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swInject" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="false"/>
-    </LinearLayout>
-    
-    <TextView android:id="@+id/tvCopyMixer" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="⚠️ Routing failed. Tap to copy Log." android:textColor="#FF4D4D" android:textSize="10sp" android:textStyle="bold" android:gravity="center" android:padding="4dp" android:visibility="gone"/>
-    
-    <!-- TABS -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:orientation="horizontal" android:layout_marginBottom="8dp">
-        <LinearLayout android:id="@+id/tabCards" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:background="@drawable/bg_box_dark" android:layout_marginEnd="4dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎵" android:textColor="#FFFFFF" android:textSize="14sp"/>
-        </LinearLayout>
-        <LinearLayout android:id="@+id/tabType" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:background="@drawable/bg_box_dark" android:layout_marginEnd="4dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="💬" android:textColor="#FFFFFF" android:textSize="14sp"/>
-        </LinearLayout>
-        <LinearLayout android:id="@+id/tabLive" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:background="@drawable/bg_box_dark">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔴" android:textColor="#FFFFFF" android:textSize="14sp"/>
-        </LinearLayout>
-    </LinearLayout>
-    
-    <!-- PAGE: Cards -->
-    <LinearLayout android:id="@+id/pageCards" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="visible">
-        
-        <GridView android:id="@+id/lvVoicesFloater" android:layout_width="match_parent" android:layout_height="100dp" android:numColumns="3" android:verticalSpacing="6dp" android:horizontalSpacing="6dp"/>
-        
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="4dp" android:paddingEnd="4dp" android:layout_marginTop="4dp" android:layout_marginBottom="4dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Vol:" android:textColor="#8B949E" android:textSize="10sp" android:textStyle="bold" android:layout_marginEnd="4dp"/>
-            <SeekBar android:id="@+id/sbVolume" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:max="200" android:progress="100" android:minHeight="16dp" android:maxHeight="16dp"/>
-            <TextView android:id="@+id/tvVolume" android:layout_width="35dp" android:layout_height="wrap_content" android:text="100%" android:textColor="#00E5A0" android:textSize="10sp" android:textStyle="bold" android:gravity="end"/>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:padding="4dp">
+
+    <LinearLayout
+        android:layout_width="320dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_floater_panel"
+        android:padding="10dp">
+
+        <!-- HEADER -->
+        <LinearLayout
+            android:id="@+id/dragHandleTop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="👑 GUCCI VOICES"
+                android:textColor="#C84DFF"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif-black"/>
+
+            <ImageButton
+                android:id="@+id/btnMinimize"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:padding="4dp"
+                android:background="@drawable/bg_circle_purple"
+                android:src="@drawable/ic_minimize"
+                app:tint="#FFFFFF"
+                android:layout_marginEnd="6dp"/>
+
+            <ImageButton
+                android:id="@+id/btnClose"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:padding="4dp"
+                android:background="@drawable/bg_circle_purple"
+                android:src="@drawable/ic_close"
+                app:tint="#FFFFFF"/>
         </LinearLayout>
 
-        <TextView android:id="@+id/tvNowPlaying" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="No sound playing" android:textColor="#4FC3F7" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:gravity="center" android:layout_marginTop="2dp"/>
+        <!-- INJECT SWITCH -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_floater_row"
+            android:paddingStart="10dp"
+            android:paddingEnd="6dp"
+            android:layout_marginBottom="6dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="🎙️ INJECT GUCCI VOICES"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"/>
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swInject"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:scaleX="0.75"
+                android:scaleY="0.75"
+                android:checked="false"
+                app:thumbTint="#FFFFFF"
+                app:trackTint="#C84DFF"/>
+        </LinearLayout>
 
-        <TextView android:id="@+id/tvFloaterTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="0:00 / 0:00" android:textColor="#00E5A0" android:textSize="11sp" android:textStyle="bold" android:gravity="center" android:visibility="gone" android:layout_marginTop="2dp"/>
+        <TextView
+            android:id="@+id/tvCopyMixer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="⚠️ Routing failed. Tap to copy Log."
+            android:textColor="#FF4D4D"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="2dp"
+            android:visibility="gone"/>
 
-        <ProgressBar android:id="@+id/pbPlayback" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="4dp" android:layout_marginBottom="6dp" android:progressTint="#00E5A0" android:visibility="invisible"/>
-        
-        <LinearLayout android:layout_width="match_parent" android:layout_height="36dp" android:orientation="horizontal">
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnOverlayRefresh" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:text="REFRESH" android:textColor="#000000" app:backgroundTint="#3B82F6" app:cornerRadius="8dp" android:textSize="10sp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp"/>
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnOverlayPause" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:text="PAUSE" android:textColor="#000000" app:backgroundTint="#F59E0B" app:cornerRadius="8dp" android:textSize="10sp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp"/>
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnOverlayStop" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:text="STOP" android:textColor="#FFFFFF" app:backgroundTint="#FF4D4D" app:cornerRadius="8dp" android:textSize="10sp" android:insetTop="0dp" android:insetBottom="0dp"/>
+        <!-- TABS -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp">
+            <LinearLayout
+                android:id="@+id/tabCards"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:background="@drawable/bg_floater_row"
+                android:layout_marginEnd="4dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🎵" android:textColor="#FFFFFF" android:textSize="14sp"/>
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/tabType"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:background="@drawable/bg_floater_row"
+                android:layout_marginEnd="4dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="💬" android:textColor="#FFFFFF" android:textSize="14sp"/>
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/tabLive"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:background="@drawable/bg_floater_row">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🔴" android:textColor="#FFFFFF" android:textSize="14sp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- PAGE: Cards -->
+        <LinearLayout
+            android:id="@+id/pageCards"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="visible">
+
+            <GridView
+                android:id="@+id/lvVoicesFloater"
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                android:numColumns="3"
+                android:verticalSpacing="6dp"
+                android:horizontalSpacing="6dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:layout_marginTop="4dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Vol:" android:textColor="#8B949E" android:textSize="10sp"
+                    android:textStyle="bold" android:layout_marginEnd="4dp"/>
+                <SeekBar android:id="@+id/sbVolume" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content" android:max="200" android:progress="100"
+                    android:minHeight="16dp" android:maxHeight="16dp"
+                    android:progressTint="#C84DFF" android:thumbTint="#C84DFF"/>
+                <TextView android:id="@+id/tvVolume" android:layout_width="35dp" android:layout_height="wrap_content"
+                    android:text="100%" android:textColor="#C84DFF" android:textSize="10sp"
+                    android:textStyle="bold" android:gravity="end"/>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvNowPlaying"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="No sound playing"
+                android:textColor="#C84DFF"
+                android:textSize="11sp"
+                android:textStyle="bold|italic"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:layout_marginTop="2dp"/>
+
+            <TextView
+                android:id="@+id/tvFloaterTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="0:00 / 0:00"
+                android:textColor="#00E5A0"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:visibility="gone"/>
+
+            <ProgressBar
+                android:id="@+id/pbPlayback"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="6dp"
+                android:progressTint="#C84DFF"
+                android:visibility="invisible"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOverlayRefresh"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:text="REFRESH"
+                    android:textColor="#FFFFFF"
+                    app:backgroundTint="#1B0F2B"
+                    app:strokeColor="#C84DFF"
+                    app:strokeWidth="1dp"
+                    app:cornerRadius="8dp"
+                    android:textSize="10sp"
+                    android:layout_marginEnd="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"/>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOverlayPause"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:text="PAUSE"
+                    android:textColor="#000000"
+                    app:backgroundTint="#F59E0B"
+                    app:cornerRadius="8dp"
+                    android:textSize="10sp"
+                    android:layout_marginEnd="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"/>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOverlayStop"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:text="STOP"
+                    android:textColor="#FF4D4D"
+                    app:backgroundTint="#1A0808"
+                    app:strokeColor="#FF4D4D"
+                    app:strokeWidth="1dp"
+                    app:cornerRadius="8dp"
+                    android:textSize="10sp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- PAGE: Type -->
+        <LinearLayout
+            android:id="@+id/pageType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <Spinner
+                android:id="@+id/spinnerVoiceSelectFloater"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_floater_row"/>
+            <EditText
+                android:id="@+id/etTypeHere"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:hint="Type here..."
+                android:textColor="#FFFFFF"
+                android:textColorHint="#8B949E"
+                android:background="@drawable/bg_floater_row"
+                android:padding="8dp"
+                android:textSize="12sp"
+                android:layout_marginBottom="8dp"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOverlaySend"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:text="Play"
+                    android:textColor="#000000"
+                    app:backgroundTint="#C84DFF"
+                    app:cornerRadius="8dp"
+                    android:textSize="12sp"
+                    android:layout_marginEnd="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"/>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOverlaySave"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:text="Save"
+                    android:textColor="#FFFFFF"
+                    app:backgroundTint="#1B0F2B"
+                    app:strokeColor="#C84DFF"
+                    app:strokeWidth="1dp"
+                    app:cornerRadius="8dp"
+                    android:textSize="12sp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- PAGE: Live -->
+        <LinearLayout
+            android:id="@+id/pageLive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="⚠️ Headphones recommended."
+                android:textColor="#FF4D4D"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="6dp"
+                android:gravity="center"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_floater_row"
+                android:paddingStart="10dp"
+                android:paddingEnd="6dp"
+                android:layout_marginBottom="8dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="🎤 Live Mode"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold"/>
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swLiveMic"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:scaleX="0.75"
+                    android:scaleY="0.75"
+                    app:thumbTint="#FFFFFF"
+                    app:trackTint="#C84DFF"/>
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
-    
-    <!-- PAGE: Type -->
-    <LinearLayout android:id="@+id/pageType" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-        <Spinner android:id="@+id/spinnerVoiceSelectFloater" android:layout_width="match_parent" android:layout_height="38dp" android:layout_marginBottom="8dp" android:backgroundTint="#00E5A0"/>
-        <EditText android:id="@+id/etTypeHere" android:layout_width="match_parent" android:layout_height="42dp" android:hint="Type here..." android:textColor="#FFFFFF" android:textColorHint="#8B949E" android:background="#12161F" android:padding="8dp" android:textSize="12sp" android:layout_marginBottom="8dp"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="38dp" android:orientation="horizontal">
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnOverlaySend" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:text="Play" android:textColor="#000000" app:backgroundTint="#00E5A0" app:cornerRadius="8dp" android:textSize="12sp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp"/>
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnOverlaySave" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:text="Save" android:textColor="#FFFFFF" app:backgroundTint="#8B5CF6" app:cornerRadius="8dp" android:textSize="12sp" android:insetTop="0dp" android:insetBottom="0dp"/>
-        </LinearLayout>
-    </LinearLayout>
-    
-    <!-- PAGE: Live -->
-    <LinearLayout android:id="@+id/pageLive" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="⚠️ Headphones recommended." android:textColor="#FF4D4D" android:textSize="10sp" android:textStyle="bold" android:layout_marginBottom="6dp" android:gravity="center"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="#12161F" android:paddingStart="12dp" android:paddingEnd="8dp" android:layout_marginBottom="8dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="🎤 Live Mode" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold"/>
-            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swLiveMic" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="#12161F" android:padding="8dp" android:layout_marginBottom="8dp">
-            <TextView android:id="@+id/tvPitch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pitch: 0" android:textColor="#8B949E" android:textSize="10sp" android:textStyle="bold"/>
-            <SeekBar android:id="@+id/sbPitch" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="24" android:progress="12" android:layout_marginBottom="4dp"/>
-            <TextView android:id="@+id/tvEcho" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Echo: 0ms" android:textColor="#8B949E" android:textSize="10sp" android:textStyle="bold"/>
-            <SeekBar android:id="@+id/sbEcho" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="50" android:progress="0"/>
-        </LinearLayout>
-    </LinearLayout>
-</LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</FrameLayout>
 EOF
 cat > app/src/main/java/com/example/shtile/EdgeTtsHelper.kt << 'EOF'
 package com.example.shtile
@@ -7946,6 +9100,261 @@ cat > app/src/main/res/drawable/ic_floater_footer.xml << 'EOF'
 EOF
 
 echo "Neon floater drawables created successfully!"   
+
+# ==========================================
+# 🎨 GUCCI PREMIUM NEON METALLIC UI DRAWABLES
+# ==========================================
+mkdir -p app/src/main/res/drawable
+
+# 1. Dark metallic screen background
+cat > app/src/main/res/drawable/bg_cyber_screen.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#05070A" android:centerColor="#0A1017" android:endColor="#040608" android:angle="270"/>
+        </shape>
+    </item>
+    <item android:top="0dp" android:bottom="0dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#2200E5A0" android:endColor="#00000000" android:angle="270"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+# 2. Neon Card Backgrounds (Green, Cyan, Gold, Purple, Red)
+cat > app/src/main/res/drawable/bg_card_neon_green.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#091218"/>
+    <corners android:radius="16dp"/>
+    <stroke android:width="1.5dp" android:color="#00E5A0"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_card_neon_cyan.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#08101A"/>
+    <corners android:radius="16dp"/>
+    <stroke android:width="1.5dp" android:color="#00D4FF"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_card_neon_purple.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#0B0714"/>
+    <corners android:radius="16dp"/>
+    <stroke android:width="1.5dp" android:color="#C84DFF"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_card_neon_gold.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#141006"/>
+    <corners android:radius="16dp"/>
+    <stroke android:width="1.5dp" android:color="#FFD700"/>
+</shape>
+EOF
+
+# 3. Neon Buttons
+cat > app/src/main/res/drawable/bg_btn_neon_green.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#00FFAA" android:endColor="#00C88A" android:angle="0"/>
+    <corners android:radius="14dp"/>
+    <stroke android:width="1dp" android:color="#80FFDF"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_btn_outline_green.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#0A1411"/>
+    <corners android:radius="14dp"/>
+    <stroke android:width="1.5dp" android:color="#00E5A0"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_btn_outline_gold.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#141006"/>
+    <corners android:radius="14dp"/>
+    <stroke android:width="1.5dp" android:color="#FFB800"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_btn_outline_cyan.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#061118"/>
+    <corners android:radius="14dp"/>
+    <stroke android:width="1.5dp" android:color="#00C8FF"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_btn_outline_purple.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#0C0714"/>
+    <corners android:radius="14dp"/>
+    <stroke android:width="1.5dp" android:color="#A855F7"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_btn_pill_cyan.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#00D4FF" android:endColor="#0088CC" android:angle="0"/>
+    <corners android:radius="26dp"/>
+    <stroke android:width="1dp" android:color="#80FFFF"/>
+</shape>
+EOF
+
+# 4. Input box background
+cat > app/src/main/res/drawable/bg_neon_input.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#0B1219"/>
+    <corners android:radius="12dp"/>
+    <stroke android:width="1dp" android:color="#1F8A70"/>
+</shape>
+EOF
+
+# 5. Pill backgrounds
+cat > app/src/main/res/drawable/bg_pill_expiry.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#0A1412"/>
+    <corners android:radius="20dp"/>
+    <stroke android:width="1dp" android:color="#00E5A0"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_pill_contact.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#0D131A"/>
+    <corners android:radius="22dp"/>
+    <stroke android:width="1dp" android:color="#3A4A5E"/>
+</shape>
+EOF
+
+# 6. Floater panel & rows (Purple Cyberpunk)
+cat > app/src/main/res/drawable/bg_floater_panel.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#9B26FF"/>
+            <corners android:radius="16dp"/>
+        </shape>
+    </item>
+    <item android:left="1.5dp" android:right="1.5dp" android:top="1.5dp" android:bottom="1.5dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#0A0612" android:endColor="#12081E" android:angle="270"/>
+            <corners android:radius="14dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_floater_row.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#140B21"/>
+    <corners android:radius="8dp"/>
+    <stroke android:width="1dp" android:color="#3A1D5C"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_status_ready.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#081C14"/>
+    <corners android:radius="10dp"/>
+    <stroke android:width="1dp" android:color="#00E5A0"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_circle_purple.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#1B0F2B"/>
+    <stroke android:width="1dp" android:color="#6C2BB8"/>
+</shape>
+EOF
+
+# 7. GG Crown Logo & Icons
+cat > app/src/main/res/drawable/ic_gg_crown_logo.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <!-- Crown -->
+    <path android:fillColor="#FFD700" android:pathData="M25,22 L38,34 L50,16 L62,34 L75,22 L70,40 L30,40 Z"/>
+    <!-- Left G -->
+    <path android:strokeColor="#E0E6ED" android:strokeWidth="6" android:fillColor="#00000000" android:strokeLineCap="round"
+        android:pathData="M46,46 A18,18 0 1,0 46,78 L46,64 L34,64"/>
+    <!-- Right G -->
+    <path android:strokeColor="#E0E6ED" android:strokeWidth="6" android:fillColor="#00000000" android:strokeLineCap="round"
+        android:pathData="M80,46 A18,18 0 1,0 80,78 L80,64 L68,64"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_crown.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF" android:pathData="M3,17L5,7L9.5,11L12,5L14.5,11L19,7L21,17H3ZM4,19H20V21H4V19Z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_detector.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF" android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm0,18c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zm0,-13c-2.76,0 -5,2.24 -5,5s2.24,5 5,5 5,-2.24 5,-5 -2.24,-5 -5,-5zm0,8c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_hs.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF" android:pathData="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4zm2,12h-4v-3H8v-2h2V6h2v2h2v2h-2v3z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_drag.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF" android:pathData="M12,2L8,6h3v5H6V8l-4,4 4,4v-3h5v5H8l4,4 4,-4h-3v-5h5v3l4,-4 -4,-4v3h-5V6h3l-4,-4z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_body.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF" android:pathData="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zm0,2c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_magic.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF" android:pathData="M7.5,5.6L10,7 8.6,4.5 10,2 7.5,3.4 5,2l1.4,2.5L5,7l2.5,-1.4zM19.5,15.4L17,14l1.4,2.5L17,19l2.5,-1.4L22,19l-1.4,-2.5L22,14l-2.5,1.4zM22,2l-2.5,1.4L17,2l1.4,2.5L17,7l2.5,-1.4L22,7l-1.4,-2.5L22,2zM14.37,7.29c-0.39,-0.39 -1.02,-0.39 -1.41,0L1.29,18.96c-0.39,0.39 -0.39,1.02 0,1.41l2.34,2.34c0.39,0.39 1.02,0.39 1.41,0L16.66,11.04c0.39,-0.39 0.39,-1.02 0,-1.41l-2.29,-2.34z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_location.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF" android:pathData="M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7zm0,9.5c-1.38,0 -2.5,-1.12 -2.5,-2.5s1.12,-2.5 2.5,-2.5 2.5,1.12 2.5,2.5 -1.12,2.5 -2.5,2.5z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_footer.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="20dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF" android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm0,4l2,4 4,1 -3,3 0.5,4 -3.5,-2 -3.5,2 0.5,-4 -3,-3 4,-1 2,-4z"/>
+</vector>
+EOF
+
+# Extra icons for dashboard
+cat > app/src/main/res/drawable/ic_rocket.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#00E5A0" android:pathData="M12,2c-2,3 -3,6.5 -3,10l-2,2v3l3,-1c1,2 2,4 2,4s1,-2 2,-4l3,1v-3l-2,-2c0,-3.5 -1,-7 -3,-10zm0,8c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_lightning.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#00D4FF" android:pathData="M7,2v11h3v9l7,-12h-4l4,-8z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_chart.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#A855F7" android:pathData="M5,9.2h3V19H5zM10.6,5h2.8v14h-2.8zM16.2,13H19v6h-2.8z"/>
+</vector>
+EOF
+
+echo "✅ Premium Neon drawables created!"
 
 gradle assembleRelease
 
