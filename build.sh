@@ -587,74 +587,301 @@ cat > app/src/main/res/layout/activity_clear_report.xml << 'EOF'
 EOF
 
 cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" 
-    xmlns:app="http://schemas.android.com/apk/res-auto" 
-    android:layout_width="155dp" 
-    android:layout_height="wrap_content" 
-    app:cardBackgroundColor="#0B0F17" 
-    app:cardCornerRadius="10dp" 
-    app:cardElevation="15dp" 
-    app:strokeColor="#1F2633" 
-    app:strokeWidth="1dp">
-    <LinearLayout 
-        android:layout_width="match_parent" 
-        android:layout_height="wrap_content" 
-        android:orientation="vertical" 
-        android:padding="6dp">
-        <LinearLayout 
-            android:id="@+id/dragHandleTop" 
-            android:layout_width="match_parent" 
-            android:layout_height="wrap_content" 
-            android:orientation="horizontal" 
-            android:gravity="center_vertical" 
-            android:layout_marginBottom="4dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="GUCCI FLOATER" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:fontFamily="sans-serif-black"/>
-            <ImageButton android:id="@+id/btnMinimize" android:layout_width="20dp" android:layout_height="20dp" android:padding="2dp" android:background="@drawable/bg_circle_grey" android:src="@drawable/ic_minimize" app:tint="#8B949E" android:layout_marginEnd="6dp"/>
-            <ImageButton android:id="@+id/btnClose" android:layout_width="20dp" android:layout_height="20dp" android:padding="2dp" android:background="@drawable/bg_circle_grey" android:src="@drawable/ic_close" app:tint="#FF4D4D"/>
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:padding="4dp">
+
+    <LinearLayout
+        android:layout_width="280dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_floater_panel"
+        android:padding="12dp">
+
+        <!-- HEADER -->
+        <LinearLayout
+            android:id="@+id/dragHandleTop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="10dp">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@drawable/ic_floater_crown"
+                android:layout_marginEnd="6dp"/>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="GUCCI FLOATER"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="0.05"/>
+
+            <ImageButton
+                android:id="@+id/btnMinimize"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:padding="5dp"
+                android:background="@drawable/bg_circle_purple"
+                android:src="@drawable/ic_minimize"
+                app:tint="#FFFFFF"
+                android:layout_marginEnd="6dp"/>
+
+            <ImageButton
+                android:id="@+id/btnClose"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:padding="5dp"
+                android:background="@drawable/bg_circle_purple"
+                android:src="@drawable/ic_close"
+                app:tint="#FFFFFF"/>
         </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="6dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="STATUS" android:textColor="#8B949E" android:textSize="8sp" android:textStyle="bold"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="READY" android:textColor="#00E5A0" android:textSize="8sp" android:textStyle="bold"/>
+
+        <!-- STATUS ROW -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/bg_circle_purple"
+                android:backgroundTint="#C84DFF"
+                android:layout_marginEnd="6dp"/>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="STATUS"
+                android:textColor="#C9B8E0"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"/>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_status_ready"
+                android:paddingStart="10dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="READY"
+                    android:textColor="#00E5A0"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.08"
+                    android:layout_marginEnd="5dp"/>
+                <View
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:background="@drawable/bg_circle_purple"
+                    android:backgroundTint="#00E5A0"/>
+            </LinearLayout>
         </LinearLayout>
-        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1F2633" android:layout_marginBottom="4dp"/>
-        <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxHeight="150dp" android:scrollbars="none">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
-                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="GUCCI DETECTOR" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#2A1442"
+            android:layout_marginBottom="8dp"/>
+
+        <!-- SCROLLABLE ROWS -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxHeight="240dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- 1: GUCCI DETECTOR -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/bg_floater_row"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="6dp">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_floater_detector" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" android:text="GUCCI DETECTOR"
+                        android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold"
+                        android:letterSpacing="0.04"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchFloater1"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:scaleX="0.75" android:scaleY="0.75"
+                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
                 </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
-                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="GUCCI HS" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
+
+                <!-- 2: GUCCI HS -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/bg_floater_row"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="6dp">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_floater_hs" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" android:text="GUCCI HS"
+                        android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold"
+                        android:letterSpacing="0.04"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchFloater2"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:scaleX="0.75" android:scaleY="0.75"
+                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
                 </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
-                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="DRAG HS" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
+
+                <!-- 3: DRAG HS (uses switchFloater4 id as before) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/bg_floater_row"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="6dp">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_floater_drag" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" android:text="DRAG HS"
+                        android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold"
+                        android:letterSpacing="0.04"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchFloater4"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:scaleX="0.75" android:scaleY="0.75"
+                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
                 </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical">
-                        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="BODY HS" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
-                        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
-                    </LinearLayout>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⚠️ Use only In Custom" android:textColor="#FF4D4D" android:textSize="7sp" android:textStyle="bold" android:paddingBottom="2dp"/>
+
+                <!-- 4: BODY HS -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/bg_floater_row"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="6dp">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_floater_body" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" android:text="BODY HS"
+                        android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold"
+                        android:letterSpacing="0.04"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchFloater5"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:scaleX="0.75" android:scaleY="0.75"
+                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
                 </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
-                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="MAGIC" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
+
+                <!-- 5: MAGIC -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/bg_floater_row"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="6dp">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_floater_magic" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" android:text="MAGIC"
+                        android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold"
+                        android:letterSpacing="0.04"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchFloater6"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:scaleX="0.75" android:scaleY="0.75"
+                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
                 </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="3dp" android:background="#151A22" android:paddingStart="4dp" android:paddingEnd="2dp">
-                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="LOCATION" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold"/>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchFloater7" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleX="0.65" android:scaleY="0.65" app:thumbTint="#8B949E" app:trackTint="#1F2633"/>
+
+                <!-- 6: LOCATION -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/bg_floater_row"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="6dp">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_floater_location" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" android:text="LOCATION"
+                        android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold"
+                        android:letterSpacing="0.04"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchFloater7"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:scaleX="0.75" android:scaleY="0.75"
+                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
-        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1F2633" android:layout_marginTop="4dp" android:layout_marginBottom="4dp"/>
-        <LinearLayout android:id="@+id/dragHandleBottom" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="ROOT" android:textColor="#8B949E" android:textSize="8sp" android:textStyle="bold"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GRANTED" android:textColor="#00E5A0" android:textSize="8sp" android:textStyle="bold"/>
+
+        <!-- FOOTER -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#2A1442"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="6dp"/>
+
+        <LinearLayout
+            android:id="@+id/dragHandleBottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" android:background="#5A268F"/>
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_floater_footer"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"/>
+            <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" android:background="#5A268F"/>
         </LinearLayout>
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</FrameLayout>
 EOF
 cat > app/src/main/res/layout/overlay_bubble.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
@@ -1557,17 +1784,39 @@ object PasteEngine {
         else path
     }
 
-    private fun isRootBinaryPresent(): Boolean {
-        val paths = listOf(
-            "/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su",
-            "/data/adb/magisk/su", "/data/adb/ksu/bin/su", "/data/adb/ap/bin/su"
+    private fun normalizeInternalPath(path: String): String {
+        return if (path.startsWith("/data/user/0/"))
+            path.replaceFirst("/data/user/0/", "/data/data/")
+        else path
+    }
+
+    // 🚀 Global-namespace root runner (same as PdcachePatcher)
+    private fun runRoot(cmd: String): Triple<Int, String, String> {
+        val suPaths = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su")
+        val su = suPaths.firstOrNull { File(it).exists() } ?: "su"
+        val attempts = listOf(
+            arrayOf(su, "-mm", "-c", cmd),
+            arrayOf(su, "-M", "-c", cmd),
+            arrayOf(su, "-c", "nsenter --mount=/proc/1/ns/mnt sh -c \"$cmd\""),
+            arrayOf(su, "-c", cmd)
         )
-        return paths.any { try { File(it).exists() } catch (_: Exception) { false } }
+        var lastErr = ""
+        for (cmdArr in attempts) {
+            try {
+                val p = ProcessBuilder(*cmdArr).redirectErrorStream(true).start()
+                val out = p.inputStream.bufferedReader().readText()
+                val code = p.waitFor()
+                if (code == 0) return Triple(0, out, "")
+                lastErr = "${cmdArr.joinToString(" ")} → exit $code: ${out.take(150)}"
+            } catch (e: Exception) {
+                lastErr = e.message ?: "unknown"
+            }
+        }
+        return Triple(-1, "", lastErr)
     }
 
     fun pasteBytes(context: Context, dec: ByteArray, targetDir: String, targetFileName: String): String? {
         val dir = if (targetDir.endsWith("/")) targetDir else "$targetDir/"
-        val refDir = dir.trimEnd('/')
         val fullTarget = "$dir$targetFileName"
         var lastErr: String? = null
 
@@ -1582,7 +1831,7 @@ object PasteEngine {
             }
         } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
 
-        // 2️⃣ Shizuku (Android 11+ non-root) — skip private /data/user/0
+        // 2️⃣ Shizuku (public storage only — shell uid 2000 cannot write /data/user/0)
         if (isShizukuAvailable() && !dir.startsWith("/data/user/0/") && !dir.startsWith("/data/data/")) {
             try {
                 val tmpPath = "/data/local/tmp/.g_${UUID.randomUUID().toString().replace("-", "")}"
@@ -1590,6 +1839,7 @@ object PasteEngine {
                 p1.outputStream.write(dec); p1.outputStream.flush(); p1.outputStream.close()
                 p1.waitFor()
 
+                val refDir = dir.trimEnd('/')
                 val cmd = "mkdir -p '$dir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && (chcon --reference='$refDir' '$fullTarget' 2>/dev/null || true) && rm -f '$tmpPath' && echo PASTE_OK"
                 val p2 = shizukuProcess(cmd) ?: throw Exception("shizuku copy fail")
                 val out = p2.inputStream.bufferedReader().readText()
@@ -1599,65 +1849,70 @@ object PasteEngine {
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        // 3️⃣ Root (su) — SELinux context + owner fix for avatar/internal paths
-        if (isRootBinaryPresent() || lastErr == null) {
-            try {
-                val actualDir = toMediaPath(dir)
-                val actualRef = actualDir.trimEnd('/')
-                val fullPath = "${actualDir}${targetFileName}"
+        // 3️⃣ Root — handle both /storage/emulated/0 and /data/user/0 namespaces
+        try {
+            val tmp = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}")
+            tmp.writeBytes(dec)
 
-                val tmp = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}")
-                tmp.writeBytes(dec)
+            // Path variants to try (original, /data/media/0, /data/data)
+            val dirVariants = listOf(
+                dir,
+                toMediaPath(dir),
+                normalizeInternalPath(dir)
+            ).distinct()
 
-                val script = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}.sh")
-                script.writeText(
-                    "#!/system/bin/sh\n" +
-                    "set -e\n" +
-                    "mkdir -p \"${actualDir}\"\n" +
-                    "cp -f \"${tmp.absolutePath}\" \"${fullPath}\"\n" +
-                    "chmod 777 \"${fullPath}\"\n" +
-                    "chcon --reference=\"${actualRef}\" \"${fullPath}\" 2>/dev/null || true\n" +
-                    "REF=\$(stat -c '%u:%g' \"${actualRef}\" 2>/dev/null); [ -n \"\$REF\" ] && chown \"\$REF\" \"${fullPath}\" 2>/dev/null || true\n" +
-                    "sync 2>/dev/null || true\n" +
-                    "[ -s \"${fullPath}\" ] || exit 3\n" +
-                    "echo PASTE_SUCCESSFUL\n"
-                )
+            var success = false
+            var lastRootErr = ""
 
-                var output = ""
-                var code = -1
-                var suError: String? = null
+            for (tryDir in dirVariants) {
+                val tryRef = tryDir.trimEnd('/')
+                val tryFull = "${tryDir}${targetFileName}"
 
-                val attempts = listOf(
-                    arrayOf("su", "-mm", "-c", "sh ${script.absolutePath}"),
-                    arrayOf("su", "-c", "nsenter --mount=/proc/1/ns/mnt sh ${script.absolutePath}"),
-                    arrayOf("su", "-c", "sh ${script.absolutePath}")
-                )
-                for (cmd in attempts) {
-                    try {
-                        val pr = ProcessBuilder(*cmd).redirectErrorStream(true).start()
-                        output = pr.inputStream.bufferedReader().readText()
-                        code = pr.waitFor()
-                        if (output.contains("PASTE_SUCCESSFUL") && code == 0) break
-                    } catch (e: Exception) {
-                        suError = e.message
-                    }
-                }
+                // Move temp to /data/local/tmp first (root always sees it)
+                val tmpInTmp = "/data/local/tmp/.p_${UUID.randomUUID().toString().replace("-", "")}"
+                val cpToTmp = "cp '${tmp.absolutePath}' '$tmpInTmp' && chmod 644 '$tmpInTmp'"
+                val resTmp = runRoot(cpToTmp)
+                if (resTmp.first != 0) { lastRootErr = "tmp copy: ${resTmp.third}"; continue }
 
-                tmp.delete()
+                val script = File(context.cacheDir, ".g_paste_${UUID.randomUUID().toString().replace("-", "")}.sh")
+                script.writeText("""
+                    #!/system/bin/sh
+                    TARGET_DIR="$tryDir"
+                    mkdir -p "${'$'}TARGET_DIR" || exit 1
+                    cp -f "$tmpInTmp" "$tryFull" || exit 2
+                    chmod 777 "$tryFull" 2>/dev/null
+                    REF=$(stat -c '%u:%g' "${'$'}TARGET_DIR" 2>/dev/null)
+                    [ -n "${'$'}REF" ] && chown "${'$'}REF" "$tryFull" 2>/dev/null
+                    CTX=$(ls -Zd "$tryRef" 2>/dev/null | awk '{print ${'$'}1}')
+                    if [ -n "${'$'}CTX" ] && [ "${'$'}CTX" != "?" ]; then
+                        chcon "${'$'}CTX" "$tryFull" 2>/dev/null
+                    else
+                        chcon --reference="$tryRef" "$tryFull" 2>/dev/null
+                    fi
+                    rm -f "$tmpInTmp"
+                    [ -s "$tryFull" ] || exit 3
+                    echo PASTE_SUCCESSFUL
+                """.trimIndent())
+                ProcessBuilder("su", "-c", "chmod 777 ${script.absolutePath}").start().waitFor()
+
+                val res = runRoot("sh ${script.absolutePath}")
                 script.delete()
-
-                if (output.contains("PASTE_SUCCESSFUL") && code == 0) return null
-                lastErr = when {
-                    output.isNotBlank() -> "Root: ${output.take(100)}"
-                    suError != null -> "Root: $suError"
-                    else -> lastErr
+                if (res.first == 0 && res.second.contains("PASTE_SUCCESSFUL")) {
+                    success = true
+                    break
+                } else {
+                    lastRootErr = "${res.third} | out: ${res.second.take(80)}"
+                    try { runRoot("rm -f '$tmpInTmp'") } catch (_: Exception) {}
                 }
-            } catch (e: Exception) {
-                lastErr = "Root: ${e.message}"
             }
+            tmp.delete()
+            if (success) return null
+            lastErr = "Root: $lastRootErr"
+        } catch (e: Exception) {
+            lastErr = "Root: ${e.message}"
         }
 
-        return lastErr ?: "Failed"
+        return lastErr ?: "All methods failed"
     }
 
     fun deleteFile(context: Context, targetDir: String, targetFileName: String): String? {
@@ -1682,11 +1937,11 @@ object PasteEngine {
         }
 
         try {
-            val actualFull = toMediaPath(fullTarget)
-            val p = ProcessBuilder("su", "-c", "rm -f \"$actualFull\" && echo DELETE_OK").redirectErrorStream(true).start()
-            val out = p.inputStream.bufferedReader().readText()
-            if (out.contains("DELETE_OK")) return null
-            lastErr = "Root: ${out.take(80)}"
+            for (p in listOf(fullTarget, toMediaPath(fullTarget), normalizeInternalPath(fullTarget)).distinct()) {
+                val res = runRoot("rm -f '$p' && echo DELETE_OK")
+                if (res.first == 0 && res.second.contains("DELETE_OK")) return null
+                lastErr = "Root: ${res.third}"
+            }
         } catch (e: Exception) { lastErr = "Root: ${e.message}" }
 
         return lastErr ?: "Delete failed"
@@ -7572,7 +7827,126 @@ sed -i '/window\.setFlags.*FLAG_SECURE/d' \
     app/src/main/java/com/example/shtile/MainActivity.kt \
     app/src/main/java/com/example/shtile/GucciVoiceActivity.kt \
     app/src/main/java/com/example/shtile/LoginActivity.kt
-    
+
+ # ==========================================
+# 🎨 GUCCI FLOATER NEON UI DRAWABLES
+# ==========================================
+mkdir -p app/src/main/res/drawable
+
+cat > app/src/main/res/drawable/bg_floater_panel.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#9B26FF"/>
+            <corners android:radius="16dp"/>
+        </shape>
+    </item>
+    <item android:left="1.5dp" android:right="1.5dp" android:top="1.5dp" android:bottom="1.5dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#0A0612" android:endColor="#12081E" android:angle="270"/>
+            <corners android:radius="14dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_floater_row.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#140B21"/>
+    <corners android:radius="8dp"/>
+    <stroke android:width="1dp" android:color="#3A1D5C"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_status_ready.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#081C14"/>
+    <corners android:radius="10dp"/>
+    <stroke android:width="1dp" android:color="#00E5A0"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_circle_purple.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#1B0F2B"/>
+    <stroke android:width="1dp" android:color="#6C2BB8"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_crown.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF"
+        android:pathData="M3,17L5,7L9.5,11L12,5L14.5,11L19,7L21,17H3ZM4,19H20V21H4V19ZM10.5,12H13.5V15H10.5V12Z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_detector.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF"
+        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm0,18c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zm0,-13c-2.76,0 -5,2.24 -5,5s2.24,5 5,5 5,-2.24 5,-5 -2.24,-5 -5,-5zm0,8c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3zm-1,-3h2v6h-2zM11,5h2v6h-2zM5,11h14v2H5z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_hs.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF"
+        android:pathData="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4zm2,12h-4v-3H8v-2h2V6h2v2h2v2h-2v3z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_drag.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF"
+        android:pathData="M12,2L8,6h3v5H6V8l-4,4 4,4v-3h5v5H8l4,4 4,-4h-3v-5h5v3l4,-4 -4,-4v3h-5V6h3l-4,-4z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_body.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF"
+        android:pathData="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zm0,2c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_magic.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF"
+        android:pathData="M7.5,5.6L10,7 8.6,4.5 10,2 7.5,3.4 5,2l1.4,2.5L5,7l2.5,-1.4zM19.5,15.4L17,14l1.4,2.5L17,19l2.5,-1.4L22,19l-1.4,-2.5L22,14l-2.5,1.4zM22,2l-2.5,1.4L17,2l1.4,2.5L17,7l2.5,-1.4L22,7l-1.4,-2.5L22,2zM14.37,7.29c-0.39,-0.39 -1.02,-0.39 -1.41,0L1.29,18.96c-0.39,0.39 -0.39,1.02 0,1.41l2.34,2.34c0.39,0.39 1.02,0.39 1.41,0L16.66,11.04c0.39,-0.39 0.39,-1.02 0,-1.41l-2.29,-2.34z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_location.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF"
+        android:pathData="M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7zm0,9.5c-1.38,0 -2.5,-1.12 -2.5,-2.5s1.12,-2.5 2.5,-2.5 2.5,1.12 2.5,2.5 -1.12,2.5 -2.5,2.5z"/>
+</vector>
+EOF
+
+cat > app/src/main/res/drawable/ic_floater_footer.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp" android:height="20dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#C84DFF"
+        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm0,4l2,4 4,1 -3,3 0.5,4 -3.5,-2 -3.5,2 0.5,-4 -3,-3 4,-1 2,-4z"/>
+</vector>
+EOF
+
+echo "Neon floater drawables created successfully!"   
+
 gradle assembleRelease
 
 # 🚀 Release APK ko debug path par bhi copy karo taaki GitHub Actions upload kar sake
