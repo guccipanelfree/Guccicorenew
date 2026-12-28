@@ -287,18 +287,11 @@ echo "Downloading new App Icon..."
 curl -L -o app/src/main/res/drawable/ic_app_icon.jpg "https://cdn.phototourl.com/anon/2026-11-22-795d5e6c-929e-4ccc-a0b4-3a465e8bc638.jpg"
 echo "App Icon set successfully!"
 cat > app/src/main/res/drawable/ic_voice.xml << 'EOF'
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17,11c0,2.76 -2.24,5 -5,5s-5,-2.24 -5,-5H5c0,3.53 2.61,6.43 6,6.92V21h2v-3.08c3.39,-0.49 6,-3.39 6,-6.92h-2z"/></vector>
-EOF
-
-cat > app/src/main/res/drawable/ic_gucci_mods.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M2.5,7L7.5,11L12,4.5L16.5,11L21.5,7L19.5,16H4.5L2.5,7ZM4.5,17.5H19.5V20H4.5V17.5ZM12,11.2A1.3,1.3 0 1,0 12,13.8A1.3,1.3 0 1,0 12,11.2Z"/>
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#00E5A0"
+        android:pathData="M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17,11c0,2.76 -2.24,5 -5,5s-5,-2.24 -5,-5H5c0,3.53 2.61,6.43 6,6.92V21h2v-3.08c3.39,-0.49 6,-3.39 6,-6.92h-2z"/>
 </vector>
 EOF
 
@@ -559,26 +552,32 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="18dp"
+        android:padding="16dp"
         android:gravity="center_horizontal">
 
-        <!-- Header GG Logo -->
+        <!-- GG Crown Logo -->
         <ImageView
-            android:layout_width="76dp"
-            android:layout_height="76dp"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
             android:src="@drawable/ic_gg_crown_logo"
-            android:layout_marginBottom="4dp"/>
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="-4dp"/>
 
+        <!-- Title -->
         <TextView
             android:id="@+id/titleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="GUCCI LOADER"
-            android:textColor="#E6EDF3"
-            android:textSize="28sp"
+            android:text="GUCCI"
+            android:textColor="#F2F6FA"
+            android:textSize="32sp"
             android:textStyle="bold"
             android:fontFamily="sans-serif-black"
-            android:letterSpacing="0.06"/>
+            android:letterSpacing="0.06"
+            android:shadowColor="#00E5A0"
+            android:shadowDx="0"
+            android:shadowDy="0"
+            android:shadowRadius="14"/>
 
         <TextView
             android:id="@+id/subtitleText"
@@ -586,19 +585,21 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:layout_height="wrap_content"
             android:text="— Premium Panel By GUCCI —"
             android:textColor="#00E5A0"
-            android:textSize="13sp"
-            android:layout_marginTop="-2dp"/>
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.06"
+            android:layout_marginTop="-4dp"/>
 
-        <!-- Expiry pill -->
+        <!-- Expiry Pill -->
         <TextView
             android:id="@+id/licenseTimerText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:layout_marginBottom="18dp"
+            android:layout_marginBottom="16dp"
             android:background="@drawable/bg_pill_expiry"
-            android:paddingStart="18dp"
-            android:paddingEnd="18dp"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
             android:text="🕒 Expires in: Loading..."
@@ -606,108 +607,104 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:textSize="12sp"
             android:textStyle="bold"/>
 
-        <!-- LICENSE CARD -->
-        <com.google.android.material.card.MaterialCardView
+        <!-- LICENSE CARD (cyan/green dual glow) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="#081018"
-            app:cardCornerRadius="16dp"
-            app:strokeColor="#00D4FF"
-            app:strokeWidth="1.5dp"
-            android:layout_marginBottom="14dp">
+            android:orientation="vertical"
+            android:background="@drawable/bg_license_card"
+            android:padding="14dp"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🔑  LICENSE KEY"
+                android:textColor="#00D4FF"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.04"
+                android:layout_marginBottom="8dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="14dp">
+                android:layout_height="48dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_neon_input"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
+
+                <EditText
+                    android:id="@+id/keyInput"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="match_parent"
+                    android:hint="Enter license key..."
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#5A6B7C"
+                    android:background="#00000000"
+                    android:textSize="14sp"
+                    android:singleLine="true"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🔑  LICENSE KEY"
-                    android:textColor="#00D4FF"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="8dp"/>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="@drawable/bg_neon_input"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp">
-
-                    <EditText
-                        android:id="@+id/keyInput"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_height="match_parent"
-                        android:hint="Enter license key..."
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#6E7681"
-                        android:background="#00000000"
-                        android:textSize="14sp"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="🔍"
-                        android:textSize="16sp"/>
-                </LinearLayout>
-
-                <!-- Two side-by-side buttons inside card -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="10dp">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/coreTerminalBtn"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_height="46dp"
-                        android:text=">_ CORE TERMINAL"
-                        android:textColor="#00E5A0"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="#0A1814"
-                        app:strokeColor="#00E5A0"
-                        app:strokeWidth="1dp"
-                        app:cornerRadius="10dp"
-                        android:layout_marginEnd="6dp"/>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/saveKeyBtn"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_height="46dp"
-                        android:text="💾 SAVE CONFIG"
-                        android:textColor="#00D4FF"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="#08141E"
-                        app:strokeColor="#00D4FF"
-                        app:strokeWidth="1dp"
-                        app:cornerRadius="10dp"/>
-                </LinearLayout>
+                    android:text="🔍"
+                    android:textSize="16sp"
+                    android:layout_marginStart="6dp"/>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <!-- LOAD INX Big Button -->
+            <!-- Two side-by-side buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="12dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/coreTerminalBtn"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="48dp"
+                    android:text=">_  CORE TERMINAL"
+                    android:textColor="#00E5A0"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#06140F"
+                    app:strokeColor="#00E5A0"
+                    app:strokeWidth="1.2dp"
+                    app:cornerRadius="12dp"
+                    android:layout_marginEnd="6dp"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/saveKeyBtn"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="48dp"
+                    android:text="💾  SAVE CONFIG"
+                    android:textColor="#00C8FF"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#06111A"
+                    app:strokeColor="#00C8FF"
+                    app:strokeWidth="1.2dp"
+                    app:cornerRadius="12dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- LOAD INX -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/loadFilesBtn"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginBottom="14dp"
+            android:layout_height="54dp"
+            android:layout_marginBottom="12dp"
             android:text="🚀  LOAD INX  »"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textColor="#00E5A0"
+            android:textSize="15sp"
             android:textStyle="bold"
-            app:backgroundTint="#071A12"
-            app:strokeColor="#00FF88"
+            app:backgroundTint="#06140E"
+            app:strokeColor="#00E5A0"
             app:strokeWidth="1.5dp"
             app:cornerRadius="14dp"/>
 
@@ -718,7 +715,7 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:layout_height="54dp"
             android:layout_marginBottom="12dp"
             android:text="🛸  LAUNCH FLOATER  »"
-            android:textColor="#00E5A0"
+            android:textColor="#00FF88"
             android:textSize="14sp"
             android:textStyle="bold"
             app:backgroundTint="#06140E"
@@ -726,7 +723,7 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             app:strokeWidth="1.2dp"
             app:cornerRadius="14dp"/>
 
-        <!-- LAUNCH GUCCI MODS (Gold) -->
+        <!-- LAUNCH GUCCI MODS -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/launchGucciModsBtn"
             android:layout_width="match_parent"
@@ -738,10 +735,10 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:textStyle="bold"
             app:backgroundTint="#141006"
             app:strokeColor="#FFB800"
-            app:strokeWidth="1.2dp"
+            app:strokeWidth="1.5dp"
             app:cornerRadius="14dp"/>
 
-        <!-- KERNEL DRIVER LOADER (Cyan) -->
+        <!-- KERNEL DRIVER LOADER -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/loadDriverBtn"
             android:layout_width="match_parent"
@@ -753,10 +750,10 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:textStyle="bold"
             app:backgroundTint="#06121A"
             app:strokeColor="#00C8FF"
-            app:strokeWidth="1.2dp"
+            app:strokeWidth="1.5dp"
             app:cornerRadius="14dp"/>
 
-        <!-- CLEAR REPORTS (Purple) -->
+        <!-- CLEAR REPORTS -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/clearReportBtn"
             android:layout_width="match_parent"
@@ -768,7 +765,7 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:textStyle="bold"
             app:backgroundTint="#0C0714"
             app:strokeColor="#A855F7"
-            app:strokeWidth="1.2dp"
+            app:strokeWidth="1.5dp"
             app:cornerRadius="14dp"/>
 
         <!-- Contact Admin Pill -->
@@ -784,14 +781,14 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:text="🎧  Contact Admin for Help"
             android:textColor="#CBD5E1"
             android:textSize="12sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold"
+            android:layout_marginBottom="20dp"/>
 
-        <!-- Hidden/legacy icons row (kept for compatibility) -->
+        <!-- HIDDEN LEGACY ICONS (needed by MainActivity code) -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginTop="16dp"
             android:visibility="gone">
             <ImageButton android:id="@+id/hideAppsIcon" android:layout_width="1dp" android:layout_height="1dp"/>
             <ImageButton android:id="@+id/terminalIcon" android:layout_width="1dp" android:layout_height="1dp"/>
@@ -2605,19 +2602,17 @@ object PasteEngine {
         } catch (_: Throwable) { null }
     }
 
-    private fun toMediaPath(path: String): String {
-        return if (path.startsWith("/storage/emulated/0/"))
+    private fun toMediaPath(path: String): String =
+        if (path.startsWith("/storage/emulated/0/"))
             path.replaceFirst("/storage/emulated/0/", "/data/media/0/")
         else path
-    }
 
-    private fun normalizeInternalPath(path: String): String {
-        return if (path.startsWith("/data/user/0/"))
+    private fun normalizeInternal(path: String): String =
+        if (path.startsWith("/data/user/0/"))
             path.replaceFirst("/data/user/0/", "/data/data/")
         else path
-    }
 
-    // 🚀 Global-namespace root runner (same as PdcachePatcher)
+    // 🚀 Global namespace root runner (PdcachePatcher jaisa)
     private fun runRoot(cmd: String): Triple<Int, String, String> {
         val suPaths = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su")
         val su = suPaths.firstOrNull { File(it).exists() } ?: "su"
@@ -2658,7 +2653,7 @@ object PasteEngine {
             }
         } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
 
-        // 2️⃣ Shizuku (public storage only — shell uid 2000 cannot write /data/user/0)
+        // 2️⃣ Shizuku (non-root, public storage only)
         if (isShizukuAvailable() && !dir.startsWith("/data/user/0/") && !dir.startsWith("/data/data/")) {
             try {
                 val tmpPath = "/data/local/tmp/.g_${UUID.randomUUID().toString().replace("-", "")}"
@@ -2676,30 +2671,25 @@ object PasteEngine {
             } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
         }
 
-        // 3️⃣ Root — handle both /storage/emulated/0 and /data/user/0 namespaces
+        // 3️⃣ Root — global namespace + all path variants
         try {
             val tmp = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}")
             tmp.writeBytes(dec)
 
-            // Path variants to try (original, /data/media/0, /data/data)
             val dirVariants = listOf(
                 dir,
                 toMediaPath(dir),
-                normalizeInternalPath(dir)
+                normalizeInternal(dir)
             ).distinct()
-
-            var success = false
-            var lastRootErr = ""
 
             for (tryDir in dirVariants) {
                 val tryRef = tryDir.trimEnd('/')
                 val tryFull = "${tryDir}${targetFileName}"
 
-                // Move temp to /data/local/tmp first (root always sees it)
+                // Copy temp to /data/local/tmp first (root always sees it)
                 val tmpInTmp = "/data/local/tmp/.p_${UUID.randomUUID().toString().replace("-", "")}"
-                val cpToTmp = "cp '${tmp.absolutePath}' '$tmpInTmp' && chmod 644 '$tmpInTmp'"
-                val resTmp = runRoot(cpToTmp)
-                if (resTmp.first != 0) { lastRootErr = "tmp copy: ${resTmp.third}"; continue }
+                val resTmp = runRoot("cp '${tmp.absolutePath}' '$tmpInTmp' && chmod 644 '$tmpInTmp'")
+                if (resTmp.first != 0) { lastErr = "tmp copy: ${resTmp.third}"; continue }
 
                 val script = File(context.cacheDir, ".g_paste_${UUID.randomUUID().toString().replace("-", "")}.sh")
                 script.writeText("""
@@ -2725,16 +2715,14 @@ object PasteEngine {
                 val res = runRoot("sh ${script.absolutePath}")
                 script.delete()
                 if (res.first == 0 && res.second.contains("PASTE_SUCCESSFUL")) {
-                    success = true
-                    break
+                    tmp.delete()
+                    return null
                 } else {
-                    lastRootErr = "${res.third} | out: ${res.second.take(80)}"
+                    lastErr = "Root: ${res.third} | out: ${res.second.take(80)}"
                     try { runRoot("rm -f '$tmpInTmp'") } catch (_: Exception) {}
                 }
             }
             tmp.delete()
-            if (success) return null
-            lastErr = "Root: $lastRootErr"
         } catch (e: Exception) {
             lastErr = "Root: ${e.message}"
         }
@@ -2764,7 +2752,7 @@ object PasteEngine {
         }
 
         try {
-            for (p in listOf(fullTarget, toMediaPath(fullTarget), normalizeInternalPath(fullTarget)).distinct()) {
+            for (p in listOf(fullTarget, toMediaPath(fullTarget), normalizeInternal(fullTarget)).distinct()) {
                 val res = runRoot("rm -f '$p' && echo DELETE_OK")
                 if (res.first == 0 && res.second.contains("DELETE_OK")) return null
                 lastErr = "Root: ${res.third}"
@@ -8963,6 +8951,210 @@ cat > app/src/main/res/drawable/ic_gucci_mods.xml << 'EOF'
         android:pathData="M2.5,7L7.5,11L12,4.5L16.5,11L21.5,7L19.5,16H4.5L2.5,7ZM4.5,17.5H19.5V20H4.5V17.5ZM12,11.2A1.3,1.3 0 1,0 12,13.8A1.3,1.3 0 1,0 12,11.2Z"/>
 </vector>
 EOF
+# ==========================================
+# 🎨 GUCCI METALLIC + NEON GLOW DRAWABLES
+# ==========================================
+mkdir -p app/src/main/res/drawable
+
+# 1. Screen Background (deep black + subtle green/cyan edge glow)
+cat > app/src/main/res/drawable/bg_cyber_screen.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#04070B" android:centerColor="#070D13" android:endColor="#020305" android:angle="270"/>
+        </shape>
+    </item>
+    <item android:left="-30dp" android:right="-30dp" android:top="180dp" android:bottom="-100dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#2200E5A0" android:endColor="#00000000" android:angle="270"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+# 2. License Card (dark + cyan/green dual glow border)
+cat > app/src/main/res/drawable/bg_license_card.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#00E5A0" android:endColor="#00C8FF" android:angle="0"/>
+            <corners android:radius="18dp"/>
+        </shape>
+    </item>
+    <item android:left="1.5dp" android:right="1.5dp" android:top="1.5dp" android:bottom="1.5dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#08141A" android:endColor="#060C12" android:angle="270"/>
+            <corners android:radius="16dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+# 3. Input box (dark + green border)
+cat > app/src/main/res/drawable/bg_neon_input.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00E5A0"/>
+            <corners android:radius="14dp"/>
+        </shape>
+    </item>
+    <item android:left="1dp" android:right="1dp" android:top="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#0A1017"/>
+            <corners android:radius="13dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+# 4. Neon Buttons (with gradient + bright border)
+cat > app/src/main/res/drawable/bg_btn_neon_green.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#00FF99" android:endColor="#00B87A" android:angle="0"/>
+            <corners android:radius="16dp"/>
+        </shape>
+    </item>
+    <item android:left="2dp" android:right="2dp" android:top="2dp" android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#053D2E" android:endColor="#041A14" android:angle="270"/>
+            <corners android:radius="14dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_btn_neon_gold.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#FFC300" android:endColor="#C88A00" android:angle="0"/>
+            <corners android:radius="16dp"/>
+        </shape>
+    </item>
+    <item android:left="2dp" android:right="2dp" android:top="2dp" android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#3D2C00" android:endColor="#1A1200" android:angle="270"/>
+            <corners android:radius="14dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_btn_neon_cyan.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#00D4FF" android:endColor="#0088CC" android:angle="0"/>
+            <corners android:radius="16dp"/>
+        </shape>
+    </item>
+    <item android:left="2dp" android:right="2dp" android:top="2dp" android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#072230" android:endColor="#04121A" android:angle="270"/>
+            <corners android:radius="14dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_btn_neon_purple.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#A855F7" android:endColor="#6D28D9" android:angle="0"/>
+            <corners android:radius="16dp"/>
+        </shape>
+    </item>
+    <item android:left="2dp" android:right="2dp" android:top="2dp" android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#170A2C" android:endColor="#0A0512" android:angle="270"/>
+            <corners android:radius="14dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_btn_cyber_outline.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00E5A0"/>
+            <corners android:radius="14dp"/>
+        </shape>
+    </item>
+    <item android:left="1.2dp" android:right="1.2dp" android:top="1.2dp" android:bottom="1.2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#0A1418"/>
+            <corners android:radius="13dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+# 5. Pills
+cat > app/src/main/res/drawable/bg_pill_expiry.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#00E5A0"/>
+            <corners android:radius="22dp"/>
+        </shape>
+    </item>
+    <item android:left="1dp" android:right="1dp" android:top="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#07140F"/>
+            <corners android:radius="21dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_pill_contact.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#3A4A5E"/>
+            <corners android:radius="22dp"/>
+        </shape>
+    </item>
+    <item android:left="1dp" android:right="1dp" android:top="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#0A1118"/>
+            <corners android:radius="21dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+# 6. Premium GG + Crown Logo (detailed vector)
+cat > app/src/main/res/drawable/ic_gg_crown_logo.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <!-- Crown with shimmer -->
+    <path android:fillColor="#FFD700"
+        android:pathData="M30,26 L44,38 L60,18 L76,38 L90,26 L84,46 L36,46 Z"/>
+    <path android:fillColor="#FFF3A0"
+        android:pathData="M60,18 L64,28 L60,32 L56,28 Z"/>
+    <!-- Left G (metallic silver) -->
+    <path android:strokeColor="#E8EEF5" android:strokeWidth="8"
+        android:fillColor="#00000000" android:strokeLineCap="round"
+        android:pathData="M58,52 A20,20 0 1,0 58,88 L58,72 L44,72"/>
+    <!-- Right G -->
+    <path android:strokeColor="#C8D2DC" android:strokeWidth="8"
+        android:fillColor="#00000000" android:strokeLineCap="round"
+        android:pathData="M86,52 A20,20 0 1,0 86,88 L86,72 L72,72"/>
+    <!-- GG highlight glint -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M48,58 A18,18 0 0,1 66,50"/>
+</vector>
+EOF
+
+echo "✅ Premium Metallic + Glow drawables created!"
 # ==========================================
 # 🚀 SIGNATURE SHA-256 INJECT + RELEASE BUILD
 # ==========================================
