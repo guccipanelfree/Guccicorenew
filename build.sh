@@ -555,84 +555,83 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
         android:padding="16dp"
         android:gravity="center_horizontal">
 
-        <!-- GG Crown Logo -->
+        <!-- BIG GG Crown Logo -->
         <ImageView
-            android:layout_width="96dp"
-            android:layout_height="96dp"
+            android:layout_width="110dp"
+            android:layout_height="110dp"
             android:src="@drawable/ic_gg_crown_logo"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="-4dp"/>
+            android:layout_marginTop="6dp"/>
 
-        <!-- Title -->
+        <!-- HUGE Title -->
         <TextView
             android:id="@+id/titleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="GUCCI"
-            android:textColor="#F2F6FA"
-            android:textSize="32sp"
+            android:textColor="#F5FAFF"
+            android:textSize="44sp"
             android:textStyle="bold"
             android:fontFamily="sans-serif-black"
-            android:letterSpacing="0.06"
+            android:letterSpacing="0.05"
             android:shadowColor="#00E5A0"
             android:shadowDx="0"
             android:shadowDy="0"
-            android:shadowRadius="14"/>
+            android:shadowRadius="18"/>
 
         <TextView
             android:id="@+id/subtitleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="— Premium Panel By GUCCI —"
-            android:textColor="#00E5A0"
-            android:textSize="12sp"
+            android:text="—  Premium Panel By GUCCI  —"
+            android:textColor="#00FF88"
+            android:textSize="14sp"
             android:textStyle="bold"
-            android:letterSpacing="0.06"
-            android:layout_marginTop="-4dp"/>
+            android:letterSpacing="0.08"
+            android:layout_marginTop="-6dp"/>
 
         <!-- Expiry Pill -->
         <TextView
             android:id="@+id/licenseTimerText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="18dp"
             android:background="@drawable/bg_pill_expiry"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
             android:text="🕒 Expires in: Loading..."
             android:textColor="#00E5A0"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold"/>
 
-        <!-- LICENSE CARD (cyan/green dual glow) -->
+        <!-- LICENSE CARD -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:background="@drawable/bg_license_card"
-            android:padding="14dp"
-            android:layout_marginBottom="16dp">
+            android:padding="16dp"
+            android:layout_marginBottom="18dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="🔑  LICENSE KEY"
                 android:textColor="#00D4FF"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:textStyle="bold"
-                android:letterSpacing="0.04"
-                android:layout_marginBottom="8dp"/>
+                android:letterSpacing="0.06"
+                android:layout_marginBottom="10dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="54dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 android:background="@drawable/bg_neon_input"
-                android:paddingStart="12dp"
+                android:paddingStart="14dp"
                 android:paddingEnd="12dp">
 
                 <EditText
@@ -644,51 +643,50 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
                     android:textColor="#FFFFFF"
                     android:textColorHint="#5A6B7C"
                     android:background="#00000000"
-                    android:textSize="14sp"
+                    android:textSize="15sp"
                     android:singleLine="true"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="🔍"
-                    android:textSize="16sp"
-                    android:layout_marginStart="6dp"/>
+                    android:textSize="18sp"/>
             </LinearLayout>
 
-            <!-- Two side-by-side buttons -->
+            <!-- Two side buttons -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="12dp">
+                android:layout_marginTop="14dp">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/coreTerminalBtn"
                     android:layout_width="0dp"
                     android:layout_weight="1"
-                    android:layout_height="48dp"
+                    android:layout_height="52dp"
                     android:text=">_  CORE TERMINAL"
                     android:textColor="#00E5A0"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     app:backgroundTint="#06140F"
                     app:strokeColor="#00E5A0"
-                    app:strokeWidth="1.2dp"
+                    app:strokeWidth="1.4dp"
                     app:cornerRadius="12dp"
-                    android:layout_marginEnd="6dp"/>
+                    android:layout_marginEnd="7dp"/>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/saveKeyBtn"
                     android:layout_width="0dp"
                     android:layout_weight="1"
-                    android:layout_height="48dp"
+                    android:layout_height="52dp"
                     android:text="💾  SAVE CONFIG"
                     android:textColor="#00C8FF"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     app:backgroundTint="#06111A"
                     app:strokeColor="#00C8FF"
-                    app:strokeWidth="1.2dp"
+                    app:strokeWidth="1.4dp"
                     app:cornerRadius="12dp"/>
             </LinearLayout>
         </LinearLayout>
@@ -697,75 +695,75 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
         <com.google.android.material.button.MaterialButton
             android:id="@+id/loadFilesBtn"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginBottom="12dp"
+            android:layout_height="58dp"
+            android:layout_marginBottom="14dp"
             android:text="🚀  LOAD INX  »"
             android:textColor="#00E5A0"
-            android:textSize="15sp"
+            android:textSize="16sp"
             android:textStyle="bold"
             app:backgroundTint="#06140E"
             app:strokeColor="#00E5A0"
-            app:strokeWidth="1.5dp"
+            app:strokeWidth="1.6dp"
             app:cornerRadius="14dp"/>
 
         <!-- LAUNCH FLOATER -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/launchFloaterBtn"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginBottom="12dp"
+            android:layout_height="58dp"
+            android:layout_marginBottom="14dp"
             android:text="🛸  LAUNCH FLOATER  »"
             android:textColor="#00FF88"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             app:backgroundTint="#06140E"
             app:strokeColor="#00E5A0"
-            app:strokeWidth="1.2dp"
+            app:strokeWidth="1.4dp"
             app:cornerRadius="14dp"/>
 
-        <!-- LAUNCH GUCCI MODS -->
+        <!-- LAUNCH GUCCI MODS (GOLD) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/launchGucciModsBtn"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginBottom="12dp"
+            android:layout_height="58dp"
+            android:layout_marginBottom="14dp"
             android:text="👑  LAUNCH GUCCI MODS  »"
             android:textColor="#FFB800"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             app:backgroundTint="#141006"
             app:strokeColor="#FFB800"
-            app:strokeWidth="1.5dp"
+            app:strokeWidth="1.6dp"
             app:cornerRadius="14dp"/>
 
-        <!-- KERNEL DRIVER LOADER -->
+        <!-- KERNEL DRIVER LOADER (CYAN) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/loadDriverBtn"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginBottom="12dp"
+            android:layout_height="58dp"
+            android:layout_marginBottom="14dp"
             android:text="⚡  KERNEL DRIVER LOADER  »"
             android:textColor="#00C8FF"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             app:backgroundTint="#06121A"
             app:strokeColor="#00C8FF"
-            app:strokeWidth="1.5dp"
+            app:strokeWidth="1.6dp"
             app:cornerRadius="14dp"/>
 
-        <!-- CLEAR REPORTS -->
+        <!-- CLEAR REPORTS (PURPLE) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/clearReportBtn"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginBottom="18dp"
+            android:layout_height="58dp"
+            android:layout_marginBottom="20dp"
             android:text="📊  CLEAR REPORTS  »"
             android:textColor="#A855F7"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             app:backgroundTint="#0C0714"
             app:strokeColor="#A855F7"
-            app:strokeWidth="1.5dp"
+            app:strokeWidth="1.6dp"
             app:cornerRadius="14dp"/>
 
         <!-- Contact Admin Pill -->
@@ -774,25 +772,52 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill_contact"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
+            android:paddingStart="26dp"
+            android:paddingEnd="26dp"
+            android:paddingTop="11dp"
+            android:paddingBottom="11dp"
             android:text="🎧  Contact Admin for Help"
-            android:textColor="#CBD5E1"
-            android:textSize="12sp"
+            android:textColor="#D5E3F0"
+            android:textSize="13sp"
             android:textStyle="bold"
-            android:layout_marginBottom="20dp"/>
+            android:layout_marginBottom="26dp"/>
 
-        <!-- HIDDEN LEGACY ICONS (needed by MainActivity code) -->
+        <!-- BOTTOM 3 ICONS (VISIBLE & FIXED) -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:visibility="gone">
-            <ImageButton android:id="@+id/hideAppsIcon" android:layout_width="1dp" android:layout_height="1dp"/>
-            <ImageButton android:id="@+id/terminalIcon" android:layout_width="1dp" android:layout_height="1dp"/>
-            <ImageButton android:id="@+id/voiceIcon" android:layout_width="1dp" android:layout_height="1dp"/>
+            android:gravity="center"
+            android:layout_marginBottom="20dp">
+
+            <ImageButton
+                android:id="@+id/hideAppsIcon"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:padding="14dp"
+                android:background="@drawable/bg_circle_purple"
+                android:src="@drawable/ic_hide"
+                app:tint="#00E5A0"
+                android:layout_marginEnd="18dp"/>
+
+            <ImageButton
+                android:id="@+id/terminalIcon"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:padding="14dp"
+                android:background="@drawable/bg_circle_purple"
+                android:src="@drawable/ic_terminal"
+                app:tint="#00C8FF"
+                android:layout_marginEnd="18dp"/>
+
+            <ImageButton
+                android:id="@+id/voiceIcon"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:padding="14dp"
+                android:background="@drawable/bg_circle_purple"
+                android:src="@drawable/ic_voice"
+                app:tint="#C84DFF"/>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
