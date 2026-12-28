@@ -2952,18 +2952,16 @@ object ToggleConfigManager {
         val gameassetDir = "/storage/emulated/0/Android/data/com.dts.freefiremax/files/contentcache/Optional/android/gameassetbundles/"
         val pdcacheFile = "/data/user/0/com.dts.freefiremax/files/split_asset_pack_install_time.apk.pdcache"
 
-        // Old Floater toggles (keys: detector, hs, drag_hs, body_hs, magic, location, gloo_cross)
         j.put("detector", filePasteCfg("GUCCI DETECTOR", "Gucci_Ch", "Gucci_O", avatarDir, avatarName))
         j.put("hs", filePasteCfg("GUCCI HS", "Gucci_h", "Gucci_O", avatarDir, avatarName))
         j.put("drag_hs", filePasteCfg("DRAG HS", "Gucci_CHS", "Gucci_O", avatarDir, avatarName))
         j.put("body_hs", filePasteCfg("BODY HS", "Gucci_B", "Gucci_O", avatarDir, avatarName))
         j.put("magic", filePasteCfg("MAGIC", "Gucci_M", "Gucci_O", avatarDir, avatarName))
         j.put("location", hexPatchCfg("LOCATION", pdcacheFile,
-            "216a7113b7f1bc74eb2289d47f2a406d4e8",   // ON hex
-            "a556904173b3c9f4bbda0fc38d2e760a4e8"))   // OFF hex
+            "216a7113b7f1bc74eb2289d47f2a406d4e8",
+            "a556904173b3c9f4bbda0fc38d2e760a4e8"))
         j.put("gloo_cross", filePasteCfg("GLOO CROSS", "Gucci_G", "Gucci_GO", optDir, "fileinfo"))
 
-        // GUCCI MODS radio modes (keys: mods_offline, mods_90, mods_90g, mods_100, mods_100g, mods_gloo, mods_shader)
         j.put("mods_offline", filePasteCfg("GUCCI OFFLINE", "Gucci_OF", "Gucci_OF", optDir, "fileinfo"))
         j.put("mods_90", filePasteCfg("GUCCI LOCATION (90%)", "Gucci_90", "Gucci_OF", optDir, "fileinfo"))
         j.put("mods_90g", filePasteCfg("GUCCI LOCATION (90%)+GLOO", "Gucci_90G", "Gucci_OF", optDir, "fileinfo"))
@@ -2972,7 +2970,6 @@ object ToggleConfigManager {
         j.put("mods_gloo", filePasteCfg("GUCCI GLOO ONLY", "Gucci_G", "Gucci_OF", optDir, "fileinfo"))
         j.put("mods_shader", filePasteCfg("GUCCI 100% ACTIVATE", "Gucci_shade", "Gucci_OF", gameassetDir, "shaders.~2Fguccicorecolour~3D"))
 
-        // Core / Brutal executables (keys: core, brutal)
         j.put("core", execCfg("Gucci Core (INX)", "Gucci_core", "sys_core"))
         j.put("brutal", execCfg("Gucci Brutal (Turbo)", "Gucci_brutal", "sys_brutal"))
 
@@ -2983,13 +2980,13 @@ object ToggleConfigManager {
         return JSONObject().put("enabled", true).put("base_url", "").put("version", 1)
     }
 
-    // Called from LicenseGuard / RebootService after fetching data.json
+    // 🚀 FIX: server config me empty field ho to default ko preserve karo
     fun updateFromServer(context: Context, root: JSONObject) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val toggles = root.optJSONObject("toggles")
         if (toggles != null) {
             prefs.edit().putString(KEY_TOGGLES_JSON, toggles.toString()).apply()
-            cachedToggles = null  // force reload
+            cachedToggles = null
         }
         val drivers = root.optJSONObject("drivers_config")
         if (drivers != null) {
@@ -3015,7 +3012,10 @@ object ToggleConfigManager {
                     val sit = sObj.keys()
                     while (sit.hasNext()) {
                         val sk = sit.next()
-                        cur.put(sk, sObj.get(sk))
+                        val sVal = sObj.get(sk)
+                        // 🚀 FIX: empty string value → skip (preserve default)
+                        if (sVal is String && sVal.trim().isEmpty()) continue
+                        cur.put(sk, sVal)
                     }
                     merged.put(k, cur)
                 }
