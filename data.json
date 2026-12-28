@@ -246,20 +246,6 @@
       "reboot_now_time": 0,
       "reboot_timer": 0
     },
-    "GUCCI3": {
-      "deviceIds": [],
-      "hwidNames": {},
-      "maxDevices": 1,
-      "revoked": false,
-      "expiresAt": 1801023287178,
-      "allowInx": true,
-      "allowFloater": true,
-      "allowGucciMods": true,
-      "allowKernel": true,
-      "allowVoice": true,
-      "reboot_now_time": 0,
-      "reboot_timer": 0
-    },
     "CHIRAG": {
       "deviceIds": [],
       "hwidNames": {},
