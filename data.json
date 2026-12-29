@@ -17,7 +17,9 @@
       "reboot_timer": 0
     },
     "ROY": {
-      "deviceIds": [],
+      "deviceIds": [
+        "a8cbfe377f1b7caeskyRedmiskyqcom23076RN4BIskyinunknown"
+      ],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
