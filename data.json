@@ -173,9 +173,7 @@
       "reboot_timer": 0
     },
     "WARTH": {
-      "deviceIds": [
-        "2357b7de90d76763k6899v164OPPOOP5EE9L1mt6899CPH2761CPH2761INunknown"
-      ],
+      "deviceIds": [],
       "hwidNames": {},
       "maxDevices": 1,
       "revoked": false,
@@ -273,7 +271,7 @@
       "enabled": true,
       "on_source": "Gucci_Ch",
       "off_source": "Gucci_O",
-      "dest_dir": "\/data\/user\/0\/com.dts.freefiremax\/files\/contentcache\/Compulsory\/android\/gameassetbundles\/avatar\/",
+      "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/",
       "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D",
       "version": 1
     },
@@ -281,7 +279,7 @@
       "enabled": true,
       "on_source": "Gucci_h",
       "off_source": "Gucci_O",
-      "dest_dir": "\/data\/user\/0\/com.dts.freefiremax\/files\/contentcache\/Compulsory\/android\/gameassetbundles\/avatar\/",
+      "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/",
       "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D",
       "version": 1
     },
@@ -289,7 +287,7 @@
       "enabled": true,
       "on_source": "Gucci_B",
       "off_source": "Gucci_O",
-      "dest_dir": "\/data\/user\/0\/com.dts.freefiremax\/files\/contentcache\/Compulsory\/android\/gameassetbundles\/avatar\/",
+      "dest_dir": "/data/user/0/com.dts.freefiremax/files/contentcache/Compulsory/android/gameassetbundles/avatar/",
       "dest_name": "assetindexer.NrMeQaI~2FF2Y5P97PB05l~2FjVuiSw~3D",
       "version": 1
     }
