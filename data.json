@@ -342,6 +342,12 @@
       "source": "Gucci_core",
       "exec_name": "sys_core",
       "version": 1
+    },
+    "brutal": {
+      "enabled": true,
+      "source": "Gucci_brutal",
+      "exec_name": "sys_core2",
+      "version": 1
     }
   }
 }
