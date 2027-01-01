@@ -2366,6 +2366,7 @@ EOF
 cat > app/src/main/java/com/example/shtile/ShellInjector.kt << 'EOF'
 package com.example.shtile
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
@@ -2730,6 +2731,15 @@ object ShellInjector {
         return null
     }
 
+    @SuppressLint("BlockedPrivateApi")
+    private fun declaredField(cls: Class<*>, name: String): java.lang.reflect.Field {
+        return cls.getDeclaredField(name)
+    }
+
+    // android.app.ActivityThread.mConfigurationController is hidden and lint's
+    // BlockedPrivateApi check rejects direct reflection on targetSdk 34+. We need
+    // this field for the Android 15 app_process bootstrap, so suppress it locally.
+    @SuppressLint("BlockedPrivateApi")
     private fun buildShellContext(): Context {
         val pkg = if (Process.myUid() == 0) "root" else "com.android.shell"
         val atClass = Class.forName("android.app.ActivityThread")
@@ -2752,7 +2762,7 @@ object ShellInjector {
         }
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             try {
-                val field = atClass.getDeclaredField("mConfigurationController")
+                val field = declaredField(atClass, "mConfigurationController")
                 field.isAccessible = true
                 if (field.get(at) == null) {
                     val ccClass = Class.forName("android.app.ConfigurationController")
