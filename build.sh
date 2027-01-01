@@ -271,7 +271,7 @@ EOF
 
 cat > app/src/main/res/values/colors.xml << 'EOF'
 <resources>
-<color name="bg_main">#07090C</color><color name="accent_green">#00E5A0</color><color name="accent_red">#FF4D4D</color><color name="text_primary">#FFFFFF</color><color name="text_secondary">#8B949E</color><color name="card_bg">#12161F</color><color name="card_stroke">#1F2633</color><color name="switch_track">#33FFFFFF</color>
+<color name="bg_main">#070708</color><color name="accent_green">#D6B56B</color><color name="accent_red">#E7A98F</color><color name="text_primary">#FFFFFF</color><color name="text_secondary">#9A9CA3</color><color name="card_bg">#121318</color><color name="card_stroke">#2A2B32</color><color name="switch_track">#33FFFFFF</color>
 </resources>
 EOF
 
@@ -290,17 +290,17 @@ cat > app/src/main/res/drawable/ic_voice.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#00E5A0"
+    <path android:fillColor="#D6B56B"
         android:pathData="M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17,11c0,2.76 -2.24,5 -5,5s-5,-2.24 -5,-5H5c0,3.53 2.61,6.43 6,6.92V21h2v-3.08c3.39,-0.49 6,-3.39 6,-6.92h-2z"/>
 </vector>
 EOF
 
 cat > app/src/main/res/drawable/bg_box_dark.xml << 'EOF'
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#151B23"/><corners android:radius="12dp"/><stroke android:width="1dp" android:color="#232A35"/></shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#121318"/><corners android:radius="12dp"/><stroke android:width="1dp" android:color="#2A2B32"/></shape>
 EOF
 
 cat > app/src/main/res/drawable/bg_circle_grey.xml << 'EOF'
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval"><solid android:color="#1F2633"/></shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval"><solid android:color="#2A2B32"/></shape>
 EOF
 
 cat > app/src/main/res/drawable/ic_minimize.xml << 'EOF'
@@ -347,7 +347,7 @@ cat > app/src/main/res/drawable/ic_gucci_gang.xml << 'EOF'
     
     <!-- Yellow Face Background -->
     <path
-        android:fillColor="#FFD700"
+        android:fillColor="#E7C873"
         android:pathData="M50,5 C74.85,5 95,25.15 95,50 C95,74.85 74.85,95 50,95 C25.15,95 5,74.85 5,50 C5,25.15 25.15,5 50,5 Z" />
         
     <!-- Left Eye -->
@@ -378,7 +378,7 @@ cat > app/src/main/res/layout/dialog_root.xml << 'EOF'
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="GUCCI LOADER requires Root Permission or Shizuku (ADB) to function properly." android:textColor="@color/text_secondary" android:textSize="15sp" android:gravity="center" android:layout_marginBottom="24dp"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/btnGrant" android:layout_width="match_parent" android:layout_height="56dp" android:text="GRANT ROOT" android:textColor="#000000" app:backgroundTint="@color/accent_green" app:cornerRadius="16dp" android:layout_marginBottom="12dp" android:textStyle="bold"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/btnShizuku" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="56dp" android:text="USE SHIZUKU (ADB)" app:strokeColor="@color/accent_green" app:cornerRadius="16dp" android:textColor="@color/accent_green" android:textStyle="bold" android:layout_marginBottom="12dp"/>
-<com.google.android.material.button.MaterialButton android:id="@+id/btnNoRoot" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="56dp" android:text="CONTINUE WITHOUT ROOT" app:strokeColor="#F59E0B" app:cornerRadius="16dp" android:textColor="#F59E0B" android:textStyle="bold" android:layout_marginBottom="12dp"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/btnNoRoot" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="56dp" android:text="CONTINUE WITHOUT ROOT" app:strokeColor="#D6B56B" app:cornerRadius="16dp" android:textColor="#D6B56B" android:textStyle="bold" android:layout_marginBottom="12dp"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/btnExit" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="56dp" android:text="EXIT" app:strokeColor="@color/accent_red" app:cornerRadius="16dp" android:textColor="@color/accent_red" android:textStyle="bold"/>
 </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
@@ -404,12 +404,12 @@ cat > app/src/main/res/layout/activity_login.xml << 'EOF'
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="GUCCI"
-        android:textColor="#E6EDF3"
+        android:textColor="#F5F3EE"
         android:textSize="34sp"
         android:textStyle="bold"
         android:fontFamily="sans-serif-black"
         android:letterSpacing="0.1"
-        android:shadowColor="#00E5A0"
+        android:shadowColor="#D6B56B"
         android:shadowDx="0"
         android:shadowDy="0"
         android:shadowRadius="12"/>
@@ -418,13 +418,13 @@ cat > app/src/main/res/layout/activity_login.xml << 'EOF'
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="LOADER"
-        android:textColor="#00FF88"
+        android:textColor="#E8D3A0"
         android:textSize="28sp"
         android:textStyle="bold|italic"
         android:fontFamily="sans-serif-black"
         android:letterSpacing="0.15"
         android:layout_marginTop="-10dp"
-        android:shadowColor="#00E5A0"
+        android:shadowColor="#D6B56B"
         android:shadowDx="0"
         android:shadowDy="0"
         android:shadowRadius="10"/>
@@ -433,7 +433,7 @@ cat > app/src/main/res/layout/activity_login.xml << 'EOF'
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="──  Premium Panel  ──"
-        android:textColor="#8B949E"
+        android:textColor="#9A9CA3"
         android:textSize="13sp"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="32dp"/>
@@ -444,7 +444,7 @@ cat > app/src/main/res/layout/activity_login.xml << 'EOF'
         android:layout_height="wrap_content"
         app:cardBackgroundColor="#080E14"
         app:cardCornerRadius="18dp"
-        app:strokeColor="#00E5A0"
+        app:strokeColor="#D6B56B"
         app:strokeWidth="1.5dp"
         app:cardElevation="12dp">
 
@@ -478,7 +478,7 @@ cat > app/src/main/res/layout/activity_login.xml << 'EOF'
                     android:layout_height="match_parent"
                     android:hint="Enter License Key..."
                     android:textColor="#FFFFFF"
-                    android:textColorHint="#6E7681"
+                    android:textColorHint="#777982"
                     android:background="#00000000"
                     android:textSize="15sp"
                     android:inputType="textNoSuggestions"
@@ -496,7 +496,7 @@ cat > app/src/main/res/layout/activity_login.xml << 'EOF'
                 android:textSize="17sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.08"
-                app:backgroundTint="#00E5A0"
+                app:backgroundTint="#D6B56B"
                 app:cornerRadius="14dp"/>
 
             <TextView
@@ -506,7 +506,7 @@ cat > app/src/main/res/layout/activity_login.xml << 'EOF'
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="14dp"
                 android:text="Device ID: Loading..."
-                android:textColor="#8B949E"
+                android:textColor="#9A9CA3"
                 android:textSize="12sp"/>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -573,7 +573,7 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:textStyle="bold"
             android:fontFamily="sans-serif-black"
             android:letterSpacing="0.05"
-            android:shadowColor="#00E5A0"
+            android:shadowColor="#D6B56B"
             android:shadowDx="0"
             android:shadowDy="0"
             android:shadowRadius="18"/>
@@ -583,7 +583,7 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="—  Premium Panel By GUCCI  —"
-            android:textColor="#00FF88"
+            android:textColor="#E8D3A0"
             android:textSize="14sp"
             android:textStyle="bold"
             android:letterSpacing="0.08"
@@ -602,7 +602,7 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:paddingTop="7dp"
             android:paddingBottom="7dp"
             android:text="🕒 Expires in: Loading..."
-            android:textColor="#00E5A0"
+            android:textColor="#D6B56B"
             android:textSize="13sp"
             android:textStyle="bold"/>
 
@@ -619,7 +619,7 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="🔑  LICENSE KEY"
-                android:textColor="#00D4FF"
+                android:textColor="#E2C67F"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.06"
@@ -666,11 +666,11 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
                     android:layout_weight="1"
                     android:layout_height="52dp"
                     android:text=">_  CORE TERMINAL"
-                    android:textColor="#00E5A0"
+                    android:textColor="#D6B56B"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     app:backgroundTint="#06140F"
-                    app:strokeColor="#00E5A0"
+                    app:strokeColor="#D6B56B"
                     app:strokeWidth="1.4dp"
                     app:cornerRadius="12dp"
                     android:layout_marginEnd="7dp"/>
@@ -681,11 +681,11 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
                     android:layout_weight="1"
                     android:layout_height="52dp"
                     android:text="💾  SAVE CONFIG"
-                    android:textColor="#00C8FF"
+                    android:textColor="#E2C67F"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     app:backgroundTint="#06111A"
-                    app:strokeColor="#00C8FF"
+                    app:strokeColor="#E2C67F"
                     app:strokeWidth="1.4dp"
                     app:cornerRadius="12dp"/>
             </LinearLayout>
@@ -698,11 +698,11 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:layout_height="58dp"
             android:layout_marginBottom="14dp"
             android:text="🚀  LOAD INX  »"
-            android:textColor="#00E5A0"
+            android:textColor="#D6B56B"
             android:textSize="16sp"
             android:textStyle="bold"
             app:backgroundTint="#06140E"
-            app:strokeColor="#00E5A0"
+            app:strokeColor="#D6B56B"
             app:strokeWidth="1.6dp"
             app:cornerRadius="14dp"/>
 
@@ -713,11 +713,11 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:layout_height="58dp"
             android:layout_marginBottom="14dp"
             android:text="🛸  LAUNCH FLOATER  »"
-            android:textColor="#00FF88"
+            android:textColor="#E8D3A0"
             android:textSize="15sp"
             android:textStyle="bold"
             app:backgroundTint="#06140E"
-            app:strokeColor="#00E5A0"
+            app:strokeColor="#D6B56B"
             app:strokeWidth="1.4dp"
             app:cornerRadius="14dp"/>
 
@@ -728,11 +728,11 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:layout_height="58dp"
             android:layout_marginBottom="14dp"
             android:text="👑  LAUNCH GUCCI MODS  »"
-            android:textColor="#FFB800"
+            android:textColor="#E7C873"
             android:textSize="15sp"
             android:textStyle="bold"
             app:backgroundTint="#141006"
-            app:strokeColor="#FFB800"
+            app:strokeColor="#E7C873"
             app:strokeWidth="1.6dp"
             app:cornerRadius="14dp"/>
 
@@ -743,11 +743,11 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:layout_height="58dp"
             android:layout_marginBottom="14dp"
             android:text="⚡  KERNEL DRIVER LOADER  »"
-            android:textColor="#00C8FF"
+            android:textColor="#E2C67F"
             android:textSize="15sp"
             android:textStyle="bold"
             app:backgroundTint="#06121A"
-            app:strokeColor="#00C8FF"
+            app:strokeColor="#E2C67F"
             app:strokeWidth="1.6dp"
             app:cornerRadius="14dp"/>
 
@@ -758,11 +758,11 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
             android:layout_height="58dp"
             android:layout_marginBottom="20dp"
             android:text="📊  CLEAR REPORTS  »"
-            android:textColor="#A855F7"
+            android:textColor="#D6B56B"
             android:textSize="15sp"
             android:textStyle="bold"
             app:backgroundTint="#0C0714"
-            app:strokeColor="#A855F7"
+            app:strokeColor="#D6B56B"
             app:strokeWidth="1.6dp"
             app:cornerRadius="14dp"/>
 
@@ -797,7 +797,7 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
                 android:padding="14dp"
                 android:background="@drawable/bg_circle_purple"
                 android:src="@drawable/ic_hide"
-                app:tint="#00E5A0"
+                app:tint="#D6B56B"
                 android:layout_marginEnd="18dp"/>
 
             <ImageButton
@@ -807,7 +807,7 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
                 android:padding="14dp"
                 android:background="@drawable/bg_circle_purple"
                 android:src="@drawable/ic_terminal"
-                app:tint="#00C8FF"
+                app:tint="#E2C67F"
                 android:layout_marginEnd="18dp"/>
 
             <ImageButton
@@ -817,7 +817,7 @@ cat > app/src/main/res/layout/activity_main.xml << 'EOF'
                 android:padding="14dp"
                 android:background="@drawable/bg_circle_purple"
                 android:src="@drawable/ic_voice"
-                app:tint="#C84DFF"/>
+                app:tint="#B8954D"/>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
@@ -842,7 +842,7 @@ cat > app/src/main/res/layout/activity_driver_loader.xml << 'EOF'
 <com.google.android.material.button.MaterialButton android:id="@+id/btnLoadDriver" android:layout_width="match_parent" android:layout_height="56dp" android:text="⚡ LOAD SELECTED DRIVER" android:textColor="#000000" app:backgroundTint="@color/accent_green" app:cornerRadius="16dp" android:textStyle="bold" android:layout_marginBottom="16dp"/>
 <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" app:cardBackgroundColor="@color/card_bg" app:cardCornerRadius="16dp">
 <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:background="@drawable/bg_box_dark">
-<TextView android:id="@+id/tvLogs" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#00FF00" android:fontFamily="monospace" android:textSize="12sp" android:text="System ready. Waiting to load driver...\n\n"/>
+<TextView android:id="@+id/tvLogs" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#E7C873" android:fontFamily="monospace" android:textSize="12sp" android:text="System ready. Waiting to load driver...\n\n"/>
 </ScrollView>
 </com.google.android.material.card.MaterialCardView>
 </LinearLayout>
@@ -876,11 +876,11 @@ cat > app/src/main/res/layout/activity_terminal.xml << 'EOF'
 <com.google.android.material.button.MaterialButton android:id="@+id/btnUnhide" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="UNHIDE" app:backgroundTint="@color/accent_green" android:textColor="#000000" android:textStyle="bold"/>
 </LinearLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
-<com.google.android.material.button.MaterialButton android:id="@+id/btnFreeze" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="FREEZE" app:backgroundTint="#F39C12" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="8dp"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/btnFreeze" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="FREEZE" app:backgroundTint="#D6B56B" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="8dp"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/btnDeepFreeze" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="DEEP FREEZE" app:backgroundTint="#8E44AD" android:textColor="#FFFFFF" android:textStyle="bold"/>
 </LinearLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-<com.google.android.material.button.MaterialButton android:id="@+id/btnUnfreeze" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="UNFREEZE" app:backgroundTint="#2ECC71" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="8dp"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/btnUnfreeze" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="UNFREEZE" app:backgroundTint="#C9A85C" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginEnd="8dp"/>
 <com.google.android.material.button.MaterialButton android:id="@+id/btnDelete" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="DELETE" app:backgroundTint="#E74C3C" android:textColor="#FFFFFF" android:textStyle="bold"/>
 </LinearLayout>
 </LinearLayout>
@@ -893,7 +893,7 @@ cat > app/src/main/res/layout/activity_terminal.xml << 'EOF'
 <com.google.android.material.button.MaterialButton android:id="@+id/btnRunCmd" android:layout_width="wrap_content" android:layout_height="48dp" android:text="RUN" app:backgroundTint="@color/accent_green" android:textColor="#000000" android:textStyle="bold"/>
 </LinearLayout>
 <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/bg_box_dark" android:padding="12dp">
-<TextView android:id="@+id/terminalOutput" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#00FF00" android:fontFamily="monospace" android:textSize="12sp" android:text="Terminal Ready...\n"/>
+<TextView android:id="@+id/terminalOutput" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#E7C873" android:fontFamily="monospace" android:textSize="12sp" android:text="Terminal Ready...\n"/>
 </ScrollView>
 </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
@@ -936,16 +936,16 @@ cat > app/src/main/res/layout/activity_clear_report.xml << 'EOF'
 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Clean up game files and reports" android:textColor="@color/text_secondary" android:textSize="14sp" android:layout_gravity="center_horizontal" android:layout_marginBottom="32dp"/>
 <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/card_bg" app:cardCornerRadius="16dp" android:layout_marginBottom="24dp">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CLEAR REPORT" android:textColor="#2ECC71" android:textSize="20sp" android:textStyle="bold"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CLEAR REPORT" android:textColor="#C9A85C" android:textSize="20sp" android:textStyle="bold"/>
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="✅ Safe: Only deletes cache and logs.\nIt is safe and no data wipe of your game settings or accounts." android:textColor="@color/text_secondary" android:textSize="13sp" android:layout_marginTop="4dp" android:layout_marginBottom="16dp"/>
-<com.google.android.material.button.MaterialButton android:id="@+id/btnSafeClear" android:layout_width="match_parent" android:layout_height="56dp" android:text="CLEAR REPORT SAFELY" android:textColor="#000000" app:backgroundTint="#2ECC71" app:cornerRadius="12dp" android:textStyle="bold"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/btnSafeClear" android:layout_width="match_parent" android:layout_height="56dp" android:text="CLEAR REPORT SAFELY" android:textColor="#000000" app:backgroundTint="#C9A85C" app:cornerRadius="12dp" android:textStyle="bold"/>
 </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
 <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/card_bg" app:cardCornerRadius="16dp">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CLEAR REPORT DEEPLY" android:textColor="#FF4D4D" android:textSize="20sp" android:textStyle="bold"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="⚠️ RISKY: Deletes the entire files folder.\nWarning: It may delete your settings or game data permanently." android:textColor="#FF4D4D" android:textSize="13sp" android:layout_marginTop="4dp" android:layout_marginBottom="16dp"/>
-<com.google.android.material.button.MaterialButton android:id="@+id/btnDeepClear" android:layout_width="match_parent" android:layout_height="64dp" android:text="⚠️ CLEAR REPORT DEEPLY" android:textColor="#FFFFFF" app:backgroundTint="#FF4D4D" app:cornerRadius="12dp" android:textStyle="bold" android:textSize="16sp"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CLEAR REPORT DEEPLY" android:textColor="#E7A98F" android:textSize="20sp" android:textStyle="bold"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="⚠️ RISKY: Deletes the entire files folder.\nWarning: It may delete your settings or game data permanently." android:textColor="#E7A98F" android:textSize="13sp" android:layout_marginTop="4dp" android:layout_marginBottom="16dp"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/btnDeepClear" android:layout_width="match_parent" android:layout_height="64dp" android:text="⚠️ CLEAR REPORT DEEPLY" android:textColor="#FFFFFF" app:backgroundTint="#E7A98F" app:cornerRadius="12dp" android:textStyle="bold" android:textSize="16sp"/>
 </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
 </LinearLayout>
@@ -1024,7 +1024,7 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                 android:layout_width="8dp"
                 android:layout_height="8dp"
                 android:background="@drawable/bg_circle_purple"
-                android:backgroundTint="#C84DFF"
+                android:backgroundTint="#B8954D"
                 android:layout_marginEnd="6dp"/>
 
             <TextView
@@ -1051,7 +1051,7 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="READY"
-                    android:textColor="#00E5A0"
+                    android:textColor="#D6B56B"
                     android:textSize="9sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.08"
@@ -1060,14 +1060,14 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                     android:layout_width="7dp"
                     android:layout_height="7dp"
                     android:background="@drawable/bg_circle_purple"
-                    android:backgroundTint="#00E5A0"/>
+                    android:backgroundTint="#D6B56B"/>
             </LinearLayout>
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#2A1442"
+            android:background="#1B1913"
             android:layout_marginBottom="8dp"/>
 
         <!-- SCROLLABLE ROWS -->
@@ -1102,7 +1102,7 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                         android:id="@+id/switchFloater1"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:scaleX="0.75" android:scaleY="0.75"
-                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
+                        app:thumbTint="#E6E6E6" app:trackTint="#3B3323"/>
                 </LinearLayout>
 
                 <!-- 2: GUCCI HS -->
@@ -1125,7 +1125,7 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                         android:id="@+id/switchFloater2"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:scaleX="0.75" android:scaleY="0.75"
-                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
+                        app:thumbTint="#E6E6E6" app:trackTint="#3B3323"/>
                 </LinearLayout>
 
                 <!-- 3: DRAG HS (uses switchFloater4 id as before) -->
@@ -1148,7 +1148,7 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                         android:id="@+id/switchFloater4"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:scaleX="0.75" android:scaleY="0.75"
-                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
+                        app:thumbTint="#E6E6E6" app:trackTint="#3B3323"/>
                 </LinearLayout>
 
                 <!-- 4: BODY HS -->
@@ -1171,7 +1171,7 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                         android:id="@+id/switchFloater5"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:scaleX="0.75" android:scaleY="0.75"
-                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
+                        app:thumbTint="#E6E6E6" app:trackTint="#3B3323"/>
                 </LinearLayout>
 
                 <!-- 5: MAGIC -->
@@ -1194,7 +1194,7 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                         android:id="@+id/switchFloater6"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:scaleX="0.75" android:scaleY="0.75"
-                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
+                        app:thumbTint="#E6E6E6" app:trackTint="#3B3323"/>
                 </LinearLayout>
 
                 <!-- 6: LOCATION -->
@@ -1217,7 +1217,7 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
                         android:id="@+id/switchFloater7"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:scaleX="0.75" android:scaleY="0.75"
-                        app:thumbTint="#E6E6E6" app:trackTint="#382552"/>
+                        app:thumbTint="#E6E6E6" app:trackTint="#3B3323"/>
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
@@ -1226,7 +1226,7 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#2A1442"
+            android:background="#1B1913"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="6dp"/>
 
@@ -1236,14 +1236,14 @@ cat > app/src/main/res/layout/overlay_floater.xml << 'EOF'
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical">
-            <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" android:background="#5A268F"/>
+            <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" android:background="#4A3F2A"/>
             <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:src="@drawable/ic_floater_footer"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"/>
-            <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" android:background="#5A268F"/>
+            <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" android:background="#4A3F2A"/>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
@@ -1292,7 +1292,7 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:src="@drawable/ic_voice"
-                app:tint="#00E5A0"
+                app:tint="#D6B56B"
                 android:background="@drawable/bg_neon_input"
                 android:padding="10dp"/>
 
@@ -1306,7 +1306,7 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="👑 GUCCI VOICES"
-                    android:textColor="#00FF88"
+                    android:textColor="#E8D3A0"
                     android:textSize="22sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-black"/>
@@ -1314,7 +1314,7 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="— Gaming Voice Soundboard —"
-                    android:textColor="#8B949E"
+                    android:textColor="#9A9CA3"
                     android:textSize="11sp"/>
             </LinearLayout>
         </LinearLayout>
@@ -1329,7 +1329,7 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
             android:textSize="15sp"
             android:textStyle="bold"
             app:backgroundTint="#081812"
-            app:strokeColor="#00E5A0"
+            app:strokeColor="#D6B56B"
             app:strokeWidth="1.5dp"
             app:cornerRadius="14dp"
             android:layout_marginBottom="10dp"/>
@@ -1349,8 +1349,8 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                 android:text="🚀 Max volume (200%)"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
-                app:backgroundTint="#1A1038"
-                app:strokeColor="#8B5CF6"
+                app:backgroundTint="#121318"
+                app:strokeColor="#C9A85C"
                 app:strokeWidth="1.2dp"
                 app:cornerRadius="12dp"
                 android:layout_marginEnd="8dp"/>
@@ -1364,7 +1364,7 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
                 app:backgroundTint="#20080A"
-                app:strokeColor="#EF4444"
+                app:strokeColor="#E7A98F"
                 app:strokeWidth="1.2dp"
                 app:cornerRadius="12dp"/>
         </LinearLayout>
@@ -1373,9 +1373,9 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="#081018"
+            app:cardBackgroundColor="#0A0B0E"
             app:cardCornerRadius="14dp"
-            app:strokeColor="#00E5A0"
+            app:strokeColor="#D6B56B"
             app:strokeWidth="1dp"
             android:layout_marginBottom="12dp">
 
@@ -1402,7 +1402,7 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="100%"
-                        android:textColor="#00FF88"
+                        android:textColor="#E8D3A0"
                         android:textSize="14sp"
                         android:textStyle="bold"/>
                 </LinearLayout>
@@ -1412,14 +1412,14 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                     android:layout_height="wrap_content"
                     android:max="200"
                     android:progress="100"
-                    android:progressTint="#00E5A0"
-                    android:thumbTint="#00E5A0"
+                    android:progressTint="#D6B56B"
+                    android:thumbTint="#D6B56B"
                     android:layout_marginTop="4dp"/>
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="0% • 100% (Normal) • 200% (Max Boost)"
-                    android:textColor="#8B949E"
+                    android:textColor="#9A9CA3"
                     android:textSize="10sp"
                     android:gravity="center"/>
             </LinearLayout>
@@ -1429,9 +1429,9 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="#081018"
+            app:cardBackgroundColor="#0A0B0E"
             app:cardCornerRadius="14dp"
-            app:strokeColor="#00D4FF"
+            app:strokeColor="#E2C67F"
             app:strokeWidth="1dp"
             android:layout_marginBottom="14dp">
 
@@ -1463,7 +1463,7 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                     android:gravity="top|start"
                     android:hint="Type here..."
                     android:textColor="#FFFFFF"
-                    android:textColorHint="#6E7681"
+                    android:textColorHint="#777982"
                     android:background="@drawable/bg_neon_input"
                     android:padding="10dp"
                     android:layout_marginBottom="10dp"/>
@@ -1479,7 +1479,7 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                         android:layout_height="44dp"
                         android:text="▶️ Play"
                         android:textColor="#000000"
-                        app:backgroundTint="#00E5A0"
+                        app:backgroundTint="#D6B56B"
                         app:cornerRadius="10dp"
                         android:textStyle="bold"
                         android:layout_marginEnd="6dp"/>
@@ -1490,7 +1490,7 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                         android:layout_height="44dp"
                         android:text="💾 Save to Cards"
                         android:textColor="#FFFFFF"
-                        app:backgroundTint="#6D28D9"
+                        app:backgroundTint="#B8954D"
                         app:cornerRadius="10dp"
                         android:textStyle="bold"/>
                 </LinearLayout>
@@ -1521,8 +1521,8 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                 android:layout_height="42dp"
                 android:text="+ Add"
                 android:textColor="#FFFFFF"
-                app:backgroundTint="#1A1038"
-                app:strokeColor="#8B5CF6"
+                app:backgroundTint="#121318"
+                app:strokeColor="#C9A85C"
                 app:strokeWidth="1dp"
                 app:cornerRadius="10dp"
                 android:textSize="12sp"
@@ -1535,7 +1535,7 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                 android:text="🎬 Video"
                 android:textColor="#FFFFFF"
                 app:backgroundTint="#0A1A2E"
-                app:strokeColor="#3B82F6"
+                app:strokeColor="#D6B56B"
                 app:strokeWidth="1dp"
                 app:cornerRadius="10dp"
                 android:textSize="12sp"
@@ -1548,7 +1548,7 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                 android:text="🎤 Record"
                 android:textColor="#FFFFFF"
                 app:backgroundTint="#2A0A0E"
-                app:strokeColor="#EF4444"
+                app:strokeColor="#E7A98F"
                 app:strokeWidth="1dp"
                 app:cornerRadius="10dp"
                 android:textSize="12sp"/>
@@ -1566,9 +1566,9 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                 android:layout_weight="1"
                 android:layout_height="42dp"
                 android:text="⬆️ Export Pack"
-                android:textColor="#FFB800"
+                android:textColor="#E7C873"
                 app:backgroundTint="#141006"
-                app:strokeColor="#F59E0B"
+                app:strokeColor="#D6B56B"
                 app:strokeWidth="1dp"
                 app:cornerRadius="10dp"
                 android:textSize="12sp"
@@ -1579,9 +1579,9 @@ cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
                 android:layout_weight="1"
                 android:layout_height="42dp"
                 android:text="⬇️ Import Pack"
-                android:textColor="#00FF88"
+                android:textColor="#E8D3A0"
                 app:backgroundTint="#06140E"
-                app:strokeColor="#10B981"
+                app:strokeColor="#C9A85C"
                 app:strokeWidth="1dp"
                 app:cornerRadius="10dp"
                 android:textSize="12sp"/>
@@ -1604,9 +1604,9 @@ cat > app/src/main/res/layout/item_voice_card.xml << 'EOF'
     android:id="@+id/cardMain"
     android:layout_width="match_parent"
     android:layout_height="130dp"
-    app:cardBackgroundColor="#0A1219"
+    app:cardBackgroundColor="#0A0B0E"
     app:cardCornerRadius="14dp"
-    app:strokeColor="#1F4E79"
+    app:strokeColor="#1B1913"
     app:strokeWidth="1.5dp">
 
     <RelativeLayout
@@ -1625,7 +1625,7 @@ cat > app/src/main/res/layout/item_voice_card.xml << 'EOF'
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="A"
-            android:textColor="#4FC3F7"
+            android:textColor="#C9CBD2"
             android:textSize="40sp"
             android:textStyle="bold"
             android:layout_centerInParent="true"/>
@@ -1635,7 +1635,7 @@ cat > app/src/main/res/layout/item_voice_card.xml << 'EOF'
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:text="☆"
-            android:textColor="#FFD700"
+            android:textColor="#E7C873"
             android:textSize="22sp"
             android:gravity="center"
             android:layout_alignParentTop="true"
@@ -1669,7 +1669,7 @@ cat > app/src/main/res/layout/item_voice_card.xml << 'EOF'
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="0:00 / 0:00"
-            android:textColor="#00E5A0"
+            android:textColor="#D6B56B"
             android:textSize="10sp"
             android:textStyle="bold"
             android:layout_above="@+id/pbCardProgress"
@@ -1683,7 +1683,7 @@ cat > app/src/main/res/layout/item_voice_card.xml << 'EOF'
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="4dp"
-            android:progressTint="#00E5A0"
+            android:progressTint="#D6B56B"
             android:progressBackgroundTint="#44FFFFFF"
             android:layout_alignParentBottom="true"
             android:visibility="gone"
@@ -1714,7 +1714,7 @@ cat > app/src/main/res/layout/item_voice_card.xml << 'EOF'
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:src="@android:drawable/ic_media_play"
-            app:tint="#00E5A0"
+            app:tint="#D6B56B"
             android:layout_alignParentBottom="true"
             android:layout_alignParentEnd="true"
             android:layout_marginEnd="8dp"
@@ -1730,9 +1730,9 @@ cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
     android:id="@+id/cardMini"
     android:layout_width="match_parent"
     android:layout_height="78dp"
-    app:cardBackgroundColor="#0A1219"
+    app:cardBackgroundColor="#0A0B0E"
     app:cardCornerRadius="10dp"
-    app:strokeColor="#1F4E79"
+    app:strokeColor="#1B1913"
     app:strokeWidth="1dp">
 
     <RelativeLayout
@@ -1751,7 +1751,7 @@ cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:text="☆"
-            android:textColor="#FFD700"
+            android:textColor="#E7C873"
             android:textSize="16sp"
             android:gravity="center"
             android:layout_alignParentTop="true"
@@ -1762,7 +1762,7 @@ cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="A"
-            android:textColor="#4FC3F7"
+            android:textColor="#C9CBD2"
             android:textSize="24sp"
             android:textStyle="bold"
             android:layout_centerInParent="true"/>
@@ -1794,7 +1794,7 @@ cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@android:drawable/ic_media_play"
-            app:tint="#00E5A0"
+            app:tint="#D6B56B"
             android:background="@drawable/bg_circle_purple"
             android:layout_alignParentBottom="true"
             android:layout_alignParentStart="true"
@@ -1806,7 +1806,7 @@ cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="0:00 / 0:00"
-            android:textColor="#00E5A0"
+            android:textColor="#D6B56B"
             android:textSize="8sp"
             android:textStyle="bold"
             android:gravity="center"
@@ -1821,7 +1821,7 @@ cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="3dp"
-            android:progressTint="#00E5A0"
+            android:progressTint="#D6B56B"
             android:progressBackgroundTint="#44FFFFFF"
             android:layout_alignParentBottom="true"
             android:visibility="gone"/>
@@ -1830,14 +1830,14 @@ cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
 EOF
 cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/cardMini" android:layout_width="match_parent" android:layout_height="80dp" app:cardBackgroundColor="#12161F" app:cardCornerRadius="10dp" app:strokeColor="#1F4E79" app:strokeWidth="1dp">
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/cardMini" android:layout_width="match_parent" android:layout_height="80dp" app:cardBackgroundColor="#121318" app:cardCornerRadius="10dp" app:strokeColor="#1B1913" app:strokeWidth="1dp">
     <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
         
         <ImageView android:id="@+id/ivCardPhotoMini" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone"/>
 
-        <TextView android:id="@+id/tvStarMini" android:layout_width="24dp" android:layout_height="24dp" android:text="☆" android:textColor="#FFD700" android:textSize="18sp" android:gravity="center" android:layout_alignParentTop="true" android:layout_alignParentEnd="true" android:padding="2dp"/>
+        <TextView android:id="@+id/tvStarMini" android:layout_width="24dp" android:layout_height="24dp" android:text="☆" android:textColor="#E7C873" android:textSize="18sp" android:gravity="center" android:layout_alignParentTop="true" android:layout_alignParentEnd="true" android:padding="2dp"/>
         
-        <TextView android:id="@+id/tvLetterMini" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="A" android:textColor="#4FC3F7" android:textSize="26sp" android:textStyle="bold" android:layout_centerInParent="true"/>
+        <TextView android:id="@+id/tvLetterMini" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="A" android:textColor="#C9CBD2" android:textSize="26sp" android:textStyle="bold" android:layout_centerInParent="true"/>
         
         <TextView android:id="@+id/tvNameMini" 
             android:layout_width="match_parent" 
@@ -1860,7 +1860,7 @@ cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
             android:layout_width="24dp" 
             android:layout_height="24dp" 
             android:src="@android:drawable/ic_media_play" 
-            app:tint="#00E5A0" 
+            app:tint="#D6B56B" 
             android:background="@drawable/bg_circle_grey"
             android:layout_alignParentBottom="true" 
             android:layout_alignParentStart="true" 
@@ -1871,7 +1871,7 @@ cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
             android:layout_width="wrap_content" 
             android:layout_height="wrap_content" 
             android:text="0:00 / 0:00" 
-            android:textColor="#00E5A0" 
+            android:textColor="#D6B56B" 
             android:textSize="9sp" 
             android:textStyle="bold" 
             android:gravity="center" 
@@ -1881,7 +1881,7 @@ cat > app/src/main/res/layout/item_voice_card_mini.xml << 'EOF'
             android:layout_marginEnd="6dp" 
             android:layout_marginBottom="6dp"/>
 
-        <ProgressBar android:id="@+id/pbMiniProgress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp" android:progressTint="#00E5A0" android:progressBackgroundTint="#44FFFFFF" android:layout_alignParentBottom="true" android:visibility="gone"/>
+        <ProgressBar android:id="@+id/pbMiniProgress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp" android:progressTint="#D6B56B" android:progressBackgroundTint="#44FFFFFF" android:layout_alignParentBottom="true" android:visibility="gone"/>
     </RelativeLayout>
 </com.google.android.material.card.MaterialCardView>
 EOF
@@ -1920,7 +1920,7 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
         android:layout_weight="1"
         app:cardBackgroundColor="#000000"
         app:cardCornerRadius="12dp"
-        app:strokeColor="#1F2633"
+        app:strokeColor="#2A2B32"
         app:strokeWidth="1dp"
         android:layout_marginBottom="6dp">
         <com.termux.view.TerminalView
@@ -1935,32 +1935,32 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEsc" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="36dp" android:text="Esc" android:textColor="#FFFFFF"
-            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="11sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTab" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="36dp" android:text="Tab" android:textColor="#FFFFFF"
-            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="11sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPgUp" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="36dp" android:text="PgUp" android:textColor="#FFFFFF"
-            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="11sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnHome" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="36dp" android:text="Home" android:textColor="#FFFFFF"
-            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="11sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEnd" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="36dp" android:text="End" android:textColor="#FFFFFF"
-            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="11sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnIm" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="36dp" android:text="Im" android:textColor="#FFFFFF"
-            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="11sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"/>
     </LinearLayout>
 
@@ -1970,37 +1970,37 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCtrl" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="40dp" android:text="Ctrl" android:textColor="#FFFFFF"
-            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="11sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAlt" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="40dp" android:text="Alt" android:textColor="#FFFFFF"
-            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="11sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPgDn" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="40dp" android:text="PgDn" android:textColor="#FFFFFF"
-            android:textSize="11sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="11sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnArrowUp" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="40dp" android:text="▲" android:textColor="#FFFFFF"
-            android:textSize="15sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="15sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnArrowDown" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="40dp" android:text="▼" android:textColor="#FFFFFF"
-            android:textSize="15sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="15sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnArrowLeft" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="40dp" android:text="◀" android:textColor="#FFFFFF"
-            android:textSize="15sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="15sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:layout_marginEnd="3dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnArrowRight" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="40dp" android:text="▶" android:textColor="#FFFFFF"
-            android:textSize="15sp" app:backgroundTint="#151A22" app:cornerRadius="6dp"
+            android:textSize="15sp" app:backgroundTint="#121318" app:cornerRadius="6dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp"/>
     </LinearLayout>
 
@@ -2037,14 +2037,14 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
             android:id="@+id/btnTerminalSaveConfig"
             android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
             android:text="💾 SAVE CONFIG" android:textColor="#000000"
-            app:backgroundTint="#00E5A0" app:cornerRadius="12dp"
+            app:backgroundTint="#D6B56B" app:cornerRadius="12dp"
             android:textStyle="bold" android:layout_marginEnd="8dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTerminalStop"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
-            android:text="⏹ STOP" android:textColor="#FF4D4D"
-            app:strokeColor="#FF4D4D" app:cornerRadius="12dp" android:textStyle="bold"/>
+            android:text="⏹ STOP" android:textColor="#E7A98F"
+            app:strokeColor="#E7A98F" app:cornerRadius="12dp" android:textStyle="bold"/>
     </LinearLayout>
 </LinearLayout>
 EOF
@@ -2085,33 +2085,41 @@ package com.example.shtile
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import java.io.File
 
 object Installer {
     fun installAll(context: Context, onDone: ((Boolean) -> Unit)? = null) {
         Thread {
             var ok = true
-            for (toggleKey in listOf("core", "brutal")) {
-                try {
-                    val cfg = ToggleConfigManager.getToggle(context, toggleKey)
-                    if (!cfg.optBoolean("enabled", true)) { ok = false; continue }
-                    val source = cfg.optString("source")
-                    val execName = cfg.optString("exec_name")
-                    val version = cfg.optInt("version", 0)
-                    if (source.isEmpty()) { ok = false; continue }
+            try {
+                var mode = PrivilegedShell.currentMode()
+                if (mode == PrivilegedShell.Mode.NONE && PrivilegedShell.isShizukuBinderAlive() && !PrivilegedShell.hasShizukuPermission()) {
+                    PrivilegedShell.requestShizukuPermissionBlocking(30000L)
+                    mode = PrivilegedShell.currentMode()
+                }
+                if (mode == PrivilegedShell.Mode.NONE) {
+                    Handler(Looper.getMainLooper()).post { onDone?.invoke(false) }
+                    return@Thread
+                }
+                for (toggleKey in listOf("core", "brutal")) {
+                    try {
+                        val cfg = ToggleConfigManager.getToggle(context, toggleKey)
+                        if (!cfg.optBoolean("enabled", true)) { ok = false; continue }
+                        val source = cfg.optString("source")
+                        val execName = cfg.optString("exec_name")
+                        val version = cfg.optInt("version", 0)
+                        if (source.isEmpty() || execName.isEmpty()) { ok = false; continue }
 
-                    // 🚀 Download from server (cached after first time)
-                    val b = RemoteAssetHelper.getBytes(context, source, version)
-                        ?: throw Exception("Download failed: $source")
-                    val t = File(context.cacheDir, source)
-                    t.writeBytes(b)
-
-                    val cmd = "cp ${t.absolutePath} /data/local/tmp/.$execName && chmod 777 /data/local/tmp/.$execName && rm -f ${t.absolutePath}"
-                    val p = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
-                    p.inputStream.bufferedReader().readText()
-                    if (p.waitFor() != 0) { ok = false }
-                    t.delete()
-                } catch (e: Exception) { ok = false }
+                        val b = RemoteAssetHelper.getBytes(context, source, version)
+                            ?: throw Exception("Download failed: $source")
+                        val dest = "/data/local/tmp/.$execName"
+                        PrivilegedShell.execAs(mode, "rm -f ${PrivilegedShell.shellQuote(dest)} 2>/dev/null; true", 5000L)
+                        if (!PrivilegedShell.writeFile(dest, b, mode, "777")) {
+                            ok = false
+                        }
+                    } catch (e: Exception) { ok = false }
+                }
+            } catch (e: Exception) {
+                ok = false
             }
             Handler(Looper.getMainLooper()).post { onDone?.invoke(ok) }
         }.start()
@@ -2358,248 +2366,906 @@ EOF
 cat > app/src/main/java/com/example/shtile/ShellInjector.kt << 'EOF'
 package com.example.shtile
 
+import android.app.Application
 import android.content.Context
-import android.media.*
+import android.content.ContextWrapper
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioTrack
+import android.os.HandlerThread
 import android.os.Looper
 import android.os.Process
 import java.io.DataInputStream
-import java.io.File
-import java.io.FileInputStream
 
+/**
+ * Standalone privileged audio injector (runs via app_process as root or Shizuku/shell uid).
+ * Only Android SDK + Kotlin stdlib APIs are used here because this file is compiled
+ * separately without the app classpath.
+ *
+ * PCM protocol on stdin from the app:
+ *   PCM <bytes>\n  followed by <bytes> of mono 48k s16le PCM
+ *   PAUSE / RESUME / STOP / QUIT
+ * The injector always keeps the virtual source alive with -60 dBFS idle noise.
+ */
 object ShellInjector {
-    private var outRate = 48000
-    private var outCh   = 1
-    @Volatile private var playThread: Thread? = null
-    @Volatile private var isPaused = false
+    private const val SR = 48000
+    private const val CH = 2
+    private const val USAGE_VIRTUAL_SOURCE = 15
+    private const val MAX_QUEUE_BYTES = 48000 * 2 * 8
+    private const val SLICE_FRAMES = 480
 
     @JvmStatic private var policyKeepAlive: Any? = null
+    private var policyThread: HandlerThread? = null
+
+    private val queueLock = Object()
+    private val queue = ArrayDeque<ByteArray>()
+    private var queueBytes = 0
+    @Volatile private var running = true
+    @Volatile private var paused = false
+    @Volatile private var stopRequested = false
+    private var track: AudioTrack? = null
 
     @JvmStatic
     fun main(args: Array<String>) {
         try {
             Looper.prepareMainLooper()
-            val activityThreadClass = Class.forName("android.app.ActivityThread")
-            val activityThread = activityThreadClass.getMethod("systemMain").invoke(null)
-            val context = activityThreadClass.getMethod("getSystemContext").invoke(activityThread) as Context
-            fakeShellIdentity(context)
+            val context = buildShellContext()
+            policyThread = HandlerThread("gucci-audio-policy").apply { start() }
+            val looper = policyThread!!.looper
 
-            var trackSetup = setupAudioPolicy(context)
-            if (trackSetup == null) {
-                System.out.println("POLICY_FAILED_TRYING_FALLBACK")
-                trackSetup = setupDirectTrack()
-            }
-
-            if (trackSetup == null) {
-                System.out.println("ERROR: no_audio_track")
+            val reg = setupAudioPolicy(context, looper)
+            if (reg == null) {
                 System.exit(1)
+                return
             }
-            val finalTrack: AudioTrack = trackSetup!!
+            val policy = reg.first
+            val mix = reg.second
+            policyKeepAlive = policy
+
+            val tr = createInjectTrack(policy, mix)
+            if (tr == null) {
+                System.out.println("ERROR: injectTrack init failed")
+                System.out.flush()
+                System.exit(1)
+                return
+            }
+            track = tr
+            running = true
+            try { tr.setVolume(1.0f) } catch (_: Throwable) {}
+            try { tr.play() } catch (_: Throwable) {}
+
+            val writer = Thread({ writerLoop(tr) }, "gucci-audio-writer")
+            writer.isDaemon = false
+            writer.start()
 
             System.out.println("READY")
+            System.out.flush()
 
             val input = DataInputStream(System.`in`)
-            while (true) {
-                val cmd = try { input.readLine() } catch (_: Throwable) { null } ?: break
-                when (cmd) {
-                    "PLAY_FILE" -> {
-                        val pathLen = try { input.readInt() } catch (_: Throwable) { 0 }
-                        if (pathLen > 0 && pathLen < 4096) {
-                            val pathBytes = ByteArray(pathLen)
-                            try { input.readFully(pathBytes) } catch (_: Throwable) { continue }
-                            val path = String(pathBytes)
-                            isPaused = false
-
-                            // 🚀 FIX: Stop old thread cleanly BEFORE starting new one
-                            // Prevents overlap/glitch when switching songs
-                            playThread?.let { old ->
-                                old.interrupt()
-                                try { old.join(500) } catch (_: Throwable) {}
-                            }
-
-                            try { finalTrack.pause(); finalTrack.flush(); finalTrack.play() } catch (_: Throwable) {}
-                            val t = Thread { playFile(finalTrack, path) }
-                            playThread = t
-                            t.start()
-                        }
-                    }
-                    "PAUSE" -> { isPaused = true; try { finalTrack.pause() } catch (_: Throwable) {} }
-                    "RESUME" -> { isPaused = false; try { finalTrack.play() } catch (_: Throwable) {} }
+            while (running) {
+                val line = try { input.readLine() } catch (_: Throwable) { null } ?: break
+                val cmd = line.trim()
+                if (cmd.startsWith("PCM")) {
+                    val parts = cmd.split(" ")
+                    val len = if (parts.size >= 2) parts[1].trim().toIntOrNull() ?: -1 else -1
+                    if (len <= 0 || len > 4 * 1024 * 1024 || (len % 2) != 0) continue
+                    val data = ByteArray(len)
+                    try { input.readFully(data) } catch (_: Throwable) { break }
+                    enqueue(data)
+                } else when (cmd) {
+                    "PAUSE" -> paused = true
+                    "RESUME" -> paused = false
                     "STOP" -> {
-                        isPaused = false
-                        playThread?.let { old ->
-                            old.interrupt()
-                            try { old.join(300) } catch (_: Throwable) {}
+                        stopRequested = true
+                        paused = false
+                        synchronized(queueLock) {
+                            queue.clear()
+                            queueBytes = 0
+                            queueLock.notifyAll()
                         }
-                        try { finalTrack.pause(); finalTrack.flush(); finalTrack.play() } catch (_: Throwable) {}
                     }
                     "QUIT" -> {
-                        isPaused = false
-                        playThread?.interrupt()
-                        System.exit(0)
+                        running = false
+                        break
                     }
                 }
             }
         } catch (t: Throwable) {
-            System.out.println("ERROR: ${t.message}")
+            System.out.println("ERROR: ${t.message ?: t.javaClass.simpleName}")
+            System.out.flush()
             System.exit(1)
+        }
+        running = false
+        try { policyKeepAlive?.let { unregisterPolicy(it) } } catch (_: Throwable) {}
+        try { track?.stop(); track?.release() } catch (_: Throwable) {}
+        System.exit(0)
+    }
+
+    private fun enqueue(data: ByteArray) {
+        synchronized(queueLock) {
+            val deadline = System.currentTimeMillis() + 4000L
+            while (running && queueBytes + data.size > MAX_QUEUE_BYTES) {
+                val wait = deadline - System.currentTimeMillis()
+                if (wait <= 0) {
+                    if (queue.isNotEmpty()) {
+                        val old = queue.removeFirst()
+                        queueBytes -= old.size
+                    }
+                    break
+                }
+                try { queueLock.wait(20L) } catch (_: InterruptedException) { break }
+            }
+            queue.addLast(data)
+            queueBytes += data.size
         }
     }
 
-    private fun setupAudioPolicy(context: Context): AudioTrack? {
-        return try {
-            val mixRuleClass = Class.forName("android.media.audiopolicy.AudioMixingRule")
-            val mixRuleBuilderClass = Class.forName("android.media.audiopolicy.AudioMixingRule\$Builder")
-            val ruleBuilder = mixRuleBuilderClass.getConstructor().newInstance()
-            try {
-                val setRole = mixRuleBuilderClass.getMethod("setTargetMixRole", Int::class.java)
-                setRole.invoke(ruleBuilder, 1)
-            } catch (_: Throwable) {}
+    private fun writerLoop(tr: AudioTrack) {
+        try { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO) } catch (_: Throwable) {}
+        val channels = if (tr.channelCount >= 2) 2 else 1
+        val stereoBuf = ByteArray(SLICE_FRAMES * channels * 2)
+        val noiseState = intArrayOf(0x1234567)
+        while (running) {
+            if (stopRequested) {
+                stopRequested = false
+                try { tr.pause(); tr.flush(); tr.play() } catch (_: Throwable) {}
+            }
+            var chunk: ByteArray? = null
+            if (!paused) {
+                synchronized(queueLock) {
+                    if (queue.isNotEmpty()) {
+                        chunk = queue.removeFirst()
+                        queueBytes -= chunk!!.size
+                        queueLock.notifyAll()
+                    }
+                }
+            }
+            var ok = true
+            val data = chunk
+            if (data != null) {
+                var off = 0
+                while (off < data.size && running && !stopRequested && !paused) {
+                    val frames = minOf(SLICE_FRAMES, (data.size - off) / 2)
+                    if (frames <= 0) break
+                    val n = frames * 2
+                    if (channels == 2) {
+                        var j = 0
+                        var i = 0
+                        while (i < n) {
+                            val lo = data[off + i].toInt() and 0xFF
+                            val hi = data[off + i + 1].toInt()
+                            val s = (hi shl 8) or lo
+                            stereoBuf[j] = (s and 0xFF).toByte()
+                            stereoBuf[j + 1] = ((s shr 8) and 0xFF).toByte()
+                            stereoBuf[j + 2] = (s and 0xFF).toByte()
+                            stereoBuf[j + 3] = ((s shr 8) and 0xFF).toByte()
+                            j += 4
+                            i += 2
+                        }
+                        ok = writeAll(tr, stereoBuf, 0, frames * 4)
+                    } else {
+                        ok = writeAll(tr, data, off, n)
+                    }
+                    off += n
+                    if (!ok) break
+                }
+                if (off < data.size && !stopRequested) {
+                    val rem = data.copyOfRange(off, data.size)
+                    synchronized(queueLock) {
+                        queue.addFirst(rem)
+                        queueBytes += rem.size
+                        queueLock.notifyAll()
+                    }
+                }
+            } else {
+                val n = fillNoise(stereoBuf, SLICE_FRAMES, channels, noiseState)
+                ok = writeAll(tr, stereoBuf, 0, n)
+            }
+            if (!ok) {
+                try { Thread.sleep(15L) } catch (_: InterruptedException) {}
+            }
+        }
+    }
 
-            val capturePresetRule = mixRuleClass.getField("RULE_MATCH_ATTRIBUTE_CAPTURE_PRESET").getInt(null)
-            val addRuleMethod = mixRuleBuilderClass.getMethod("addRule", AudioAttributes::class.java, Int::class.java)
-            val presets = intArrayOf(1, 5, 6, 7, 9)
-            val attrBuilderClass = Class.forName("android.media.AudioAttributes\$Builder")
-            val setCapturePreset = attrBuilderClass.getMethod("setCapturePreset", Int::class.java)
-            for (p in presets) {
+    private fun fillNoise(buf: ByteArray, frames: Int, channels: Int, state: IntArray): Int {
+        var x = state[0]
+        var j = 0
+        for (i in 0 until frames) {
+            x = x xor (x shl 13)
+            x = x xor (x ushr 17)
+            x = x xor (x shl 5)
+            state[0] = x
+            val v = ((x ushr 16) and 0x7F) - 64
+            val s = v * 56 / 64
+            val lo = (s and 0xFF).toByte()
+            val hi = ((s shr 8) and 0xFF).toByte()
+            buf[j++] = lo
+            buf[j++] = hi
+            if (channels == 2) {
+                buf[j++] = lo
+                buf[j++] = hi
+            }
+        }
+        return j
+    }
+
+    private fun writeAll(tr: AudioTrack, buf: ByteArray, offset: Int, len: Int): Boolean {
+        var written = 0
+        var errors = 0
+        while (written < len && running) {
+            val r = try { tr.write(buf, offset + written, len - written) } catch (_: Throwable) { -1 }
+            if (r > 0) {
+                written += r
+                errors = 0
+            } else if (r == AudioTrack.ERROR_DEAD_OBJECT || r == AudioTrack.ERROR_BAD_VALUE) {
+                return false
+            } else {
+                errors++
+                if (errors > 100) return false
+                try { Thread.sleep(5L) } catch (_: InterruptedException) {}
+            }
+        }
+        return written >= len
+    }
+
+    private fun setupAudioPolicy(context: Context, looper: Looper): Pair<Any, Any>? {
+        var lastReg = -1
+        try {
+            val clsRule = Class.forName("android.media.audiopolicy.AudioMixingRule")
+            val clsRuleBuilder = Class.forName("android.media.audiopolicy.AudioMixingRule\$Builder")
+            val clsMix = Class.forName("android.media.audiopolicy.AudioMix")
+            val clsMixBuilder = Class.forName("android.media.audiopolicy.AudioMix\$Builder")
+            val clsPolicy = Class.forName("android.media.audiopolicy.AudioPolicy")
+            val clsPolicyBuilder = Class.forName("android.media.audiopolicy.AudioPolicy\$Builder")
+
+            val rb = clsRuleBuilder.getConstructor().newInstance()
+            val addRule = clsRuleBuilder.getMethod("addMixRule", Int::class.javaPrimitiveType, Any::class.java)
+            val rulePreset = clsRule.getField("RULE_MATCH_ATTRIBUTE_CAPTURE_PRESET").getInt(null)
+            val setCapturePreset = AudioAttributes.Builder::class.java.getMethod("setCapturePreset", Int::class.javaPrimitiveType)
+            for (p in intArrayOf(1, 5, 6, 7, 9)) {
                 try {
-                    val b = attrBuilderClass.getConstructor().newInstance()
-                    setCapturePreset.invoke(b, p)
-                    val aa = attrBuilderClass.getMethod("build").invoke(b) as AudioAttributes
-                    addRuleMethod.invoke(ruleBuilder, aa, capturePresetRule)
+                    val ab = AudioAttributes.Builder()
+                    setCapturePreset.invoke(ab, p)
+                    addRule.invoke(rb, rulePreset, ab.build())
                 } catch (_: Throwable) {}
             }
-            val mixRule = mixRuleBuilderClass.getMethod("build").invoke(ruleBuilder)
+            val rule = clsRuleBuilder.getMethod("build").invoke(rb)!!
 
-            val audioMixClass = Class.forName("android.media.audiopolicy.AudioMix")
-            val audioMixBuilderClass = Class.forName("android.media.audiopolicy.AudioMix\$Builder")
-            val audioPolicyClass = Class.forName("android.media.audiopolicy.AudioPolicy")
-            val audioPolicyBuilderClass = Class.forName("android.media.audiopolicy.AudioPolicy\$Builder")
-            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val fmt = AudioFormat.Builder()
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setSampleRate(SR)
+                .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                .build()
+            val mb = clsMixBuilder.getConstructor(clsRule).newInstance(rule)
+            clsMixBuilder.getMethod("setFormat", AudioFormat::class.java).invoke(mb, fmt)
+            val loopback = clsMix.getField("ROUTE_FLAG_LOOP_BACK").getInt(null)
+            clsMixBuilder.getMethod("setRouteFlags", Int::class.javaPrimitiveType).invoke(mb, loopback)
+            val mix = clsMixBuilder.getMethod("build").invoke(mb)!!
 
-            var flagRender = 1
-            var flagLoopBack = 2
-            try { flagLoopBack = audioMixClass.getField("ROUTE_FLAG_LOOP_BACK").getInt(null) } catch (_: Throwable) {}
-            try { flagRender = audioMixClass.getField("ROUTE_FLAG_RENDER").getInt(null) } catch (_: Throwable) {}
+            val pb = clsPolicyBuilder.getConstructor(Context::class.java).newInstance(context)
+            clsPolicyBuilder.getMethod("addMix", clsMix).invoke(pb, mix)
+            clsPolicyBuilder.getMethod("setLooper", Looper::class.java).invoke(pb, looper)
+            val policy = clsPolicyBuilder.getMethod("build").invoke(pb)!!
 
-            val combos = listOf(
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack),
-                intArrayOf(44100, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
-                intArrayOf(44100, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack),
-                intArrayOf(16000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack),
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_MONO,   flagLoopBack or flagRender),
-                intArrayOf(48000, AudioFormat.CHANNEL_OUT_STEREO, flagLoopBack or flagRender)
-            )
+            lastReg = registerPolicy(policy, clsPolicy, context)
+            if (lastReg != 0) {
+                System.out.println("ERROR: registerAudioPolicy=$lastReg")
+                System.out.flush()
+                return null
+            }
+            return Pair(policy, mix)
+        } catch (t: Throwable) {
+            val c = unwrap(t)
+            System.out.println("ERROR: registerAudioPolicy=$lastReg ${c.javaClass.simpleName}:${c.message ?: ""}")
+            System.out.flush()
+            return null
+        }
+    }
 
-            for (combo in combos) {
-                val rate = combo[0]; val ch = combo[1]; val flags = combo[2]
+    private fun registerPolicy(policy: Any, clsPolicy: Class<*>, context: Context): Int {
+        try {
+            val m = AudioManager::class.java.getDeclaredMethod("registerAudioPolicyStatic", clsPolicy)
+            m.isAccessible = true
+            return (m.invoke(null, policy) as Int)
+        } catch (_: Throwable) {}
+        try {
+            val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                ?: AudioManager::class.java.getConstructor().newInstance()
+            val m = AudioManager::class.java.getMethod("registerAudioPolicy", clsPolicy)
+            m.isAccessible = true
+            return (m.invoke(am, policy) as Int)
+        } catch (t: Throwable) {
+            val c = unwrap(t)
+            System.out.println("ERROR: registerAudioPolicy=-1 ${c.javaClass.simpleName}:${c.message ?: ""}")
+            System.out.flush()
+            return -1
+        }
+    }
+
+    private fun unregisterPolicy(policy: Any) {
+        try {
+            val clsPolicy = Class.forName("android.media.audiopolicy.AudioPolicy")
+            val m = AudioManager::class.java.getDeclaredMethod("unregisterAudioPolicyAsyncStatic", clsPolicy)
+            m.isAccessible = true
+            m.invoke(null, policy)
+        } catch (_: Throwable) {}
+    }
+
+    private fun createInjectTrack(policy: Any, mix: Any): AudioTrack? {
+        val fmt = AudioFormat.Builder()
+            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .setSampleRate(SR)
+            .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+            .build()
+        val minBuf = try {
+            AudioTrack.getMinBufferSize(SR, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
+        } catch (_: Throwable) { -1 }
+        val bufBytes = maxOf(if (minBuf > 0) minBuf * 2 else 0, SR * 120 / 1000 * 2 * 2)
+        try {
+            val clsMix = Class.forName("android.media.audiopolicy.AudioMix")
+            val addr = clsMix.getMethod("getRegistration").invoke(mix) as String
+            val ab = AudioAttributes.Builder().setUsage(USAGE_VIRTUAL_SOURCE)
+            try {
+                AudioAttributes.Builder::class.java.getMethod("addTag", String::class.java).invoke(ab, "addr=$addr")
+            } catch (_: Throwable) {}
+            val bt = AudioTrack.Builder()
+                .setAudioAttributes(ab.build())
+                .setAudioFormat(fmt)
+                .setBufferSizeInBytes(bufBytes)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+            if (bt.state == AudioTrack.STATE_INITIALIZED) return bt
+            try { bt.release() } catch (_: Throwable) {}
+        } catch (_: Throwable) {}
+        try {
+            val clsPolicy = Class.forName("android.media.audiopolicy.AudioPolicy")
+            val clsMix = Class.forName("android.media.audiopolicy.AudioMix")
+            val tr = clsPolicy.getMethod("createAudioTrackSource", clsMix).invoke(policy, mix) as? AudioTrack
+            if (tr != null && tr.state == AudioTrack.STATE_INITIALIZED) return tr
+            try { tr?.release() } catch (_: Throwable) {}
+        } catch (_: Throwable) {}
+        return null
+    }
+
+    private fun buildShellContext(): Context {
+        val pkg = if (Process.myUid() == 0) "root" else "com.android.shell"
+        val atClass = Class.forName("android.app.ActivityThread")
+        var at: Any? = null
+        try { at = atClass.getDeclaredMethod("currentActivityThread").invoke(null) } catch (_: Throwable) {}
+        if (at == null) {
+            val ctor = atClass.getDeclaredConstructor()
+            ctor.isAccessible = true
+            at = ctor.newInstance()
+            try {
+                val f = atClass.getDeclaredField("sCurrentActivityThread")
+                f.isAccessible = true
+                f.set(null, at)
+            } catch (_: Throwable) {}
+            try {
+                val f = atClass.getDeclaredField("mSystemThread")
+                f.isAccessible = true
+                f.setBoolean(at, true)
+            } catch (_: Throwable) {}
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            try {
+                val field = atClass.getDeclaredField("mConfigurationController")
+                field.isAccessible = true
+                if (field.get(at) == null) {
+                    val ccClass = Class.forName("android.app.ConfigurationController")
+                    var cc: Any? = null
+                    try {
+                        val ctor = ccClass.getDeclaredConstructor(Class.forName("android.app.ActivityThreadInternal"))
+                        ctor.isAccessible = true
+                        cc = ctor.newInstance(at)
+                    } catch (_: Throwable) {
+                        try {
+                            val ctor = ccClass.getDeclaredConstructor(atClass)
+                            ctor.isAccessible = true
+                            cc = ctor.newInstance(at)
+                        } catch (_: Throwable) {}
+                    }
+                    if (cc != null) field.set(at, cc)
+                }
+            } catch (_: Throwable) {}
+        }
+        try {
+            val bindClass = Class.forName("android.app.ActivityThread\$AppBindData")
+            val bind = bindClass.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
+            val info = ApplicationInfo().apply {
+                packageName = pkg
+                uid = Process.myUid()
+            }
+            try { bindClass.getDeclaredField("appInfo").apply { isAccessible = true }.set(bind, info) } catch (_: Throwable) {}
+            try { bindClass.getDeclaredField("processName").apply { isAccessible = true }.set(bind, pkg) } catch (_: Throwable) {}
+            try { atClass.getDeclaredField("mBoundApplication").apply { isAccessible = true }.set(at, bind) } catch (_: Throwable) {}
+        } catch (_: Throwable) {}
+
+        var base: Context? = null
+        try {
+            val m = atClass.getDeclaredMethod("getSystemContext")
+            m.isAccessible = true
+            base = m.invoke(at) as? Context
+        } catch (_: Throwable) {}
+        if (base == null) throw IllegalStateException("no system context")
+
+        setField(base, "mOpPackageName", pkg)
+        try {
+            val cls = Class.forName("android.content.AttributionSource\$Builder")
+            val b = cls.getConstructor(Int::class.javaPrimitiveType).newInstance(Process.myUid())
+            try { cls.getMethod("setPid", Int::class.javaPrimitiveType).invoke(b, Process.myPid()) } catch (_: Throwable) {}
+            cls.getMethod("setPackageName", String::class.java).invoke(b, pkg)
+            val src = cls.getMethod("build").invoke(b)
+            setField(base, "mAttributionSource", src)
+        } catch (_: Throwable) {}
+
+        val wrapped = ShellContext(base, pkg)
+        try {
+            val app = try {
+                android.app.Instrumentation.newApplication(Application::class.java, wrapped)
+            } catch (_: Throwable) {
+                Application().also { a ->
+                    try {
+                        var c: Class<*>? = a.javaClass
+                        while (c != null) {
+                            try {
+                                val f = c.getDeclaredField("mBase")
+                                f.isAccessible = true
+                                f.set(a, wrapped)
+                                break
+                            } catch (_: NoSuchFieldException) { c = c.superclass }
+                        }
+                    } catch (_: Throwable) {}
+                }
+            }
+            try { atClass.getDeclaredField("mInitialApplication").apply { isAccessible = true }.set(at, app) } catch (_: Throwable) {}
+        } catch (_: Throwable) {}
+        return wrapped
+    }
+
+    private fun setField(obj: Any, name: String, value: Any?) {
+        var cls: Class<*>? = obj.javaClass
+        while (cls != null) {
+            try {
+                val f = cls.getDeclaredField(name)
+                f.isAccessible = true
+                f.set(obj, value)
+                return
+            } catch (_: NoSuchFieldException) {
+                cls = cls.superclass
+            } catch (_: Throwable) {
+                return
+            }
+        }
+    }
+
+    private class ShellContext(base: Context, private val pkg: String) : ContextWrapper(base) {
+        override fun getPackageName(): String = pkg
+        override fun getOpPackageName(): String = pkg
+        override fun getApplicationContext(): Context = this
+        override fun getMainLooper(): Looper = Looper.getMainLooper() ?: Looper.myLooper() ?: throw IllegalStateException("no looper")
+        override fun checkCallingOrSelfPermission(permission: String): Int = PackageManager.PERMISSION_GRANTED
+        override fun checkSelfPermission(permission: String): Int = PackageManager.PERMISSION_GRANTED
+        override fun checkPermission(permission: String, pid: Int, uid: Int): Int = PackageManager.PERMISSION_GRANTED
+        override fun getSystemService(name: String): Any? = try { super.getSystemService(name) } catch (_: Throwable) { null }
+    }
+
+    private fun unwrap(t: Throwable): Throwable {
+        var cur = t
+        while (cur is java.lang.reflect.InvocationTargetException && cur.targetException != null) {
+            cur = cur.targetException
+        }
+        return cur
+    }
+}
+EOF
+
+cat > app/src/main/java/com/example/shtile/PrivilegedShell.kt << 'EOF'
+package com.example.shtile
+
+import android.content.pm.PackageManager
+import rikka.shizuku.Shizuku
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * Single entry point for privileged shell commands.
+ * Works with Root (su) and Shizuku (ADB / wireless debugging shell, uid 2000).
+ * Root is preferred when available; otherwise Shizuku is used.
+ */
+object PrivilegedShell {
+    enum class Mode { ROOT, SHIZUKU, NONE }
+
+    data class Result(
+        val ok: Boolean,
+        val code: Int,
+        val output: String,
+        val mode: Mode,
+        val error: String = ""
+    )
+
+    const val SHIZUKU_REQUEST_CODE = 4343
+
+    private const val SHELL_PATH =
+        "export PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin:\$PATH 2>/dev/null; "
+
+    @Volatile private var lastRootCheck = 0L
+    @Volatile private var lastRootValue = false
+
+    /** Real root check: runs `su -c id` and verifies uid=0 (bounded by timeout). */
+    fun hasRoot(fresh: Boolean = false): Boolean {
+        val now = System.currentTimeMillis()
+        if (!fresh && now - lastRootCheck in 0..4000L) return lastRootValue
+        val ok = try {
+            val p = ProcessBuilder("su", "-c", "id").redirectErrorStream(true).start()
+            val out = StringBuilder()
+            val lock = Any()
+            val reader = Thread {
                 try {
-                    val mixBuilder = audioMixBuilderClass.getConstructor(mixRuleClass).newInstance(mixRule)
-                    val fmt = AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(ch).build()
-                    audioMixBuilderClass.getMethod("setFormat", AudioFormat::class.java).invoke(mixBuilder, fmt)
-                    audioMixBuilderClass.getMethod("setRouteFlags", Int::class.java).invoke(mixBuilder, flags)
-                    val mix = audioMixBuilderClass.getMethod("build").invoke(mixBuilder)
-                    val policyBuilder = audioPolicyBuilderClass.getConstructor(Context::class.java).newInstance(context)
-                    try { audioPolicyBuilderClass.getMethod("setLooper", Looper::class.java).invoke(policyBuilder, Looper.getMainLooper()) } catch (_: Throwable) {}
-                    audioPolicyBuilderClass.getMethod("addMix", audioMixClass).invoke(policyBuilder, mix)
-                    val policy = audioPolicyBuilderClass.getMethod("build").invoke(policyBuilder)
-                    val reg = AudioManager::class.java.getMethod("registerAudioPolicy", audioPolicyClass).invoke(audioManager, policy) as Int
-                    if (reg == 0) {
-                        policyKeepAlive = policy
-                        val newTrack = audioPolicyClass.getMethod("createAudioTrackSource", audioMixClass).invoke(policy, mix) as AudioTrack
-                        if (newTrack.state != AudioTrack.STATE_UNINITIALIZED) {
-                            newTrack.setVolume(1.0f); newTrack.play()
-                            outRate = rate; outCh = if (ch == AudioFormat.CHANNEL_OUT_MONO) 1 else 2
-                            return newTrack
-                        } else {
-                            newTrack.release()
-                            try { AudioManager::class.java.getMethod("unregisterAudioPolicy", audioPolicyClass).invoke(audioManager, policy) } catch (_: Throwable) {}
+                    p.inputStream.bufferedReader().use { r ->
+                        val buf = CharArray(1024)
+                        while (true) {
+                            val n = try { r.read(buf) } catch (_: Throwable) { -1 }
+                            if (n <= 0) break
+                            synchronized(lock) { out.append(buf, 0, n) }
                         }
                     }
                 } catch (_: Throwable) {}
             }
-            null
-        } catch (_: Throwable) { null }
+            reader.isDaemon = true
+            reader.start()
+            val exited = try { p.waitFor(1800L, TimeUnit.MILLISECONDS) } catch (_: Throwable) { false }
+            if (!exited) {
+                try { p.destroy() } catch (_: Throwable) {}
+                try { reader.join(250L) } catch (_: Throwable) {}
+                false
+            } else {
+                try { reader.join(500L) } catch (_: Throwable) {}
+                val code = try { p.exitValue() } catch (_: Throwable) { -1 }
+                val text = synchronized(lock) { out.toString() }
+                code == 0 && text.contains("uid=0")
+            }
+        } catch (_: Throwable) {
+            false
+        }
+        lastRootCheck = now
+        lastRootValue = ok
+        return ok
     }
 
-    private fun setupDirectTrack(): AudioTrack? {
-        try {
-            val attrs = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build()
+    fun invalidateRootCache() {
+        lastRootCheck = 0L
+    }
 
-            for (rate in intArrayOf(48000, 44100)) {
-                for (ch in intArrayOf(AudioFormat.CHANNEL_OUT_MONO, AudioFormat.CHANNEL_OUT_STEREO)) {
-                    try {
-                        val bufSize = AudioTrack.getMinBufferSize(rate, ch, AudioFormat.ENCODING_PCM_16BIT) * 4
-                        val track = AudioTrack.Builder()
-                            .setAudioAttributes(attrs)
-                            .setAudioFormat(AudioFormat.Builder()
-                                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                .setSampleRate(rate).setChannelMask(ch).build())
-                            .setBufferSizeInBytes(bufSize.coerceAtLeast(16384))
-                            .setTransferMode(AudioTrack.MODE_STREAM)
-                            .build()
-                        if (track.state == AudioTrack.STATE_INITIALIZED) {
-                            track.setVolume(1.0f); track.play()
-                            outRate = rate
-                            outCh = if (ch == AudioFormat.CHANNEL_OUT_MONO) 1 else 2
-                            System.out.println("FALLBACK_READY")
-                            return track
-                        } else { track.release() }
-                    } catch (_: Throwable) {}
+    fun isShizukuBinderAlive(): Boolean = try {
+        Shizuku.pingBinder()
+    } catch (_: Throwable) {
+        false
+    }
+
+    fun hasShizukuPermission(): Boolean = try {
+        isShizukuBinderAlive() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+    } catch (_: Throwable) {
+        false
+    }
+
+    fun isShizukuAvailable(): Boolean = hasShizukuPermission()
+
+    fun currentMode(): Mode = when {
+        hasRoot() -> Mode.ROOT
+        hasShizukuPermission() -> Mode.SHIZUKU
+        else -> Mode.NONE
+    }
+
+    fun hasAnyPrivilege(): Boolean = currentMode() != Mode.NONE
+
+    /**
+     * Requests Shizuku permission if needed and waits (blocking) for the user's answer.
+     * Never call on the main thread.
+     */
+    fun requestShizukuPermissionBlocking(timeoutMs: Long = 45000L): Boolean {
+        if (hasShizukuPermission()) return true
+        if (!isShizukuBinderAlive()) return false
+        val latch = CountDownLatch(1)
+        val granted = AtomicBoolean(false)
+        val listener = object : Shizuku.OnRequestPermissionResultListener {
+            override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
+                if (requestCode == SHIZUKU_REQUEST_CODE) {
+                    granted.set(grantResult == PackageManager.PERMISSION_GRANTED)
+                    latch.countDown()
                 }
             }
-            return null
-        } catch (_: Throwable) { return null }
-    }
-
-    private fun fakeShellIdentity(context: Context) {
-        if (Process.myUid() == 0) return
-        try { val f = context.javaClass.getDeclaredField("mOpPackageName"); f.isAccessible = true; f.set(context, "com.android.shell") } catch (_: Throwable) {}
+        }
         try {
-            val cls = Class.forName("android.content.AttributionSource\$Builder")
-            val b = cls.getConstructor(Int::class.java).newInstance(Process.myUid())
-            cls.getMethod("setPackageName", String::class.java).invoke(b, "com.android.shell")
-            val src = cls.getMethod("build").invoke(b)
-            val f = context.javaClass.getDeclaredField("mAttributionSource"); f.isAccessible = true; f.set(context, src)
+            Shizuku.addRequestPermissionResultListener(listener)
         } catch (_: Throwable) {}
+        try {
+            try {
+                Shizuku.requestPermission(SHIZUKU_REQUEST_CODE)
+            } catch (_: Throwable) {
+                return false
+            }
+            latch.await(timeoutMs, TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) {
+        } finally {
+            try {
+                Shizuku.removeRequestPermissionResultListener(listener)
+            } catch (_: Throwable) {}
+        }
+        return granted.get() || hasShizukuPermission()
     }
 
-    private fun waitIfPaused() {
-        while (isPaused && !Thread.currentThread().isInterrupted) {
-            try { Thread.sleep(30) } catch (_: InterruptedException) { Thread.currentThread().interrupt(); return }
+    private val newProcessMethod: java.lang.reflect.Method? by lazy {
+        try {
+            Shizuku::class.java.getDeclaredMethod(
+                "newProcess",
+                Array<String>::class.java,
+                Array<String>::class.java,
+                String::class.java
+            ).apply { isAccessible = true }
+        } catch (_: Throwable) {
+            null
         }
     }
 
-    private fun playFile(track: AudioTrack, path: String) {
-        var f: File? = null
+    /** Low-level Shizuku remote process (requires granted permission). */
+    fun newShizukuProcess(
+        cmd: Array<String>,
+        env: Array<String>? = null,
+        dir: String? = null
+    ): Process? {
+        if (!hasShizukuPermission()) return null
+        return try {
+            newProcessMethod?.invoke(null, cmd, env, dir) as? Process
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun waitAndRead(p: Process, timeoutMs: Long): Pair<Int, String> {
+        val out = StringBuilder()
+        val outLock = Any()
+        val readers = ArrayList<Thread>()
+
+        fun drain(stream: java.io.InputStream?) {
+            if (stream == null) return
+            val t = Thread {
+                try {
+                    stream.bufferedReader().use { r ->
+                        val buf = CharArray(2048)
+                        while (true) {
+                            val n = try { r.read(buf) } catch (_: Throwable) { -1 }
+                            if (n <= 0) break
+                            synchronized(outLock) { out.append(buf, 0, n) }
+                        }
+                    }
+                } catch (_: Throwable) {}
+            }
+            t.isDaemon = true
+            t.start()
+            readers.add(t)
+        }
+
+        drain(p.inputStream)
+        try { drain(p.errorStream) } catch (_: Throwable) {}
+
+        val exited = try {
+            p.waitFor(timeoutMs.coerceAtLeast(500L), TimeUnit.MILLISECONDS)
+        } catch (_: Throwable) {
+            false
+        }
+        if (!exited) {
+            try { p.destroy() } catch (_: Throwable) {}
+        }
+        for (t in readers) {
+            try { t.join(450L) } catch (_: InterruptedException) {}
+        }
+        if (!exited) return Pair(-1, synchronized(outLock) { out.toString() } + "\n[timeout]")
+        val code = try { p.exitValue() } catch (_: Throwable) { -1 }
+        return Pair(code, synchronized(outLock) { out.toString() })
+    }
+
+    fun execAs(mode: Mode, cmd: String, timeoutMs: Long = 15000L): Result {
+        if (mode == Mode.NONE) return Result(false, -1, "", Mode.NONE, "No root or Shizuku permission")
+        val fullCmd = SHELL_PATH + cmd
+        val p: Process = try {
+            when (mode) {
+                Mode.ROOT -> ProcessBuilder("su", "-c", fullCmd).redirectErrorStream(true).start()
+                Mode.SHIZUKU -> newShizukuProcess(arrayOf("/system/bin/sh", "-c", fullCmd))
+                    ?: return Result(false, -1, "", mode, "Shizuku process failed (permission/server?)")
+                else -> return Result(false, -1, "", mode, "No privileged shell")
+            }
+        } catch (t: Throwable) {
+            return Result(false, -1, "", mode, t.message ?: "spawn failed")
+        }
+        val (code, out) = waitAndRead(p, timeoutMs)
+        val trimmed = out.trim()
+        return Result(code == 0, code, trimmed, mode, if (code == 0) "" else trimmed.ifBlank { "exit $code" })
+    }
+
+    /** Runs with root if available, otherwise Shizuku (with permission). */
+    fun exec(cmd: String, timeoutMs: Long = 15000L): Result {
+        if (hasRoot()) return execAs(Mode.ROOT, cmd, timeoutMs)
+        if (hasShizukuPermission()) return execAs(Mode.SHIZUKU, cmd, timeoutMs)
+        return Result(false, -1, "", Mode.NONE, "No root or Shizuku permission")
+    }
+
+    fun execRoot(cmd: String, timeoutMs: Long = 15000L): Result = execAs(Mode.ROOT, cmd, timeoutMs)
+
+    fun execRootArgs(args: Array<String>, timeoutMs: Long = 15000L): Result {
+        val p = try {
+            ProcessBuilder(*args).redirectErrorStream(true).start()
+        } catch (t: Throwable) {
+            return Result(false, -1, "", Mode.ROOT, t.message ?: "spawn failed")
+        }
+        val (code, out) = waitAndRead(p, timeoutMs)
+        val trimmed = out.trim()
+        return Result(code == 0, code, trimmed, Mode.ROOT, if (code == 0) "" else trimmed.ifBlank { "exit $code" })
+    }
+
+    fun execShizuku(cmd: String, timeoutMs: Long = 15000L): Result = execAs(Mode.SHIZUKU, cmd, timeoutMs)
+
+    fun shellQuote(s: String): String = "'" + s.replace("'", "'\\''") + "'"
+
+    /**
+     * Writes bytes to a path using root or Shizuku shell (binary safe: `cat > file`).
+     * Optionally chmods + applies /data/local/tmp SELinux context.
+     */
+    fun writeFile(
+        path: String,
+        bytes: ByteArray,
+        mode: Mode = currentMode(),
+        chmod: String? = "755"
+    ): Boolean {
+        if (mode == Mode.NONE) return false
+        val quoted = shellQuote(path)
         try {
-            Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
-            f = File(path)
-            if (!f.exists()) { System.out.println("ERROR: file not found"); return }
-            FileInputStream(f).use { input ->
-                val buf = ByteArray(8192)
-                while (!Thread.currentThread().isInterrupted) {
-                    waitIfPaused()
-                    if (Thread.currentThread().isInterrupted) return
-                    val n = try { input.read(buf) } catch (_: Throwable) { -1 }
-                    if (n <= 0) break
-                    val usable = n - (n % 2)
-                    var written = 0; var errCount = 0
-                    while (written < usable && !Thread.currentThread().isInterrupted) {
-                        waitIfPaused()
-                        if (Thread.currentThread().isInterrupted) return
-                        val r = try { track.write(buf, written, usable - written) } catch (_: Throwable) { -1 }
-                        if (r > 0) { written += r; errCount = 0 }
-                        else if (r == AudioTrack.ERROR_DEAD_OBJECT) return
-                        else { errCount++; if (errCount > 30) return; Thread.sleep(5) }
+            val cmd = SHELL_PATH + "cat > $quoted"
+            val p: Process = when (mode) {
+                Mode.ROOT -> ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
+                Mode.SHIZUKU -> newShizukuProcess(arrayOf("/system/bin/sh", "-c", cmd)) ?: return false
+                else -> return false
+            }
+            val drain = Thread {
+                try { p.inputStream.bufferedReader().use { it.readText() } } catch (_: Throwable) {}
+            }
+            drain.isDaemon = true
+            drain.start()
+            val latch = CountDownLatch(1)
+            val codeRef = AtomicInteger(-2)
+            val writer = Thread {
+                try {
+                    try {
+                        p.outputStream.use { it.write(bytes) }
+                    } catch (_: Throwable) {
+                        try { p.outputStream.close() } catch (_: Throwable) {}
+                    }
+                    codeRef.set(try { p.waitFor() } catch (_: Throwable) { -1 })
+                } catch (_: Throwable) {
+                    codeRef.set(-1)
+                }
+                latch.countDown()
+            }
+            writer.isDaemon = true
+            writer.start()
+            val finished = try { latch.await(15000L, TimeUnit.MILLISECONDS) } catch (_: InterruptedException) { false }
+            if (!finished || codeRef.get() != 0) {
+                try { p.destroy() } catch (_: Throwable) {}
+                return false
+            }
+            try { drain.join(300L) } catch (_: InterruptedException) {}
+            if (chmod != null) {
+                val r = execAs(
+                    mode,
+                    "chmod $chmod $quoted 2>/dev/null && (chcon --reference=/data/local/tmp $quoted 2>/dev/null || true)",
+                    6000L
+                )
+                if (!r.ok) return false
+            }
+            return true
+        } catch (_: Throwable) {
+            return false
+        }
+    }
+
+    /** Kills leftover injector app_process instances that may hold an audio policy. */
+    fun killInjectorProcesses() {
+        val cmd = "pkill -f '[c]om.example.shtile.ShellInjector' 2>/dev/null; true"
+        try {
+            if (hasRoot()) execAs(Mode.ROOT, cmd, 4000L)
+            else if (hasShizukuPermission()) execAs(Mode.SHIZUKU, cmd, 4000L)
+        } catch (_: Throwable) {}
+    }
+}
+EOF
+
+cat > app/src/main/java/com/example/shtile/UiFx.kt << 'EOF'
+package com.example.shtile
+
+import android.app.Activity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
+import android.widget.ScrollView
+
+/** Lightweight, GPU-friendly UI motion helpers (no loops, no layout thrash). */
+object UiFx {
+    fun enter(activity: Activity, maxItems: Int = 12) {
+        try {
+            val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
+            val root = content.getChildAt(0) ?: return
+            val target: View = if (root is ScrollView && root.childCount > 0) root.getChildAt(0) else root
+            if (target is ViewGroup) stagger(target, maxItems) else reveal(target)
+        } catch (_: Throwable) {}
+    }
+
+    fun stagger(group: ViewGroup, maxItems: Int = 12) {
+        try {
+            val density = group.resources.displayMetrics.density
+            val count = minOf(group.childCount, maxItems)
+            for (i in 0 until count) {
+                val child = group.getChildAt(i) ?: continue
+                child.alpha = 0f
+                child.translationY = 16f * density
+                child.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(300L)
+                    .setStartDelay((i * 32L).coerceAtMost(260L))
+                    .setInterpolator(DecelerateInterpolator(1.7f))
+                    .start()
+            }
+        } catch (_: Throwable) {}
+    }
+
+    fun reveal(view: View?, delay: Long = 0L) {
+        if (view == null) return
+        try {
+            val density = view.resources.displayMetrics.density
+            view.alpha = 0f
+            view.translationY = 10f * density
+            view.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(240L)
+                .setStartDelay(delay)
+                .setInterpolator(DecelerateInterpolator(1.6f))
+                .start()
+        } catch (_: Throwable) {}
+    }
+
+    fun fadeIn(view: View?, duration: Long = 180L) {
+        if (view == null) return
+        try {
+            view.alpha = 0f
+            view.animate().alpha(1f).setDuration(duration).setInterpolator(DecelerateInterpolator()).start()
+        } catch (_: Throwable) {}
+    }
+
+    /** Subtle press-scale feedback; returns false so click/scroll handling stays untouched. */
+    fun tap(vararg views: View?) {
+        for (v in views) {
+            if (v == null) continue
+            v.setOnTouchListener { view, event ->
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        view.animate().scaleX(0.97f).scaleY(0.97f).setDuration(90L)
+                            .setInterpolator(DecelerateInterpolator()).start()
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        view.animate().scaleX(1f).scaleY(1f).setDuration(150L)
+                            .setInterpolator(OvershootInterpolator(1.15f)).start()
                     }
                 }
+                false
             }
-        } catch (_: Throwable) {} finally {
-            try { f?.delete() } catch (_: Throwable) {}
         }
     }
 }
@@ -3060,14 +3726,9 @@ import java.io.File
 object DynamicDeployManager {
     private const val PREFS = "GucciPrefs"
 
-    private fun isRootAvailable(): Boolean {
-        val paths = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su")
-        return paths.any { File(it).exists() }
-    }
+    private fun isRootAvailable(): Boolean = PrivilegedShell.hasRoot()
 
-    private fun isShizukuAvailable(): Boolean = try {
-        Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-    } catch (_: Throwable) { false }
+    private fun isShizukuAvailable(): Boolean = PrivilegedShell.hasShizukuPermission()
 
     // Returns number of files deployed successfully
     fun deployAll(context: Context): Int {
@@ -3147,57 +3808,43 @@ package com.example.shtile
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import rikka.shizuku.Shizuku
-import java.io.DataInputStream
-import java.io.DataOutputStream
-import java.io.File
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 object AudioRouter {
     @Volatile private var routingActive = false
     @Volatile private var injectorProcess: Process? = null
-    @Volatile private var isShizukuMode = false
+    @Volatile private var injectorExited = false
+    @Volatile private var usingRoot = false
+    @Volatile private var paused = false
+    @Volatile private var playGeneration = 0
+    @Volatile private var lastStatus = ""
     private val lock = Any()
     private val writeLock = Any()
 
     private fun postMain(block: () -> Unit) = Handler(Looper.getMainLooper()).post(block)
 
-    fun isRootAvailable(): Boolean = try {
-        val p = ProcessBuilder("su", "-c", "id").start()
-        val out = p.inputStream.bufferedReader().readText(); p.waitFor()
-        out.contains("uid=0")
-    } catch (_: Throwable) { false }
+    fun isRootAvailable(): Boolean = PrivilegedShell.hasRoot()
 
-    fun isShizukuAvailable(): Boolean = try {
-        Shizuku.pingBinder() && Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
-    } catch (_: Throwable) { false }
+    fun isShizukuAvailable(): Boolean = PrivilegedShell.hasShizukuPermission()
 
-    fun isActive(): Boolean = try {
-        val p = injectorProcess
-        p != null && routingActive && p.isAlive
-    } catch (_: Throwable) { false }
-
-    private fun shizukuProcess(cmd: String): Process? {
-        return try {
-            val m = Shizuku::class.java.getDeclaredMethod(
-                "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
-            m.isAccessible = true
-            m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as? Process
-        } catch (_: Throwable) { null }
+    fun isActive(): Boolean {
+        val p = injectorProcess ?: return false
+        return routingActive && !injectorExited && isProcessAlive(p)
     }
 
-    // 🚀 Kill any zombie ShellInjector processes (holds audio policy)
-    private fun killZombieInjectors(useRoot: Boolean) {
-        try {
-            if (useRoot) {
-                val p = Runtime.getRuntime().exec(arrayOf("su", "-c", "pkill -f com.example.shtile.ShellInjector; true"))
-                p.waitFor()
-            } else {
-                shizukuProcess("pkill -f com.example.shtile.ShellInjector 2>/dev/null; true")?.waitFor()
-            }
-        } catch (_: Throwable) {}
-        // Give audio HAL a moment to release resources
-        try { Thread.sleep(400) } catch (_: Throwable) {}
+    private fun isProcessAlive(p: Process): Boolean {
+        return try {
+            p.exitValue()
+            false
+        } catch (_: IllegalThreadStateException) {
+            true
+        } catch (_: Throwable) {
+            try { p.isAlive } catch (_: Throwable) { false }
+        }
     }
 
     fun enable(context: Context, onResult: (Boolean, String) -> Unit) {
@@ -3210,114 +3857,139 @@ object AudioRouter {
         Thread {
             synchronized(lock) {
                 try {
-                    if (isActive()) { postMain { onResult(true, "✅ Mic Injection Active") }; return@synchronized }
-
-                    val useRoot = isRootAvailable()
-                    val useShizuku = isShizukuAvailable()
-                    if (!useRoot && !useShizuku) {
-                        postMain { onResult(false, "❌ Root or Shizuku required") }; return@synchronized
+                    if (isActive()) {
+                        postMain { onResult(true, "✅ Mic Injection Active") }
+                        return@synchronized
                     }
-                    isShizukuMode = !useRoot
 
-                    // 🚀 FIX: Kill previous zombie injector (frees audio policy)
+                    var mode = PrivilegedShell.currentMode()
+                    if (mode == PrivilegedShell.Mode.NONE && PrivilegedShell.isShizukuBinderAlive() && !PrivilegedShell.hasShizukuPermission()) {
+                        postMain { onResult(true, "⏳ Shizuku permission maang rahe hain...") }
+                        PrivilegedShell.requestShizukuPermissionBlocking(45000L)
+                        mode = PrivilegedShell.currentMode()
+                    }
+                    if (mode == PrivilegedShell.Mode.NONE) {
+                        val msg = if (!PrivilegedShell.isShizukuBinderAlive()) {
+                            "❌ Root ya Shizuku required (Shizuku running nahi hai)"
+                        } else {
+                            "❌ Root ya Shizuku permission required"
+                        }
+                        postMain { onResult(false, msg) }
+                        return@synchronized
+                    }
+                    val useRoot = mode == PrivilegedShell.Mode.ROOT
+                    usingRoot = useRoot
+
                     try { injectorProcess?.destroy() } catch (_: Throwable) {}
                     injectorProcess = null
                     routingActive = false
-                    killZombieInjectors(useRoot)
+                    paused = false
+                    injectorExited = false
+                    playGeneration++
+                    lastStatus = ""
 
-                    val dexBytes = AssetDecryptor.decryptAssetToBytes(context, "sys_3.bin")
-                    val randomFile = ".su3_${UUID.randomUUID().toString().replace("-", "")}"
-                    val tmpPath = "/data/local/tmp/$randomFile"
+                    PrivilegedShell.killInjectorProcesses()
+                    try { Thread.sleep(350L) } catch (_: InterruptedException) {}
 
-                    if (useRoot) {
-                        val p = Runtime.getRuntime().exec("su")
-                        val os = DataOutputStream(p.outputStream)
-                        os.writeBytes("cat > '$tmpPath'\n"); os.write(dexBytes)
-                        os.writeBytes("\nchmod 755 '$tmpPath'\nexit\n")
-                        os.flush(); os.close(); p.waitFor()
-                    } else {
-                        val p = shizukuProcess("cat > '$tmpPath' && chmod 755 '$tmpPath'") ?: throw Exception("Shizuku write failed")
-                        p.outputStream.write(dexBytes); p.outputStream.close(); p.waitFor()
+                    val dexBytes = try {
+                        AssetDecryptor.decryptAssetToBytes(context, "sys_3.bin")
+                    } catch (t: Throwable) {
+                        postMain { onResult(false, "❌ Injector asset error: ${t.message}") }
+                        return@synchronized
                     }
 
-                    val scriptPath = "/data/local/tmp/run_${randomFile}.sh"
-                    val scriptContent = """
-                        #!/system/bin/sh
-                        export CLASSPATH='$tmpPath'
-                        (sleep 2; rm -f '$tmpPath' '$scriptPath') &
-                        exec app_process /system/bin com.example.shtile.ShellInjector
-                    """.trimIndent()
+                    val token = UUID.randomUUID().toString().replace("-", "")
+                    val tmpPath = "/data/local/tmp/.su3_$token"
+                    val scriptPath = "/data/local/tmp/run_$token.sh"
 
-                    if (useRoot) {
-                        val p = Runtime.getRuntime().exec("su")
-                        val os = DataOutputStream(p.outputStream)
-                        os.writeBytes("cat > '$scriptPath'\n$scriptContent\nchmod 755 '$scriptPath'\nexit\n")
-                        os.flush(); os.close(); p.waitFor()
-                    } else {
-                        val p = shizukuProcess("cat > '$scriptPath' && chmod 755 '$scriptPath'") ?: throw Exception("Shizuku script failed")
-                        p.outputStream.write(scriptContent.toByteArray()); p.outputStream.close(); p.waitFor()
+                    if (!PrivilegedShell.writeFile(tmpPath, dexBytes, mode, "755")) {
+                        postMain { onResult(false, "❌ Injector write failed (${if (useRoot) "Root" else "Shizuku"})") }
+                        return@synchronized
                     }
 
-                    val process = if (useRoot) {
-                        val p = Runtime.getRuntime().exec("su")
-                        val os = DataOutputStream(p.outputStream)
-                        os.writeBytes("sh '$scriptPath'\n"); os.flush()
-                        p
-                    } else {
-                        shizukuProcess("sh '$scriptPath'")
+                    val script = buildString {
+                        append("#!/system/bin/sh\n")
+                        append("export CLASSPATH='").append(tmpPath).append("'\n")
+                        append("export PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin\n")
+                        append("export ANDROID_ROOT=/system\n")
+                        append("export ANDROID_DATA=/data\n")
+                        append("export HOME=/data/local/tmp\n")
+                        append("export TMPDIR=/data/local/tmp\n")
+                        append("(sleep 25; rm -f '").append(tmpPath).append("' '").append(scriptPath).append("') < /dev/null > /dev/null 2>&1 &\n")
+                        append("exec app_process /system/bin com.example.shtile.ShellInjector\n")
+                    }
+                    if (!PrivilegedShell.writeFile(scriptPath, script.toByteArray(Charsets.UTF_8), mode, "755")) {
+                        PrivilegedShell.execAs(mode, "rm -f ${PrivilegedShell.shellQuote(tmpPath)} 2>/dev/null; true", 5000L)
+                        postMain { onResult(false, "❌ Injector script write failed") }
+                        return@synchronized
                     }
 
+                    val process: Process? = if (useRoot) {
+                        try {
+                            ProcessBuilder("su", "-c", "/system/bin/sh ${PrivilegedShell.shellQuote(scriptPath)}")
+                                .redirectErrorStream(true)
+                                .start()
+                        } catch (_: Throwable) { null }
+                    } else {
+                        PrivilegedShell.newShizukuProcess(arrayOf("/system/bin/sh", scriptPath), null, "/data/local/tmp")
+                    }
                     if (process == null) {
-                        postMain { onResult(false, "❌ Failed to start") }; return@synchronized
+                        PrivilegedShell.execAs(mode, "rm -f ${PrivilegedShell.shellQuote(tmpPath)} ${PrivilegedShell.shellQuote(scriptPath)} 2>/dev/null; true", 5000L)
+                        postMain { onResult(false, "❌ Failed to start injector (${if (useRoot) "Root" else "Shizuku"})") }
+                        return@synchronized
                     }
                     injectorProcess = process
 
-                    // 🚀 FIX: Non-blocking poll (reader.readLine() blocking bug fixed)
-                    var success = false
-                    var errorMsg = ""
-                    val startTime = System.currentTimeMillis()
-                    val sb = StringBuilder()
-                    val buf = ByteArray(1024)
-
-                    while (System.currentTimeMillis() - startTime < 15000) {
+                    val readyLatch = CountDownLatch(1)
+                    val successRef = AtomicBoolean(false)
+                    val errorRef = AtomicReference("")
+                    val reader = Thread {
                         try {
-                            val avail = process.inputStream.available()
-                            if (avail > 0) {
-                                val n = process.inputStream.read(buf, 0, minOf(avail, buf.size))
-                                if (n > 0) {
-                                    sb.append(String(buf, 0, n))
-                                    val s = sb.toString()
-                                    if (s.contains("READY")) { success = true; break }
-                                    if (s.contains("ERROR") || s.contains("REG_FAIL") || s.contains("FALLBACK_READY")) {
-                                        if (s.contains("FALLBACK_READY")) { success = true }
-                                        else errorMsg = s.lines().firstOrNull { it.contains("ERROR") || it.contains("REG_FAIL") } ?: s
+                            process.inputStream.bufferedReader().use { r ->
+                                while (true) {
+                                    val line = try { r.readLine() } catch (_: Throwable) { null } ?: break
+                                    val l = line.trim()
+                                    if (l.isEmpty()) continue
+                                    lastStatus = l
+                                    if (l == "READY") {
+                                        successRef.set(true)
+                                        readyLatch.countDown()
+                                    } else if (l.contains("ERROR") || l.contains("POLICY_FAILED") || l.contains("FALLBACK_READY")) {
+                                        errorRef.set(if (l.contains("FALLBACK_READY")) "ERROR: fallback not allowed" else l)
+                                        readyLatch.countDown()
                                         break
                                     }
                                 }
                             }
-                        } catch (_: Throwable) { break }
-                        if (!process.isAlive) {
-                            val s = sb.toString()
-                            errorMsg = s.ifBlank { "Process died" }
-                            break
-                        }
-                        Thread.sleep(100)
+                        } catch (_: Throwable) {}
+                        injectorExited = true
+                        readyLatch.countDown()
                     }
+                    reader.isDaemon = true
+                    reader.name = "gucci-injector-reader"
+                    reader.start()
 
-                    routingActive = success
-                    postMain {
-                        if (success) onResult(true, "✅ Mic Injection Active (${if (useRoot) "Root" else "Shizuku"})")
-                        else {
-                            try { injectorProcess?.destroy() } catch (_: Throwable) {}
-                            injectorProcess = null
-                            routingActive = false
-                            killZombieInjectors(useRoot)
-                            onResult(false, "❌ Injector failed. ${if (errorMsg.isNotBlank()) "Log: $errorMsg" else "Timeout."}")
+                    val got = try {
+                        readyLatch.await(if (useRoot) 20L else 25L, TimeUnit.SECONDS)
+                    } catch (_: InterruptedException) { false }
+
+                    if (successRef.get() && !injectorExited && isProcessAlive(process)) {
+                        routingActive = true
+                        postMain { onResult(true, "✅ Mic Injection Active (${if (useRoot) "Root" else "Shizuku"})") }
+                    } else {
+                        val detail = errorRef.get().ifBlank {
+                            lastStatus.ifBlank { if (!got) "timeout" else "process exited" }
                         }
+                        try { process.destroy() } catch (_: Throwable) {}
+                        injectorProcess = null
+                        routingActive = false
+                        injectorExited = false
+                        PrivilegedShell.killInjectorProcesses()
+                        PrivilegedShell.execAs(mode, "rm -f ${PrivilegedShell.shellQuote(tmpPath)} ${PrivilegedShell.shellQuote(scriptPath)} 2>/dev/null; true", 5000L)
+                        postMain { onResult(false, "❌ Injector failed: $detail") }
                     }
                 } catch (t: Throwable) {
                     routingActive = false
-                    try { injectorProcess?.destroy() } catch (_: Throwable) {}
                     injectorProcess = null
                     postMain { onResult(false, "Enable error: ${t.message}") }
                 }
@@ -3329,14 +4001,24 @@ object AudioRouter {
         Thread {
             synchronized(lock) {
                 val p = injectorProcess
-                injectorProcess = null
+                playGeneration++
                 routingActive = false
-                try { p?.outputStream?.write("QUIT\n".toByteArray()); p?.outputStream?.flush() } catch (_: Throwable) {}
-                try { Thread.sleep(300) } catch (_: Throwable) {}
+                paused = false
+                try {
+                    synchronized(writeLock) {
+                        if (p != null) {
+                            try {
+                                p.outputStream.write("QUIT\n".toByteArray(Charsets.US_ASCII))
+                                p.outputStream.flush()
+                            } catch (_: Throwable) {}
+                        }
+                    }
+                } catch (_: Throwable) {}
+                try { Thread.sleep(250L) } catch (_: Throwable) {}
                 try { p?.destroy() } catch (_: Throwable) {}
-                // 🚀 FIX: Cleanup zombie process so audio policy is freed
-                val useRoot = isRootAvailable()
-                killZombieInjectors(useRoot)
+                injectorProcess = null
+                injectorExited = false
+                PrivilegedShell.killInjectorProcesses()
                 postMain { onResult?.invoke(true, "Injection OFF") }
             }
         }.start()
@@ -3344,66 +4026,93 @@ object AudioRouter {
 
     fun injectAudio(context: Context, samples: ShortArray) {
         if (samples.isEmpty()) return
-        Thread {
+        val gen = synchronized(lock) {
+            paused = false
+            ++playGeneration
+        }
+        val t = Thread {
+            val proc = injectorProcess ?: return@Thread
+            if (!routingActive) return@Thread
+            val os = try { proc.outputStream } catch (_: Throwable) { return@Thread }
+            val total = samples.size
+            val chunkShorts = 2048
+            val bytes = ByteArray(chunkShorts * 2)
+            var sentShorts = 0
+            var nextSendNs = System.nanoTime()
+            var pauseBeganNs = 0L
             try {
-                if (!isActive()) return@Thread
-
-                val audioPath: String
-                if (isShizukuMode) {
-                    val path = "/data/local/tmp/.su_a_${System.currentTimeMillis()}.raw"
-                    val p = shizukuProcess("cat > '$path'") ?: return@Thread
-                    val os = p.outputStream
-                    writeShortsToStream(os, samples)
-                    os.close(); p.waitFor()
-                    audioPath = path
-                } else {
-                    val f = File(context.cacheDir, ".su_a_${System.currentTimeMillis()}.raw")
-                    val os = f.outputStream()
-                    writeShortsToStream(os, samples)
-                    os.close()
-                    audioPath = f.absolutePath
-                }
-
                 synchronized(writeLock) {
-                    val proc = injectorProcess ?: return@Thread
-                    val dos = DataOutputStream(proc.outputStream)
-                    dos.writeBytes("PLAY_FILE\n")
-                    val pathBytes = audioPath.toByteArray()
-                    dos.writeInt(pathBytes.size)
-                    dos.write(pathBytes)
-                    dos.flush()
+                    if (playGeneration != gen) return@Thread
+                    os.write("STOP\n".toByteArray(Charsets.US_ASCII))
+                    os.flush()
+                }
+                while (sentShorts < total) {
+                    if (playGeneration != gen || !routingActive) return@Thread
+                    if (paused) {
+                        if (pauseBeganNs == 0L) pauseBeganNs = System.nanoTime()
+                        try { Thread.sleep(20L) } catch (_: InterruptedException) { return@Thread }
+                        continue
+                    }
+                    if (pauseBeganNs != 0L) {
+                        nextSendNs += System.nanoTime() - pauseBeganNs
+                        pauseBeganNs = 0L
+                    }
+                    val now = System.nanoTime()
+                    val waitNs = nextSendNs - 350_000_000L - now
+                    if (waitNs > 0) {
+                        try { Thread.sleep(minOf(waitNs / 1_000_000L, 200L)) } catch (_: InterruptedException) { return@Thread }
+                        continue
+                    }
+                    val n = minOf(chunkShorts, total - sentShorts)
+                    var j = 0
+                    for (i in 0 until n) {
+                        val s = samples[sentShorts + i].toInt()
+                        bytes[j++] = (s and 0xFF).toByte()
+                        bytes[j++] = ((s shr 8) and 0xFF).toByte()
+                    }
+                    val header = "PCM ${n * 2}\n".toByteArray(Charsets.US_ASCII)
+                    synchronized(writeLock) {
+                        if (playGeneration != gen) return@Thread
+                        os.write(header)
+                        os.write(bytes, 0, n * 2)
+                        os.flush()
+                    }
+                    sentShorts += n
+                    nextSendNs += (n.toLong() * 1_000_000_000L) / 48000L
+                    if (nextSendNs < now - 500_000_000L) nextSendNs = now
                 }
             } catch (_: Throwable) {}
-        }.start()
-    }
-
-    private fun writeShortsToStream(os: java.io.OutputStream, samples: ShortArray) {
-        val chunkShorts = 4096
-        val buf = ByteArray(chunkShorts * 2)
-        var offset = 0
-        while (offset < samples.size) {
-            val toWrite = minOf(chunkShorts, samples.size - offset)
-            for (i in 0 until toWrite) {
-                val s = samples[offset + i].toInt()
-                buf[i * 2] = (s and 0xFF).toByte()
-                buf[i * 2 + 1] = ((s shr 8) and 0xFF).toByte()
-            }
-            os.write(buf, 0, toWrite * 2)
-            offset += toWrite
         }
+        t.isDaemon = true
+        t.name = "gucci-inject-pcm"
+        t.start()
     }
 
-    fun pauseAudio(context: Context) = sendCmd("PAUSE")
-    fun resumeAudio(context: Context) = sendCmd("RESUME")
-    fun stopAudio(context: Context) = sendCmd("STOP")
+    fun pauseAudio(context: Context) {
+        paused = true
+        sendCmdIfGeneration("PAUSE", playGeneration)
+    }
 
-    private fun sendCmd(cmd: String) {
+    fun resumeAudio(context: Context) {
+        paused = false
+        sendCmdIfGeneration("RESUME", playGeneration)
+    }
+
+    fun stopAudio(context: Context) {
+        paused = false
+        val gen = synchronized(lock) { ++playGeneration }
+        sendCmdIfGeneration("STOP", gen)
+    }
+
+    private fun sendCmdIfGeneration(cmd: String, gen: Int) {
         Thread {
             synchronized(writeLock) {
                 try {
+                    if (playGeneration != gen) return@synchronized
                     val p = injectorProcess ?: return@synchronized
-                    val dos = DataOutputStream(p.outputStream)
-                    dos.writeBytes("$cmd\n"); dos.flush()
+                    if (!routingActive) return@synchronized
+                    p.outputStream.write("$cmd\n".toByteArray(Charsets.US_ASCII))
+                    p.outputStream.flush()
                 } catch (_: Throwable) {}
             }
         }.start()
@@ -4520,6 +5229,8 @@ class LoginActivity : AppCompatActivity() {
             if (userKey.isEmpty()) { Toast.makeText(this, "Enter a key", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
             verifyKey(userKey, hwid)
         }
+        UiFx.enter(this)
+        UiFx.tap(loginBtn)
     }
     private fun verifyKey(userKey: String, hwid: String) {
         val btn = findViewById<MaterialButton>(R.id.loginBtn); btn.isEnabled = false; btn.text = "Checking HWID..."
@@ -4764,12 +5475,11 @@ import androidx.appcompat.app.AppCompatActivity
 import rikka.shizuku.Shizuku
 class MainActivity : AppCompatActivity() {
     private val REQUEST_CODE = 1001
-    private var isAdbMode = false
     private var activeDialog: AlertDialog? = null
     private val shizukuListener = object : Shizuku.OnRequestPermissionResultListener {
         override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
             if (requestCode == REQUEST_CODE) {
-                if (grantResult == PackageManager.PERMISSION_GRANTED) { isAdbMode = true; activeDialog?.dismiss(); Toast.makeText(this@MainActivity, "Shizuku Permission Granted!", Toast.LENGTH_SHORT).show() }
+                if (grantResult == PackageManager.PERMISSION_GRANTED) { activeDialog?.dismiss(); Toast.makeText(this@MainActivity, "Shizuku Permission Granted!", Toast.LENGTH_SHORT).show(); checkAccess() }
                 else { Toast.makeText(this@MainActivity, "Shizuku Permission Denied.", Toast.LENGTH_SHORT).show() }
             }
         }
@@ -4820,17 +5530,17 @@ class MainActivity : AppCompatActivity() {
         val allowKernel = p.getBoolean("allow_kernel", true)
         val allowVoice = p.getBoolean("allow_voice", true)
         if (!allowInx) {
-            Thread { try { Runtime.getRuntime().exec(arrayOf("su", "-c", "rm -f /data/local/tmp/Gucci_core /data/local/tmp/Gucci_brutal")).waitFor() } catch (e: Exception) {} }.start()
+            Thread { try { PrivilegedShell.exec("rm -f /data/local/tmp/Gucci_core /data/local/tmp/Gucci_brutal", 5000L) } catch (_: Exception) {} }.start()
         }
         keyInput.setText(p.getString("game_key", ""))
-        sub.text = android.text.Html.fromHtml("Premium Panel By <font color='#00E5A0'>GUCCI</font>", android.text.Html.FROM_HTML_MODE_LEGACY)
+        sub.text = android.text.Html.fromHtml("Premium Panel By <font color='#D6B56B'>GUCCI</font>", android.text.Html.FROM_HTML_MODE_LEGACY)
         val exp = p.getLong("license_expires", 0L)
-        if (exp == 0L) { timerText.text = "License: Lifetime"; timerText.setTextColor(Color.parseColor("#00E5A0")) }
+        if (exp == 0L) { timerText.text = "License: Lifetime"; timerText.setTextColor(Color.parseColor("#D6B56B")) }
         else {
             val diff = exp - System.currentTimeMillis()
             if (diff > 0) {
                 val days = diff / (1000 * 60 * 60 * 24); val hours = (diff / (1000 * 60 * 60)) % 24
-                timerText.text = "Expires in: ${days}D ${hours}H"; timerText.setTextColor(Color.parseColor("#FF4D4D"))
+                timerText.text = "Expires in: ${days}D ${hours}H"; timerText.setTextColor(Color.parseColor("#E7A98F"))
                 val handler = Handler(Looper.getMainLooper())
                 val runnable = object : Runnable {
                     override fun run() {
@@ -4860,7 +5570,7 @@ class MainActivity : AppCompatActivity() {
         if (!allowInx) { loadFilesBtn.text = "🔒 LOAD INX (LOCKED)"; loadFilesBtn.setOnClickListener { Toast.makeText(this@MainActivity, "Feature locked by Admin", Toast.LENGTH_SHORT).show() } }
         else loadFilesBtn.setOnClickListener {
             p.edit().putString("game_key", keyInput.text.toString().trim()).apply()
-            Installer.installAll(this) { ok -> Toast.makeText(this@MainActivity, if (ok) "Files Loaded" else "Failed. Check root.", Toast.LENGTH_SHORT).show() }
+            Installer.installAll(this) { ok -> Toast.makeText(this@MainActivity, if (ok) "Files Loaded" else "Failed. Root/Shizuku check karein.", Toast.LENGTH_SHORT).show() }
         }
         val launchFloaterBtn = findViewById<Button>(R.id.launchFloaterBtn)
         if (!allowFloater) { launchFloaterBtn.text = "🔒 LAUNCH FLOATER (LOCKED)"; launchFloaterBtn.setOnClickListener { Toast.makeText(this@MainActivity, "🔒 Floater locked by Admin", Toast.LENGTH_SHORT).show() } }
@@ -4870,9 +5580,9 @@ class MainActivity : AppCompatActivity() {
         }
         val launchModsBtn = findViewById<Button>(R.id.launchGucciModsBtn)
         if (!allowGucciMods) {
-            launchModsBtn.text = "🔒 GUCCI MODS (LOCKED BY ADMIN)"
-            launchModsBtn.setBackgroundColor(Color.parseColor("#444444"))
-            launchModsBtn.setTextColor(Color.parseColor("#AAAAAA"))
+            launchModsBtn.text = "Gucci Mods (Locked)"
+            launchModsBtn.alpha = 0.55f
+            launchModsBtn.setTextColor(Color.parseColor("#9A9CA3"))
             launchModsBtn.setOnClickListener { Toast.makeText(this@MainActivity, "🔒 GUCCI MODS locked by Admin", Toast.LENGTH_SHORT).show() }
         } else {
             launchModsBtn.setOnClickListener {
@@ -4895,17 +5605,24 @@ class MainActivity : AppCompatActivity() {
             voiceIcon.setOnClickListener { startActivity(Intent(this@MainActivity, GucciVoiceActivity::class.java)) }
             voiceIcon.setOnLongClickListener { stopService(Intent(this@MainActivity, GucciVoiceService::class.java)); Toast.makeText(this@MainActivity, "⏹️ Voice Floater Stopped from Dashboard", Toast.LENGTH_SHORT).show(); true }
         }
+        UiFx.enter(this, 16)
+        UiFx.tap(
+            findViewById(R.id.coreTerminalBtn), findViewById(R.id.saveKeyBtn),
+            findViewById(R.id.loadFilesBtn), findViewById(R.id.launchFloaterBtn),
+            findViewById(R.id.launchGucciModsBtn), findViewById(R.id.loadDriverBtn),
+            findViewById(R.id.clearReportBtn), findViewById(R.id.hideAppsIcon),
+            findViewById(R.id.terminalIcon), voiceIcon
+        )
     }
     private fun checkAccess() {
         val prefs = getSharedPreferences("GucciPrefs", MODE_PRIVATE)
         if (prefs.getBoolean("no_root_mode", false)) { activeDialog?.dismiss(); return }
         Thread {
-            val hasRoot = try { val pr = ProcessBuilder("su", "-c", "id").start(); pr.inputStream.bufferedReader().readText().contains("uid=0") } catch (e: Exception) { false }
-            val isShizukuRunning = try { Shizuku.pingBinder() } catch (e: Exception) { false }
-            val hasShizukuPermission = try { Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED } catch (e: Exception) { false }
+            val hasRoot = PrivilegedShell.hasRoot(true)
+            val hasShizukuPermission = PrivilegedShell.hasShizukuPermission()
             Handler(Looper.getMainLooper()).post {
                 if (hasRoot) { activeDialog?.dismiss(); Toast.makeText(this@MainActivity, "Root Access Granted", Toast.LENGTH_SHORT).show() }
-                else if (isAdbMode && isShizukuRunning && hasShizukuPermission) { activeDialog?.dismiss(); Toast.makeText(this@MainActivity, "Shizuku Access Active", Toast.LENGTH_SHORT).show() }
+                else if (hasShizukuPermission) { activeDialog?.dismiss(); Toast.makeText(this@MainActivity, "Shizuku Access Active", Toast.LENGTH_SHORT).show() }
                 else {
                     if (activeDialog?.isShowing == true) return@post
                     val isShizukuInstalled = try { packageManager.getPackageInfo("moe.shizuku.privileged.api", 0); true } catch (e: Exception) { false }
@@ -4914,10 +5631,14 @@ class MainActivity : AppCompatActivity() {
                     if (!isShizukuInstalled) btnShizuku.visibility = android.view.View.GONE
                     activeDialog = AlertDialog.Builder(this@MainActivity).setView(dialogView).setCancelable(false).create()
                     activeDialog?.window?.setBackgroundDrawableResource(android.R.color.transparent)
-                    dialogView.findViewById<Button>(R.id.btnGrant).setOnClickListener { activeDialog?.dismiss(); checkAccess() }
+                    dialogView.findViewById<Button>(R.id.btnGrant).setOnClickListener { PrivilegedShell.invalidateRootCache(); activeDialog?.dismiss(); checkAccess() }
                     dialogView.findViewById<Button>(R.id.btnExit).setOnClickListener { activeDialog?.dismiss(); finish() }
                     dialogView.findViewById<Button>(R.id.btnNoRoot)?.setOnClickListener { prefs.edit().putBoolean("no_root_mode", true).apply(); activeDialog?.dismiss(); Toast.makeText(this@MainActivity, "No-Root Mode Active", Toast.LENGTH_LONG).show() }
-                    btnShizuku.setOnClickListener { if (Shizuku.pingBinder()) { if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) { isAdbMode = true; activeDialog?.dismiss(); checkAccess() } else Shizuku.requestPermission(REQUEST_CODE) } else Toast.makeText(this@MainActivity, "Shizuku is NOT running!", Toast.LENGTH_LONG).show() }
+                    btnShizuku.setOnClickListener {
+                        if (!Shizuku.pingBinder()) { Toast.makeText(this@MainActivity, "Shizuku is NOT running!", Toast.LENGTH_LONG).show() }
+                        else if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) { activeDialog?.dismiss(); checkAccess() }
+                        else { try { Shizuku.requestPermission(REQUEST_CODE) } catch (e: Exception) { Toast.makeText(this@MainActivity, "Shizuku request failed: ${e.message}", Toast.LENGTH_LONG).show() } }
+                    }
                     activeDialog?.show()
                 }
             }
@@ -4928,13 +5649,18 @@ class MainActivity : AppCompatActivity() {
 EOF
 cat > app/src/main/java/com/example/shtile/DriverLoaderActivity.kt << 'EOF'
 package com.example.shtile
+
+import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.text.InputType
 import android.view.Gravity
 import android.widget.ArrayAdapter
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
@@ -4942,7 +5668,12 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
-import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 
 class DriverLoaderActivity : AppCompatActivity() {
     private lateinit var tvKernel: TextView
@@ -4953,11 +5684,29 @@ class DriverLoaderActivity : AppCompatActivity() {
     private lateinit var spinnerDriver: Spinner
     private var fullKernelVersion = "Unknown"
     private var majorKernelVersion = "Unknown"
-    
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val answerQueue = LinkedBlockingQueue<String>()
+    private val answerCache = ConcurrentHashMap<String, String>()
+    @Volatile private var destroyed = false
+    private var currentDialog: AlertDialog? = null
+
+    private data class RunOutcome(
+        val exit: Int,
+        val output: String,
+        val didRun: Boolean,
+        val cancelled: Boolean,
+        val method: String,
+        val scriptStarted: Boolean = false
+    )
+
+    companion object {
+        private const val CANCEL_TOKEN = "__GUCCI_CANCEL__"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 🚀 Dynamic config check — Admin disable kar sakta hai
         val drvCfg = ToggleConfigManager.getDriversConfig(this)
         if (!drvCfg.optBoolean("enabled", true)) {
             Toast.makeText(this, "❌ Driver Loader disabled by Admin", Toast.LENGTH_LONG).show()
@@ -4988,166 +5737,599 @@ class DriverLoaderActivity : AppCompatActivity() {
 
         if (availableDrivers.isEmpty()) { availableDrivers.add("No Drivers Found") }
         availableDrivers.sort()
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, availableDrivers)
-        spinnerDriver.adapter = adapter
+        spinnerDriver.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, availableDrivers)
 
         val hwid = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
         tvHwid.text = "HWID: $hwid"
         detectDeviceInfo()
-        
-        btnLoad.setOnClickListener { 
+        UiFx.enter(this)
+        UiFx.tap(btnLoad)
+
+        btnLoad.setOnClickListener {
             if (spinnerDriver.selectedItem.toString() == "No Drivers Found") {
                 Toast.makeText(this, "No drivers available!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             btnLoad.isEnabled = false
             btnLoad.text = "SEARCHING..."
-            findAndSelectDriver() 
+            findAndSelectDriver()
         }
     }
-    
-    private fun appendLog(msg: String) { Handler(Looper.getMainLooper()).post { tvLogs.append("$msg\n") } }
-    
+
+    override fun onDestroy() {
+        destroyed = true
+        try { currentDialog?.dismiss() } catch (_: Throwable) {}
+        currentDialog = null
+        answerQueue.offer(CANCEL_TOKEN)
+        super.onDestroy()
+    }
+
+    private fun appendLog(msg: String) {
+        if (msg.isEmpty()) return
+        mainHandler.post {
+            if (!destroyed) {
+                tvLogs.append("$msg\n")
+            }
+        }
+    }
+
     private fun detectDeviceInfo() {
         Thread {
             try {
-                val kProc = ProcessBuilder("su", "-c", "uname -r").redirectErrorStream(true).start()
-                val kOut = kProc.inputStream.bufferedReader().readText().trim(); kProc.waitFor()
-                val aProc = ProcessBuilder("su", "-c", "uname -m").redirectErrorStream(true).start()
-                val aOut = aProc.inputStream.bufferedReader().readText().trim(); aProc.waitFor()
-                fullKernelVersion = kOut
-                val parts = kOut.split("-")[0].split(".")
-                if (parts.size >= 2) { majorKernelVersion = "${parts[0]}.${parts[1]}" } else { majorKernelVersion = kOut }
-                Handler(Looper.getMainLooper()).post {
+                if (!PrivilegedShell.hasRoot() && PrivilegedShell.isShizukuBinderAlive() && !PrivilegedShell.hasShizukuPermission()) {
+                    appendLog("🔐 Shizuku permission maanga ja raha hai...")
+                    PrivilegedShell.requestShizukuPermissionBlocking(25000L)
+                }
+                val mode = PrivilegedShell.currentMode()
+                var kOut = ""
+                var aOut = ""
+                if (mode != PrivilegedShell.Mode.NONE) {
+                    kOut = PrivilegedShell.execAs(mode, "uname -r", 6000L).output.lineSequence().firstOrNull()?.trim().orEmpty()
+                    aOut = PrivilegedShell.execAs(mode, "uname -m", 6000L).output.lineSequence().firstOrNull()?.trim().orEmpty()
+                }
+                if (kOut.isBlank()) kOut = try { System.getProperty("os.version") ?: "" } catch (_: Throwable) { "" }
+                if (aOut.isBlank()) aOut = try { android.os.Build.SUPPORTED_ABIS[0] } catch (_: Throwable) { "" }
+                fullKernelVersion = kOut.ifBlank { "Unknown" }
+                val parts = fullKernelVersion.split("-")[0].split(".")
+                majorKernelVersion = if (parts.size >= 2) "${parts[0]}.${parts[1]}" else fullKernelVersion
+                val modeLabel = when (mode) {
+                    PrivilegedShell.Mode.ROOT -> "Root"
+                    PrivilegedShell.Mode.SHIZUKU -> "Shizuku"
+                    else -> "No privilege"
+                }
+                mainHandler.post {
+                    if (destroyed) return@post
                     tvKernel.text = "Kernel: $fullKernelVersion"
                     tvArch.text = "Arch: $aOut (Match: $majorKernelVersion)"
-                    appendLog("✅ Device Info Detected:")
+                    appendLog("✅ Device Info Detected ($modeLabel):")
                     appendLog("   - Full Kernel: $fullKernelVersion")
                     appendLog("   - Major Match: $majorKernelVersion")
                 }
-            } catch (e: Exception) { Handler(Looper.getMainLooper()).post { tvKernel.text = "Kernel: Error"; appendLog("❌ Failed to read kernel: ${e.message}") } }
+            } catch (e: Exception) {
+                mainHandler.post {
+                    if (!destroyed) {
+                        tvKernel.text = "Kernel: Error"
+                        appendLog("❌ Failed to read kernel: ${e.message}")
+                    }
+                }
+            }
         }.start()
     }
-    
+
     private fun findAndSelectDriver() {
         Thread {
             try {
+                if (destroyed) return@Thread
                 val selectedFolder = spinnerDriver.selectedItem.toString()
                 appendLog("\n[START] Scanning folder: $selectedFolder...")
                 val filesInFolder = assets.list("drivers/$selectedFolder")
-                
-                if (filesInFolder.isNullOrEmpty()) { 
-                    appendLog("❌ ERROR: Folder $selectedFolder is empty or missing."); resetButton(); return@Thread 
+
+                if (filesInFolder.isNullOrEmpty()) {
+                    appendLog("❌ ERROR: Folder $selectedFolder is empty or missing.")
+                    resetButton()
+                    return@Thread
                 }
-                
+
                 val matchingFiles = ArrayList<String>()
-                for (file in filesInFolder) { 
-                    if (file.endsWith(".sh") && (file.startsWith(fullKernelVersion) || file.startsWith(majorKernelVersion))) { matchingFiles.add(file) } 
+                for (file in filesInFolder) {
+                    if (file.endsWith(".sh") && (file.startsWith(fullKernelVersion) || file.startsWith(majorKernelVersion))) {
+                        matchingFiles.add(file)
+                    }
                 }
-                
-                if (matchingFiles.isEmpty()) { 
-                    appendLog("❌ ERROR: No driver found for kernel $majorKernelVersion in $selectedFolder!"); resetButton(); return@Thread 
+
+                if (matchingFiles.isEmpty()) {
+                    appendLog("❌ ERROR: No driver found for kernel $majorKernelVersion in $selectedFolder!")
+                    appendLog("ℹ️ Available: ${filesInFolder.joinToString(", ").take(220)}")
+                    resetButton()
+                    return@Thread
                 }
-                
-                if (matchingFiles.size == 1) {
-                    loadDriverFile(matchingFiles[0], selectedFolder)
-                } else {
-                    Handler(Looper.getMainLooper()).post {
+
+                if (matchingFiles.size == 1 || matchingFiles.size > 1) {
+                    mainHandler.post {
+                        if (destroyed) return@post
                         val dialogView = layoutInflater.inflate(R.layout.dialog_select_driver, null)
                         val container = dialogView.findViewById<LinearLayout>(R.id.driverListContainer)
                         val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancelDialog)
                         val dialog = AlertDialog.Builder(this, R.style.AppTheme).setView(dialogView).setCancelable(false).create()
-                        
+
                         for (file in matchingFiles) {
                             val tv = TextView(this)
-                            tv.text = file; tv.textSize = 16f; tv.setTextColor(Color.WHITE); tv.gravity = Gravity.CENTER; tv.setPadding(20, 20, 20, 20); tv.background = getDrawable(R.drawable.bg_box_dark)
-                            val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); params.setMargins(0, 0, 0, 12); tv.layoutParams = params
-                            tv.setOnClickListener { dialog.dismiss(); btnLoad.text = "LOADING $file..."; loadDriverFile(file, selectedFolder) }
+                            tv.text = file
+                            tv.textSize = 15f
+                            tv.setTextColor(Color.parseColor("#F5F3EE"))
+                            tv.gravity = Gravity.CENTER
+                            tv.setPadding(20, 28, 20, 28)
+                            tv.background = getDrawable(R.drawable.bg_box_dark)
+                            val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                            params.setMargins(0, 0, 0, 12)
+                            tv.layoutParams = params
+                            tv.setOnClickListener {
+                                dialog.dismiss()
+                                btnLoad.text = "LOADING $file..."
+                                loadDriverFile(file, selectedFolder)
+                            }
                             container.addView(tv)
                         }
-                        btnCancel.setOnClickListener { dialog.dismiss(); resetButton() }
+                        btnCancel.setOnClickListener {
+                            dialog.dismiss()
+                            resetButton()
+                        }
                         dialog.show()
                     }
                 }
-            } catch (e: Exception) { appendLog("❌ CRITICAL ERROR: ${e.message}"); resetButton() }
-        }.start()
-    }
-    
-    private fun loadDriverFile(foundFile: String, folder: String) {
-        Thread {
-            try {
-                appendLog("🎯 SELECTED: $foundFile")
-                appendLog("📂 Decrypting to cache...")
-                val cacheFile = File(cacheDir, foundFile)
-                val dec = AssetDecryptor.decryptAssetToBytes(this, "drivers/$folder/$foundFile")
-                cacheFile.writeBytes(dec)
-                
-                appendLog("🚀 Moving to /data/local/tmp/ with root...")
-                val destPath = "/data/local/tmp/$foundFile"
-                
-                val cpCmd = "cp '${cacheFile.absolutePath}' '$destPath' && chmod 777 '$destPath' && (chcon --reference='/data/local/tmp' '$destPath' 2>/dev/null || true)"
-                ProcessBuilder("su", "-c", cpCmd).start().waitFor()
-                cacheFile.delete()
-                
-                appendLog("🔐 Permissions + SELinux context set")
-                appendLog("🚀 Injecting Driver...")
-                
-                // 🚀 MT Manager style execution wrapper (works for special drivers too)
-                val wrapper = File(cacheDir, ".run_${System.currentTimeMillis()}.sh")
-                wrapper.writeText("""
-#!/system/bin/sh
-export PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin
-export LD_LIBRARY_PATH=/system/lib64:/system/lib:/vendor/lib64:/vendor/lib
-export HOME=/data/local/tmp
-cd /data/local/tmp
-/system/bin/sh '$destPath'
-exit ${'$'}?
-                """.trimIndent())
-                ProcessBuilder("su", "-c", "chmod 777 '${wrapper.absolutePath}'").start().waitFor()
-                
-                var output = ""
-                var exitCode = -1
-                var usedMethod = ""
-                
-                val attempts = listOf(
-                    "su -mm" to arrayOf("su", "-mm", "-c", "sh '${wrapper.absolutePath}'"),
-                    "nsenter" to arrayOf("su", "-c", "nsenter --mount=/proc/1/ns/mnt sh '${wrapper.absolutePath}'"),
-                    "su -c" to arrayOf("su", "-c", "sh '${wrapper.absolutePath}'")
-                )
-                for ((name, cmd) in attempts) {
-                    try {
-                        val runProc = ProcessBuilder(*cmd).redirectErrorStream(true).start()
-                        output = runProc.inputStream.bufferedReader().readText().trim()
-                        exitCode = runProc.waitFor()
-                        usedMethod = name
-                        appendLog("📋 Tried $name → exit $exitCode")
-                        if (exitCode == 0) break
-                    } catch (e: Exception) {
-                        appendLog("📋 $name failed: ${e.message}")
-                    }
-                }
-                wrapper.delete()
-                
-                if (exitCode == 0) {
-                    appendLog("✅ SUCCESS: Driver loaded successfully!")
-                    if (output.isNotEmpty()) appendLog("Output:\n$output")
-                    Handler(Looper.getMainLooper()).post { 
-                        Toast.makeText(this@DriverLoaderActivity, "Driver Loaded Successfully!", Toast.LENGTH_LONG).show()
-                        btnLoad.text = "✅ LOADED" 
-                    }
-                } else { 
-                    appendLog("❌ FAILED: exit code $exitCode (method: $usedMethod)")
-                    if (output.isNotEmpty()) appendLog("Output:\n$output")
-                    resetButton() 
-                }
-            } catch (e: Exception) { 
+            } catch (e: Exception) {
                 appendLog("❌ CRITICAL ERROR: ${e.message}")
-                resetButton() 
+                resetButton()
             }
         }.start()
     }
-    
-    private fun resetButton() { Handler(Looper.getMainLooper()).post { btnLoad.isEnabled = true; btnLoad.text = "⚡ LOAD SELECTED DRIVER" } }
+
+    private fun loadDriverFile(foundFile: String, folder: String) {
+        Thread {
+            var destPath = ""
+            var wrapperPath = ""
+            var mode = PrivilegedShell.Mode.NONE
+            try {
+                appendLog("🎯 SELECTED: $foundFile")
+                answerCache.clear()
+                mode = PrivilegedShell.currentMode()
+                if (mode == PrivilegedShell.Mode.NONE && PrivilegedShell.isShizukuBinderAlive() && !PrivilegedShell.hasShizukuPermission()) {
+                    appendLog("🔐 Shizuku permission required...")
+                    PrivilegedShell.requestShizukuPermissionBlocking(25000L)
+                    mode = PrivilegedShell.currentMode()
+                }
+                if (mode == PrivilegedShell.Mode.NONE) {
+                    appendLog("❌ Root ya Shizuku permission required. Root grant karein ya Shizuku start karke permission dein.")
+                    resetButton()
+                    return@Thread
+                }
+
+                appendLog("📂 Decrypting driver...")
+                val dec = AssetDecryptor.decryptAssetToBytes(this, "drivers/$folder/$foundFile")
+                val safeName = foundFile.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                destPath = "/data/local/tmp/$safeName"
+                appendLog("🚀 Preparing driver (${if (mode == PrivilegedShell.Mode.ROOT) "Root" else "Shizuku"})...")
+                PrivilegedShell.execAs(mode, "rm -f ${PrivilegedShell.shellQuote(destPath)} 2>/dev/null; true", 5000L)
+                if (!PrivilegedShell.writeFile(destPath, dec, mode, "777")) {
+                    destPath = "/data/local/tmp/.gucci_${System.currentTimeMillis()}_$safeName"
+                    if (!PrivilegedShell.writeFile(destPath, dec, mode, "777")) {
+                        appendLog("❌ Driver copy failed (permission/SELinux). Shizuku permission check karein.")
+                        resetButton()
+                        return@Thread
+                    }
+                }
+                appendLog("🔐 Permissions + SELinux context set")
+
+                wrapperPath = "/data/local/tmp/.run_${System.currentTimeMillis()}.sh"
+                val qDest = PrivilegedShell.shellQuote(destPath)
+                val wrapper = buildString {
+                    append("#!/system/bin/sh\n")
+                    append("export PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin\n")
+                    append("export LD_LIBRARY_PATH=/system/lib64:/system/lib:/vendor/lib64:/vendor/lib\n")
+                    append("export HOME=/data/local/tmp\n")
+                    append("export TMPDIR=/data/local/tmp\n")
+                    append("cd /data/local/tmp\n")
+                    append("echo __GUCCI_DRIVER_START__\n")
+                    append("/system/bin/sh ").append(qDest).append("\n")
+                    append("exit ${'$'}?\n")
+                }
+                if (!PrivilegedShell.writeFile(wrapperPath, wrapper.toByteArray(Charsets.UTF_8), mode, "755")) {
+                    appendLog("❌ Wrapper script create failed")
+                    cleanupDriverFiles(mode, destPath, wrapperPath)
+                    resetButton()
+                    return@Thread
+                }
+
+                appendLog("🚀 Injecting Driver...")
+                val qWrapper = PrivilegedShell.shellQuote(wrapperPath)
+                val candidates = ArrayList<Pair<String, Array<String>>>()
+                if (mode == PrivilegedShell.Mode.ROOT) {
+                    if (PrivilegedShell.execRootArgs(arrayOf("su", "-mm", "-c", "true"), 5000L).ok) {
+                        candidates.add("su -mm" to arrayOf("su", "-mm", "-c", "/system/bin/sh $qWrapper"))
+                    }
+                    if (PrivilegedShell.execRoot("nsenter --mount=/proc/1/ns/mnt true", 5000L).ok) {
+                        candidates.add("nsenter" to arrayOf("su", "-c", "nsenter --mount=/proc/1/ns/mnt /system/bin/sh $qWrapper"))
+                    }
+                    if (PrivilegedShell.execRoot("true", 5000L).ok) {
+                        candidates.add("su -c" to arrayOf("su", "-c", "/system/bin/sh $qWrapper"))
+                    }
+                } else {
+                    candidates.add("shizuku" to arrayOf("/system/bin/sh", wrapperPath))
+                }
+                if (candidates.isEmpty()) candidates.add("su -c" to arrayOf("su", "-c", "/system/bin/sh $qWrapper"))
+
+                var outcome: RunOutcome? = null
+                for ((name, cmd) in candidates) {
+                    if (destroyed) break
+                    appendLog("📋 Trying $name ...")
+                    val r = runInteractive(mode, name, cmd)
+                    appendLog("📋 $name → exit ${r.exit}")
+                    outcome = r
+                    if (r.cancelled) break
+                    if (r.exit == 0) break
+                    if (r.scriptStarted) break
+                }
+                cleanupDriverFiles(mode, destPath, wrapperPath)
+
+                val o = outcome
+                if (o != null && o.exit == 0 && !o.cancelled) {
+                    appendLog("✅ SUCCESS: Driver loaded successfully! (${o.method})")
+                    val filtered = o.output.trim().lines().takeLast(40).joinToString("\n")
+                    if (filtered.isNotBlank()) appendLog("Output:\n$filtered")
+                    mainHandler.post {
+                        if (!destroyed) {
+                            Toast.makeText(this@DriverLoaderActivity, "Driver Loaded Successfully!", Toast.LENGTH_LONG).show()
+                            btnLoad.text = "✅ LOADED"
+                            btnLoad.isEnabled = true
+                        }
+                    }
+                } else {
+                    val filtered = o?.output?.trim()?.lines()?.takeLast(30)?.joinToString("\n").orEmpty()
+                    if (filtered.isNotBlank()) appendLog("Output:\n$filtered")
+                    if (o?.cancelled == true) appendLog("❌ Cancelled by user")
+                    else appendLog("❌ FAILED: exit code ${o?.exit ?: -1} (method: ${o?.method ?: "none"})")
+                    resetButton()
+                }
+            } catch (e: Exception) {
+                appendLog("❌ CRITICAL ERROR: ${e.message}")
+                try { cleanupDriverFiles(mode, destPath, wrapperPath) } catch (_: Throwable) {}
+                resetButton()
+            }
+        }.start()
+    }
+
+    private fun cleanupDriverFiles(mode: PrivilegedShell.Mode, dest: String, wrapper: String) {
+        try {
+            if (mode == PrivilegedShell.Mode.NONE) return
+            val parts = ArrayList<String>()
+            if (dest.isNotEmpty()) parts.add(PrivilegedShell.shellQuote(dest))
+            if (wrapper.isNotEmpty()) parts.add(PrivilegedShell.shellQuote(wrapper))
+            if (parts.isEmpty()) return
+            PrivilegedShell.execAs(mode, "rm -f ${parts.joinToString(" ")} 2>/dev/null; true", 5000L)
+        } catch (_: Throwable) {}
+    }
+
+    private fun runInteractive(mode: PrivilegedShell.Mode, method: String, cmd: Array<String>): RunOutcome {
+        val proc: Process = try {
+            if (mode == PrivilegedShell.Mode.ROOT) {
+                ProcessBuilder(*cmd).redirectErrorStream(true).start()
+            } else {
+                PrivilegedShell.newShizukuProcess(cmd, null, "/data/local/tmp")
+                    ?: return RunOutcome(-1, "Shizuku process start failed", false, false, method)
+            }
+        } catch (t: Throwable) {
+            return RunOutcome(-1, "spawn failed: ${t.message}", false, false, method)
+        }
+
+        val output = StringBuilder()
+        val outputLock = Object()
+        val lastOutputAt = AtomicLong(System.currentTimeMillis())
+        val promptSince = AtomicLong(0L)
+        val askedPrompt = AtomicBoolean(false)
+        val didRun = AtomicBoolean(false)
+        val scriptStarted = AtomicBoolean(false)
+        val streamsOpen = AtomicInteger(0)
+        val promptBaseLen = AtomicInteger(0)
+        val readers = ArrayList<Thread>()
+
+        fun startReader(stream: java.io.InputStream?) {
+            if (stream == null) return
+            streamsOpen.incrementAndGet()
+            val t = Thread {
+                try {
+                    stream.use { ins ->
+                        val buf = ByteArray(1024)
+                        while (true) {
+                            val n = try { ins.read(buf) } catch (_: Throwable) { -1 }
+                            if (n <= 0) break
+                            val rawText = String(buf, 0, n, Charsets.UTF_8)
+                            if (rawText.contains("__GUCCI_DRIVER_START__")) scriptStarted.set(true)
+                            val text = rawText.replace("__GUCCI_DRIVER_START__\n", "").replace("__GUCCI_DRIVER_START__", "")
+                            synchronized(outputLock) {
+                                output.append(text)
+                                if (output.length > 200000) {
+                                    output.delete(0, output.length - 160000)
+                                    promptBaseLen.set(0)
+                                }
+                            }
+                            if (rawText.isNotBlank()) lastOutputAt.set(System.currentTimeMillis())
+                            if (text.isNotBlank()) {
+                                didRun.set(true)
+                                appendLog(text.trimEnd('\n'))
+                            }
+                        }
+                    }
+                } catch (_: Throwable) {}
+                finally { streamsOpen.decrementAndGet() }
+            }
+            t.isDaemon = true
+            t.start()
+            readers.add(t)
+        }
+
+        fun feed(answer: String) {
+            try {
+                val os = proc.outputStream
+                os.write((answer + "\n").toByteArray(Charsets.UTF_8))
+                os.flush()
+                appendLog(if (answer.isEmpty()) "→ Enter bheja" else "→ Input bheja: $answer")
+                synchronized(outputLock) {
+                    promptBaseLen.set(output.length)
+                    promptSince.set(0L)
+                    askedPrompt.set(false)
+                }
+            } catch (t: Throwable) {
+                appendLog("❌ Input write failed: ${t.message}")
+            }
+        }
+
+        startReader(proc.inputStream)
+        try { startReader(proc.errorStream) } catch (_: Throwable) {}
+
+        val startedAt = System.currentTimeMillis()
+        val hardTimeoutMs = 180000L
+        while (true) {
+            if (destroyed) {
+                try { proc.destroy() } catch (_: Throwable) {}
+                return RunOutcome(-1, synchronized(outputLock) { output.toString() }, didRun.get(), true, method, scriptStarted.get())
+            }
+            if (streamsOpen.get() == 0) break
+            val now = System.currentTimeMillis()
+            if (now - startedAt > hardTimeoutMs) {
+                appendLog("⏱️ Driver timeout (${hardTimeoutMs / 1000}s) — stopping")
+                try { proc.destroy() } catch (_: Throwable) {}
+                return RunOutcome(-2, synchronized(outputLock) { output.toString() }, didRun.get(), false, method, scriptStarted.get())
+            }
+            val idle = now - lastOutputAt.get()
+            if (!askedPrompt.get() && idle >= 900L) {
+                val snap = synchronized(outputLock) { output.toString() }
+                if (snap.length > promptBaseLen.get()) {
+                    val recent = snap.lines().filter { it.isNotBlank() }.takeLast(8).joinToString("\n").takeLast(900)
+                    val key = promptCacheKey(recent)
+                    if (key != null) {
+                        val since = promptSince.get()
+                        if (since == 0L) {
+                            promptSince.set(now)
+                        } else if (now - since >= 600L) {
+                            askedPrompt.set(true)
+                            val cached = answerCache[key]
+                            if (cached != null) {
+                                appendLog("ℹ️ Cached input use: $cached")
+                                feed(cached)
+                            } else {
+                                val answer = askUserInput(recent)
+                                if (answer == null) {
+                                    try { proc.destroy() } catch (_: Throwable) {}
+                                    return RunOutcome(-3, synchronized(outputLock) { output.toString() }, didRun.get(), true, method, scriptStarted.get())
+                                }
+                                answerCache[key] = answer
+                                feed(answer)
+                            }
+                        }
+                    } else {
+                        promptSince.set(0L)
+                    }
+                } else {
+                    promptSince.set(0L)
+                }
+            }
+            try { Thread.sleep(120L) } catch (_: InterruptedException) {}
+        }
+
+        readers.forEach { try { it.join(800L) } catch (_: Throwable) {} }
+        var code = -1
+        val deadline = System.currentTimeMillis() + 2500L
+        while (System.currentTimeMillis() < deadline) {
+            var got = false
+            try {
+                code = proc.exitValue()
+                got = true
+            } catch (_: IllegalThreadStateException) {
+            } catch (_: Throwable) {
+            }
+            if (got) break
+            try { Thread.sleep(50L) } catch (_: InterruptedException) {}
+        }
+        if (code == -1) {
+            try { proc.destroy() } catch (_: Throwable) {}
+        }
+        return RunOutcome(code, synchronized(outputLock) { output.toString() }, didRun.get(), false, method, scriptStarted.get())
+    }
+
+    private fun promptCacheKey(recent: String): String? {
+        if (recent.isBlank()) return null
+        val lower = recent.lowercase()
+        val lines = recent.lines().filter { it.isNotBlank() }.map { it.trim() }
+        if (lines.isEmpty()) return null
+        val lastLine = lines.last()
+        if (lastLine.length > 240) return null
+
+        val numberedInTail = lines.takeLast(5).count { Regex("^\\s*\\[?(\\d{1,2})\\]?\\s*[\\.\\):\\-]?\\s+\\S").containsMatchIn(it) && !it.contains("INFO", true) && !it.contains("error", true) }
+        val hasNumbered = numberedInTail >= 2
+        val hasMode = lower.contains("jailbreak") ||
+            lower.contains("normal mode") ||
+            lower.contains("select mode") ||
+            lower.contains("choose mode") ||
+            lower.contains("mode select") ||
+            lower.contains("select an option") ||
+            lower.contains("choose an option") ||
+            lower.contains("enter your choice") ||
+            lower.contains("enter choice") ||
+            lower.contains("normal or")
+        val hasYN = Regex("(\\[y/n\\]|\\(y/n\\)|yes/no|yes or no|\\[yes/no\\])").containsMatchIn(lower)
+        val hasQuestion = lastLine.endsWith("?")
+        val hasColonPrompt = (lastLine.endsWith(":") || lastLine.endsWith(">")) &&
+            Regex("(enter|input|type|choose|select|option|mode|choice|answer|value|y/n|press)", RegexOption.IGNORE_CASE).containsMatchIn(lastLine)
+        val hasPress = Regex("(press any key|press enter|press a key|press \\[|press y|enter choice|enter option|select one)", RegexOption.IGNORE_CASE).containsMatchIn(recent)
+        if (!(hasMode || hasNumbered || hasYN || hasQuestion || hasColonPrompt || hasPress)) return null
+
+        val norm = lines.takeLast(4).joinToString("|").replace(Regex("\\d+"), "#").take(200)
+        return norm
+    }
+
+    private fun extractOptions(recent: String): List<String> {
+        val out = ArrayList<String>()
+        val seen = HashSet<String>()
+        val rx = Regex("^\\s*\\[?(\\d{1,2})\\]?\\s*[\\.\\):\\-]?\\s+(.+)$")
+        for (raw in recent.lines()) {
+            val line = raw.trim()
+            if (line.isEmpty()) continue
+            val m = rx.find(line) ?: continue
+            val num = m.groupValues[1]
+            val txt = m.groupValues[2].trim().trim('-', '*')
+            if (txt.isNotEmpty() && txt.length <= 90 && !txt.contains("INFO", true) && seen.add(num)) {
+                out.add("$num — $txt")
+            }
+        }
+        return out.takeLast(6)
+    }
+
+    private fun askUserInput(recent: String): String? {
+        answerQueue.clear()
+        val options = extractOptions(recent)
+        val lower = recent.lowercase()
+        val suggestions = ArrayList<String>()
+        suggestions.addAll(options.map { it.substringBefore(" — ").trim() })
+        val hasNormal = lower.contains("normal")
+        val hasJailbreak = lower.contains("jailbreak") || lower.contains(" jailbreak ") || lower.contains("[jb]")
+        val hasYN = lower.contains("[y/n]") || lower.contains("(y/n)") || lower.contains("yes/no") || lower.contains("yes or no")
+
+        mainHandler.post {
+            if (destroyed) {
+                answerQueue.offer(CANCEL_TOKEN)
+                return@post
+            }
+            try {
+                val density = resources.displayMetrics.density
+                val container = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding((20 * density).toInt(), (12 * density).toInt(), (20 * density).toInt(), (4 * density).toInt())
+                }
+                val msg = TextView(this).apply {
+                    text = recent.trim().lines().takeLast(10).joinToString("\n").takeLast(520).ifBlank { "Driver input required" }
+                    textSize = 12f
+                    setTextColor(Color.parseColor("#C9CBD2"))
+                    typeface = Typeface.MONOSPACE
+                    setPadding(0, 0, 0, (10 * density).toInt())
+                }
+                container.addView(msg)
+                val input = EditText(this).apply {
+                    hint = "Answer (e.g. 1, 2, normal, jailbreak, y, n)"
+                    inputType = InputType.TYPE_CLASS_TEXT
+                    setTextColor(Color.parseColor("#F5F3EE"))
+                    setHintTextColor(Color.parseColor("#6A6C74"))
+                    setBackgroundResource(R.drawable.bg_box_dark)
+                    setPadding((12 * density).toInt(), (12 * density).toInt(), (12 * density).toInt(), (12 * density).toInt())
+                }
+                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                lp.topMargin = (8 * density).toInt()
+                container.addView(input, lp)
+
+                val dialog = AlertDialog.Builder(this, R.style.AppTheme)
+                    .setTitle("Driver Input Required")
+                    .setView(container)
+                    .setCancelable(false)
+                    .setPositiveButton("Send", null)
+                    .setNegativeButton("Cancel Driver", null)
+                    .create()
+
+                fun submit(ans: String) {
+                    currentDialog = null
+                    try { dialog.dismiss() } catch (_: Throwable) {}
+                    answerQueue.offer(ans.trim())
+                }
+
+                fun addChoiceButton(label: String, answer: String, primary: Boolean) {
+                    val btn = MaterialButton(this).apply {
+                        text = label
+                        textSize = 12f
+                        isAllCaps = false
+                        gravity = Gravity.CENTER
+                        setTextColor(Color.parseColor(if (primary) "#14110A" else "#E8D3A0"))
+                        backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (primary) "#D6B56B" else "#1B1913"))
+                        setOnClickListener { submit(answer) }
+                    }
+                    val blp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                    blp.topMargin = (6 * density).toInt()
+                    container.addView(btn, blp)
+                }
+
+                for (opt in options) {
+                    val num = opt.substringBefore(" — ").trim()
+                    val label = opt
+                    val primary = suggestions.isNotEmpty() && num == suggestions[0]
+                    addChoiceButton(label, num, primary)
+                }
+                if (options.isEmpty() && hasNormal && hasJailbreak) {
+                    val shortNJ = Regex("(\\bn\\s*/\\s*j\\b|\\bn\\s+for\\s+normal\\b|\\bj\\s+for\\s+jailbreak\\b|press\\s+n\\b|press\\s+j\\b)", RegexOption.IGNORE_CASE).containsMatchIn(lower)
+                    addChoiceButton("Normal Mode", if (shortNJ) "n" else "normal", true)
+                    addChoiceButton("Jailbreak Mode", if (shortNJ) "j" else "jailbreak", false)
+                } else if (options.isEmpty() && hasYN) {
+                    addChoiceButton("Yes (y)", "y", true)
+                    addChoiceButton("No (n)", "n", false)
+                }
+                val hasPress = Regex("(press any key|press enter|press a key|press \\[)", RegexOption.IGNORE_CASE).containsMatchIn(recent)
+                if (hasPress) {
+                    addChoiceButton(if (options.isEmpty() && !hasYN) "Press Enter (continue)" else "Press Enter", "", options.isEmpty() && !hasYN && !(hasNormal && hasJailbreak))
+                }
+
+                dialog.setOnShowListener {
+                    try {
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { submit(input.text.toString()) }
+                        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setOnClickListener {
+                            currentDialog = null
+                            try { dialog.dismiss() } catch (_: Throwable) {}
+                            answerQueue.offer(CANCEL_TOKEN)
+                        }
+                    } catch (_: Throwable) {}
+                }
+                currentDialog = dialog
+                dialog.show()
+            } catch (_: Throwable) {
+                currentDialog = null
+                answerQueue.offer(CANCEL_TOKEN)
+            }
+        }
+
+        val answer = try {
+            answerQueue.poll(150000L, TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) { null }
+        mainHandler.post {
+            try { currentDialog?.dismiss() } catch (_: Throwable) {}
+            currentDialog = null
+        }
+        if (answer == null || answer == CANCEL_TOKEN) return null
+        return answer
+    }
+
+    private fun resetButton() {
+        mainHandler.post {
+            if (!destroyed) {
+                btnLoad.isEnabled = true
+                btnLoad.text = "⚡ LOAD SELECTED DRIVER"
+            }
+        }
+    }
 }
 EOF
 cat > app/src/main/java/com/example/shtile/TerminalActivity.kt << 'EOF'
@@ -5179,23 +6361,37 @@ class TerminalActivity : AppCompatActivity() {
         btnUnfreeze.setOnClickListener { val pkg = pkgInput.text.toString().trim(); if (pkg.isNotEmpty()) { terminalOutput.text = "Unfreezing $pkg...\n"; executeCommand("pm unsuspend $pkg; pm enable $pkg; pm unhide $pkg", modeGroup, terminalOutput) } else { Toast.makeText(this@TerminalActivity, "Enter package name", Toast.LENGTH_SHORT).show() } }
         btnDelete.setOnClickListener { val pkg = pkgInput.text.toString().trim(); if (pkg.isNotEmpty()) { terminalOutput.text = "Deleting $pkg...\n"; executeCommand("pm uninstall --user 0 $pkg", modeGroup, terminalOutput) } else { Toast.makeText(this@TerminalActivity, "Enter package name", Toast.LENGTH_SHORT).show() } }
         btnRunCmd.setOnClickListener { val cmd = terminalInput.text.toString().trim(); if (cmd.isNotEmpty()) { terminalOutput.append("Running: $cmd\n\n"); executeCommand(cmd, modeGroup, terminalOutput); terminalInput.text.clear() } }
+        UiFx.enter(this)
+        UiFx.tap(btnHide, btnUnhide, btnFreeze, btnDeepFreeze, btnUnfreeze, btnDelete, btnRunCmd)
+    }
+    private fun appendTerminal(outputView: TextView, text: String) {
+        Handler(Looper.getMainLooper()).post {
+            outputView.append(text)
+            try { val scrollView = outputView.parent as ScrollView; scrollView.post { scrollView.fullScroll(ScrollView.FOCUS_DOWN) } } catch (_: Exception) {}
+        }
     }
     private fun executeCommand(cmd: String, modeGroup: RadioGroup, outputView: TextView) {
         Thread {
             try {
                 val isRootMode = modeGroup.checkedRadioButtonId == R.id.radioRoot
-                val process: Process? = if (isRootMode) { Runtime.getRuntime().exec("su") } else {
-                    try { val method = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java); method.isAccessible = true; method.invoke(null, arrayOf("sh", "-c", cmd), null, null) as Process } catch (e: Exception) { Handler(Looper.getMainLooper()).post { outputView.append("Shizuku Error: ${e.message}\n") }; return@Thread }
+                val mode = if (isRootMode) PrivilegedShell.Mode.ROOT else PrivilegedShell.Mode.SHIZUKU
+                if (mode == PrivilegedShell.Mode.ROOT && !PrivilegedShell.hasRoot()) {
+                    appendTerminal(outputView, "❌ Root access available nahi hai\n\n"); return@Thread
                 }
-                if (isRootMode && process != null) { val os = DataOutputStream(process.outputStream); os.writeBytes("$cmd\n"); os.writeBytes("exit\n"); os.flush(); os.close() }
-                if (process != null) {
-                    val reader = process.inputStream.bufferedReader(); val output = StringBuilder(); var line: String?
-                    while (reader.readLine().also { line = it } != null) { output.append(line).append("\n") }
-                    val errorReader = process.errorStream.bufferedReader(); while (errorReader.readLine().also { line = it } != null) { output.append(line).append("\n") }
-                    process.waitFor()
-                    Handler(Looper.getMainLooper()).post { if (output.isEmpty()) outputView.append("Done (No output)\n\n") else outputView.append(output.toString() + "\n"); val scrollView = outputView.parent as ScrollView; scrollView.post { scrollView.fullScroll(ScrollView.FOCUS_DOWN) } }
+                if (mode == PrivilegedShell.Mode.SHIZUKU) {
+                    if (!PrivilegedShell.hasShizukuPermission()) {
+                        if (PrivilegedShell.isShizukuBinderAlive()) PrivilegedShell.requestShizukuPermissionBlocking(25000L)
+                        else { appendTerminal(outputView, "❌ Shizuku running nahi hai\n\n"); return@Thread }
+                    }
+                    if (!PrivilegedShell.hasShizukuPermission()) { appendTerminal(outputView, "❌ Shizuku permission required\n\n"); return@Thread }
                 }
-            } catch (e: Exception) { Handler(Looper.getMainLooper()).post { outputView.append("Error: ${e.message}\n\n") } }
+                val res = PrivilegedShell.execAs(mode, cmd, 20000L)
+                val text = buildString {
+                    if (res.output.isNotBlank()) append(res.output).append("\n")
+                    if (res.code != 0) append("exit code: ").append(res.code).append("\n")
+                }
+                appendTerminal(outputView, if (text.isBlank()) "Done (No output)\n\n" else "$text\n")
+            } catch (e: Exception) { appendTerminal(outputView, "Error: ${e.message}\n\n") }
         }.start()
     }
 }
@@ -5231,16 +6427,18 @@ class HideAppsActivity : AppCompatActivity() {
         timerSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, timerOptions); timerSpinner.setSelection(timerValues.indexOf(prefs.getInt("timer_minutes", 0)).coerceAtLeast(0))
         showSystemSwitch.setOnCheckedChangeListener { _, isChecked -> showSystemApps = isChecked; loadApps() }
         loadApps()
+        UiFx.enter(this)
+        UiFx.tap(applyBtn, emergencyBtn)
         tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener { override fun onTabSelected(tab: TabLayout.Tab?) { pageAllApps.visibility = if (tab?.position == 0) View.VISIBLE else View.GONE; pageHiddenApps.visibility = if (tab?.position == 1) View.VISIBLE else View.GONE; applyBtn.visibility = if (tab?.position == 0) View.VISIBLE else View.GONE }; override fun onTabUnselected(tab: TabLayout.Tab?) {}; override fun onTabReselected(tab: TabLayout.Tab?) {} })
         search.addTextChangedListener(object : android.text.TextWatcher { override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}; override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) { adapterAll?.filter(s) }; override fun afterTextChanged(s: android.text.Editable?) {} })
         applyBtn.setOnClickListener { val selectedPkgs = HashSet<String>(); for (item in appList) { if (item.isChecked) selectedPkgs.add(item.pkg) }; val selectedMinutes = timerValues[timerSpinner.selectedItemPosition]; prefs.edit().putStringSet("safe_apps", selectedPkgs).putInt("timer_minutes", selectedMinutes).apply(); Toast.makeText(this@HideAppsActivity, "Saved! Timer: ${timerOptions[timerSpinner.selectedItemPosition]}", Toast.LENGTH_SHORT).show() }
-        emergencyBtn.setOnClickListener { Toast.makeText(this@HideAppsActivity, "Emergency Restoring ALL Apps...", Toast.LENGTH_SHORT).show(); Thread { try { val hidden = prefs.getStringSet("hidden_history", emptySet()) ?: emptySet(); val frozen = prefs.getStringSet("frozen_history", emptySet()) ?: emptySet(); val deepFrozen = prefs.getStringSet("deep_frozen_history", emptySet()) ?: emptySet(); val safe = prefs.getStringSet("safe_apps", emptySet()) ?: emptySet(); val allApps = hidden + frozen + deepFrozen + safe; if (allApps.isEmpty()) return@Thread; val cmd = StringBuilder(); for (pkg in allApps) { cmd.append("pm unhide $pkg; pm enable $pkg; pm unsuspend $pkg; cmd package install-existing --user 0 $pkg; ") }; val p = Runtime.getRuntime().exec("su"); val os = DataOutputStream(p.outputStream); os.writeBytes(cmd.toString() + "\n"); os.writeBytes("exit\n"); os.flush(); os.close(); p.waitFor(); prefs.edit().remove("hidden_history").remove("frozen_history").remove("deep_frozen_history").putBoolean("is_pay_hidden", false).apply(); Handler(Looper.getMainLooper()).post { Toast.makeText(this@HideAppsActivity, "All Apps Restored!", Toast.LENGTH_LONG).show(); loadApps() } } catch (e: Exception) {} }.start() }
+        emergencyBtn.setOnClickListener { Toast.makeText(this@HideAppsActivity, "Emergency Restoring ALL Apps...", Toast.LENGTH_SHORT).show(); Thread { try { val hidden = prefs.getStringSet("hidden_history", emptySet()) ?: emptySet(); val frozen = prefs.getStringSet("frozen_history", emptySet()) ?: emptySet(); val deepFrozen = prefs.getStringSet("deep_frozen_history", emptySet()) ?: emptySet(); val safe = prefs.getStringSet("safe_apps", emptySet()) ?: emptySet(); val allApps = hidden + frozen + deepFrozen + safe; if (allApps.isEmpty()) return@Thread; val cmd = StringBuilder(); for (pkg in allApps) { cmd.append("pm unhide $pkg; pm enable $pkg; pm unsuspend $pkg; cmd package install-existing --user 0 $pkg; ") }; val res = PrivilegedShell.exec(cmd.toString(), 20000L); if (!res.ok) { Handler(Looper.getMainLooper()).post { Toast.makeText(this@HideAppsActivity, "Restore failed: ${res.error.take(80)}", Toast.LENGTH_LONG).show() }; return@Thread }; prefs.edit().remove("hidden_history").remove("frozen_history").remove("deep_frozen_history").putBoolean("is_pay_hidden", false).apply(); Handler(Looper.getMainLooper()).post { Toast.makeText(this@HideAppsActivity, "All Apps Restored!", Toast.LENGTH_LONG).show(); loadApps() } } catch (e: Exception) {} }.start() }
     }
     private fun loadApps() {
         Thread {
             val pm = packageManager; appList.clear(); val safePkgs = prefs.getStringSet("safe_apps", emptySet()) ?: emptySet(); val hiddenHistory = prefs.getStringSet("hidden_history", emptySet()) ?: emptySet(); val frozenHistory = prefs.getStringSet("frozen_history", emptySet()) ?: emptySet(); val deepFrozenHistory = prefs.getStringSet("deep_frozen_history", emptySet()) ?: emptySet()
             val disabledPkgs = HashSet<String>()
-            try { val p = Runtime.getRuntime().exec("su -c pm list packages -d -u"); val reader = p.inputStream.bufferedReader(); var line = reader.readLine(); while (line != null) { disabledPkgs.add(line.replace("package:", "").trim()); line = reader.readLine() } } catch (e: Exception) {}
+            try { val out = PrivilegedShell.exec("pm list packages -d -u", 12000L).output; for (line in out.lines()) { val pl = line.trim(); if (pl.startsWith("package:")) disabledPkgs.add(pl.replace("package:", "").trim()) } } catch (_: Exception) {}
             val apps = pm.getInstalledApplications(PackageManager.GET_META_DATA)
             for (app in apps) { if (app.packageName == packageName) continue; val isSystem = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0; val isHidden = hiddenHistory.contains(app.packageName) || disabledPkgs.contains(app.packageName); val isFrozen = frozenHistory.contains(app.packageName); val isDeepFrozen = deepFrozenHistory.contains(app.packageName); if (showSystemApps || !isSystem || isHidden || isFrozen || isDeepFrozen) { try { val name = pm.getApplicationLabel(app).toString(); val isChecked = safePkgs.contains(app.packageName); val safety = when { criticalApps.contains(app.packageName) -> 2; isSystem -> 1; else -> 0 }; appList.add(AppItem(name, app.packageName, app.loadIcon(pm), isChecked, isHidden, isFrozen, isDeepFrozen, safety)) } catch (e: Exception) {} } }
             val allHistory = hiddenHistory + frozenHistory + deepFrozenHistory
@@ -5262,9 +6460,8 @@ class HideAppsActivity : AppCompatActivity() {
     private fun executeAction(cmd: String, actionType: Int, item: AppItem) {
         Thread {
             try {
-                val p = Runtime.getRuntime().exec("su")
-                val os = DataOutputStream(p.outputStream)
-                os.writeBytes("$cmd\n"); os.writeBytes("exit\n"); os.flush(); os.close(); p.waitFor()
+                val res = PrivilegedShell.exec(cmd, 15000L)
+                if (!res.ok) { Handler(Looper.getMainLooper()).post { Toast.makeText(this@HideAppsActivity, "Failed: ${res.error.take(80)}", Toast.LENGTH_SHORT).show() }; return@Thread }
                 val hidden = prefs.getStringSet("hidden_history", emptySet())?.toMutableSet() ?: mutableSetOf()
                 val frozen = prefs.getStringSet("frozen_history", emptySet())?.toMutableSet() ?: mutableSetOf()
                 val deepFrozen = prefs.getStringSet("deep_frozen_history", emptySet())?.toMutableSet() ?: mutableSetOf()
@@ -5283,9 +6480,9 @@ class HideAppsActivity : AppCompatActivity() {
             if (item.isDeepFrozen) status = " [DEEP FREEZE]" else if (item.isHidden) status = " [HIDDEN]" else if (item.isFrozen) status = " [FROZEN]"
             val textView = v.findViewById<TextView>(R.id.appName)
             textView.text = "${item.name}$status"
-            if (item.isDeepFrozen) textView.setTextColor(Color.parseColor("#9B59B6")) else if (item.isHidden) textView.setTextColor(Color.parseColor("#FF4D4D")) else if (item.isFrozen) textView.setTextColor(Color.parseColor("#F39C12")) else textView.setTextColor(Color.WHITE)
+            if (item.isDeepFrozen) textView.setTextColor(Color.parseColor("#B8954D")) else if (item.isHidden) textView.setTextColor(Color.parseColor("#E7A98F")) else if (item.isFrozen) textView.setTextColor(Color.parseColor("#D6B56B")) else textView.setTextColor(Color.WHITE)
             val dot = v.findViewById<View>(R.id.safetyDot)
-            when (item.safetyLevel) { 2 -> dot.setBackgroundColor(Color.parseColor("#FF4D4D")); 1 -> dot.setBackgroundColor(Color.parseColor("#9B59B6")); else -> dot.setBackgroundColor(Color.parseColor("#00E5A0")) }
+            when (item.safetyLevel) { 2 -> dot.setBackgroundColor(Color.parseColor("#E7A98F")); 1 -> dot.setBackgroundColor(Color.parseColor("#B8954D")); else -> dot.setBackgroundColor(Color.parseColor("#D6B56B")) }
             v.findViewById<TextView>(R.id.appPkg).text = item.pkg
             val iconView = v.findViewById<ImageView>(R.id.appIcon)
             if (item.icon != null) iconView.setImageDrawable(item.icon) else iconView.setImageResource(android.R.drawable.ic_menu_help)
@@ -5464,14 +6661,14 @@ cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="#0A1120"
+    android:background="#0A0B0E"
     android:padding="20dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="🎤 Record Your Voice"
-        android:textColor="#4FC3F7"
+        android:textColor="#C9CBD2"
         android:textSize="18sp"
         android:textStyle="bold"
         android:gravity="center"
@@ -5482,7 +6679,7 @@ cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="00:00"
-        android:textColor="#00E5A0"
+        android:textColor="#D6B56B"
         android:textSize="48sp"
         android:textStyle="bold"
         android:fontFamily="monospace"
@@ -5494,7 +6691,7 @@ cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Tap Start to begin recording"
-        android:textColor="#8B949E"
+        android:textColor="#9A9CA3"
         android:textSize="13sp"
         android:gravity="center"
         android:layout_marginBottom="20dp"/>
@@ -5512,7 +6709,7 @@ cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
             android:layout_height="52dp"
             android:text="🔴 Start"
             android:textColor="#FFFFFF"
-            app:backgroundTint="#EF4444"
+            app:backgroundTint="#E7A98F"
             app:cornerRadius="12dp"
             android:textStyle="bold"
             android:layout_marginEnd="8dp"/>
@@ -5524,7 +6721,7 @@ cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
             android:layout_height="52dp"
             android:text="⏹️ Stop"
             android:textColor="#FFFFFF"
-            app:backgroundTint="#3B82F6"
+            app:backgroundTint="#D6B56B"
             app:cornerRadius="12dp"
             android:textStyle="bold"
             android:enabled="false"/>
@@ -5545,7 +6742,7 @@ cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
             android:layout_height="48dp"
             android:text="▶️ Preview"
             android:textColor="#000000"
-            app:backgroundTint="#00E5A0"
+            app:backgroundTint="#D6B56B"
             app:cornerRadius="12dp"
             android:textSize="11sp"
             android:layout_marginEnd="4dp"/>
@@ -5557,7 +6754,7 @@ cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
             android:layout_height="48dp"
             android:text="💾 Save"
             android:textColor="#FFFFFF"
-            app:backgroundTint="#8B5CF6"
+            app:backgroundTint="#C9A85C"
             app:cornerRadius="12dp"
             android:textStyle="bold"
             android:textSize="11sp"
@@ -5570,7 +6767,7 @@ cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
             android:layout_height="48dp"
             android:text="🗑️"
             android:textColor="#FFFFFF"
-            app:backgroundTint="#EF4444"
+            app:backgroundTint="#E7A98F"
             app:cornerRadius="12dp"/>
     </LinearLayout>
 
@@ -5580,8 +6777,8 @@ cat > app/src/main/res/layout/dialog_record_voice.xml << 'EOF'
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:text="Close"
-        android:textColor="#8B949E"
-        app:strokeColor="#8B949E"
+        android:textColor="#9A9CA3"
+        app:strokeColor="#9A9CA3"
         app:cornerRadius="12dp"/>
 </LinearLayout>
 EOF
@@ -5594,7 +6791,7 @@ cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
     app:cardBackgroundColor="#0B0F17"
     app:cardCornerRadius="12dp"
     app:cardElevation="18dp"
-    app:strokeColor="#1F2633"
+    app:strokeColor="#2A2B32"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -5614,7 +6811,7 @@ cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
                 android:text="🔥 OFFLINE / LOCATION"
-                android:textColor="#00E5A0"
+                android:textColor="#D6B56B"
                 android:textSize="12sp"
                 android:textStyle="bold"/>
             <ImageButton
@@ -5624,7 +6821,7 @@ cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
                 android:padding="2dp"
                 android:background="@drawable/bg_circle_grey"
                 android:src="@drawable/ic_close"
-                app:tint="#FF4D4D"/>
+                app:tint="#E7A98F"/>
         </LinearLayout>
 
         <LinearLayout
@@ -5632,7 +6829,7 @@ cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
             android:layout_height="36dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:background="#151A22"
+            android:background="#121318"
             android:paddingStart="8dp"
             android:paddingEnd="6dp"
             android:layout_marginBottom="8dp">
@@ -5665,7 +6862,7 @@ cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
                 android:text="GUCCI OFFLINE"
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:buttonTint="#D6B56B"/>
 
             <RadioButton
                 android:id="@+id/rbLoc90"
@@ -5674,7 +6871,7 @@ cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
                 android:text="GUCCI LOCATION (90%)"
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:buttonTint="#D6B56B"/>
 
             <RadioButton
                 android:id="@+id/rbLoc90G"
@@ -5683,7 +6880,7 @@ cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
                 android:text="GUCCI LOCATION (90%)+GLOO"
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:buttonTint="#D6B56B"/>
 
             <RadioButton
                 android:id="@+id/rbLoc100"
@@ -5692,7 +6889,7 @@ cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
                 android:text="GUCCI LOCATION (100%)"
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:buttonTint="#D6B56B"/>
 
             <RadioButton
                 android:id="@+id/rbLoc100G"
@@ -5701,7 +6898,7 @@ cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
                 android:text="GUCCI LOCATION (100%)+GLOO"
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:buttonTint="#D6B56B"/>
 
             <RadioButton
                 android:id="@+id/rbGlooOnly"
@@ -5710,7 +6907,7 @@ cat > app/src/main/res/layout/overlay_location_menu.xml << 'EOF'
                 android:text="GUCCI GLOO ONLY"
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
-                android:buttonTint="#00E5A0"/>
+                android:buttonTint="#D6B56B"/>
         </RadioGroup>
 
     </LinearLayout>
@@ -5801,7 +6998,7 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
                 android:scaleX="0.75"
                 android:scaleY="0.75"
                 app:thumbTint="#FFFFFF"
-                app:trackTint="#C84DFF"/>
+                app:trackTint="#B8954D"/>
         </LinearLayout>
 
         <!-- RADIO OPTIONS -->
@@ -5816,7 +7013,7 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
                 android:layout_width="match_parent"
                 android:layout_height="38dp"
                 android:background="@drawable/bg_floater_row"
-                android:buttonTint="#C84DFF"
+                android:buttonTint="#B8954D"
                 android:paddingStart="6dp"
                 android:paddingEnd="6dp"
                 android:layout_marginBottom="5dp"
@@ -5830,7 +7027,7 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
                 android:layout_width="match_parent"
                 android:layout_height="38dp"
                 android:background="@drawable/bg_floater_row"
-                android:buttonTint="#C84DFF"
+                android:buttonTint="#B8954D"
                 android:paddingStart="6dp"
                 android:paddingEnd="6dp"
                 android:layout_marginBottom="5dp"
@@ -5844,7 +7041,7 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
                 android:layout_width="match_parent"
                 android:layout_height="38dp"
                 android:background="@drawable/bg_floater_row"
-                android:buttonTint="#C84DFF"
+                android:buttonTint="#B8954D"
                 android:paddingStart="6dp"
                 android:paddingEnd="6dp"
                 android:layout_marginBottom="5dp"
@@ -5858,7 +7055,7 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
                 android:layout_width="match_parent"
                 android:layout_height="38dp"
                 android:background="@drawable/bg_floater_row"
-                android:buttonTint="#C84DFF"
+                android:buttonTint="#B8954D"
                 android:paddingStart="6dp"
                 android:paddingEnd="6dp"
                 android:layout_marginBottom="5dp"
@@ -5872,7 +7069,7 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
                 android:layout_width="match_parent"
                 android:layout_height="38dp"
                 android:background="@drawable/bg_floater_row"
-                android:buttonTint="#C84DFF"
+                android:buttonTint="#B8954D"
                 android:paddingStart="6dp"
                 android:paddingEnd="6dp"
                 android:layout_marginBottom="5dp"
@@ -5886,7 +7083,7 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
                 android:layout_width="match_parent"
                 android:layout_height="38dp"
                 android:background="@drawable/bg_floater_row"
-                android:buttonTint="#C84DFF"
+                android:buttonTint="#B8954D"
                 android:paddingStart="6dp"
                 android:paddingEnd="6dp"
                 android:layout_marginBottom="5dp"
@@ -5900,7 +7097,7 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
                 android:layout_width="match_parent"
                 android:layout_height="38dp"
                 android:background="@drawable/bg_floater_row"
-                android:buttonTint="#C84DFF"
+                android:buttonTint="#B8954D"
                 android:paddingStart="6dp"
                 android:paddingEnd="6dp"
                 android:text="GUCCI 100% ACTIVATE"
@@ -5921,52 +7118,52 @@ cat > app/src/main/res/layout/overlay_gucci_mods.xml << 'EOF'
 EOF
 cat > app/src/main/res/layout/activity_gucci_voice.xml << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#07090C" android:fillViewport="true">
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#070708" android:fillViewport="true">
 <LinearLayout android:orientation="vertical" android:padding="16dp" android:layout_width="match_parent" android:layout_height="wrap_content">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
         <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/ic_app_icon" android:layout_marginEnd="12dp"/>
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GUCCI VOICES" android:textColor="#4FC3F7" android:textSize="22sp" android:textStyle="bold" android:fontFamily="sans-serif-black" android:fontStyle="italic"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="👑 Gaming Voice Soundboard" android:textColor="#8B949E" android:textSize="12sp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GUCCI VOICES" android:textColor="#C9CBD2" android:textSize="22sp" android:textStyle="bold" android:fontFamily="sans-serif-black" android:fontStyle="italic"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="👑 Gaming Voice Soundboard" android:textColor="#9A9CA3" android:textSize="12sp"/>
         </LinearLayout>
     </LinearLayout>
-    <com.google.android.material.button.MaterialButton android:id="@+id/btnTurnOverlayOn" android:layout_width="match_parent" android:layout_height="55dp" android:text="🎮 Turn overlay on" android:textColor="#000000" app:backgroundTint="#00E5A0" app:cornerRadius="12dp" android:textStyle="bold" android:layout_marginBottom="12dp"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnTurnOverlayOn" android:layout_width="match_parent" android:layout_height="55dp" android:text="🎮 Turn overlay on" android:textColor="#000000" app:backgroundTint="#D6B56B" app:cornerRadius="12dp" android:textStyle="bold" android:layout_marginBottom="12dp"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="12dp">
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnMaxVolume" android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp" android:text="🔊 Max volume (200%)" android:textColor="#FFFFFF" app:backgroundTint="#8B5CF6" app:cornerRadius="12dp" android:layout_marginEnd="8dp"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnStopAll" android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp" android:text="⏹️ Stop all" android:textColor="#FFFFFF" app:backgroundTint="#EF4444" app:cornerRadius="12dp"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnMaxVolume" android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp" android:text="🔊 Max volume (200%)" android:textColor="#FFFFFF" app:backgroundTint="#C9A85C" app:cornerRadius="12dp" android:layout_marginEnd="8dp"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnStopAll" android:layout_width="0dp" android:layout_weight="1" android:layout_height="50dp" android:text="⏹️ Stop all" android:textColor="#FFFFFF" app:backgroundTint="#E7A98F" app:cornerRadius="12dp"/>
     </LinearLayout>
-    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="#0A1120" app:cardCornerRadius="12dp" app:strokeColor="#1F4E79" app:strokeWidth="1dp" android:layout_marginBottom="16dp">
+    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="#0A0B0E" app:cardCornerRadius="12dp" app:strokeColor="#1B1913" app:strokeWidth="1dp" android:layout_marginBottom="16dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                 <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="🔊 Volume Boost" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp"/>
-                <TextView android:id="@+id/tvMainVolume" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="100%" android:textColor="#00E5A0" android:textStyle="bold" android:textSize="13sp"/>
+                <TextView android:id="@+id/tvMainVolume" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="100%" android:textColor="#D6B56B" android:textStyle="bold" android:textSize="13sp"/>
             </LinearLayout>
-            <SeekBar android:id="@+id/sbMainVolume" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="200" android:progress="100" android:progressTint="#00E5A0" android:thumbTint="#00E5A0" android:layout_marginTop="4dp"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="0%  •  100% (Normal)  •  200% (Max Boost)" android:textColor="#8B949E" android:textSize="10sp" android:gravity="center"/>
+            <SeekBar android:id="@+id/sbMainVolume" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="200" android:progress="100" android:progressTint="#D6B56B" android:thumbTint="#D6B56B" android:layout_marginTop="4dp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="0%  •  100% (Normal)  •  200% (Max Boost)" android:textColor="#9A9CA3" android:textSize="10sp" android:gravity="center"/>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
-    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="#0A1120" app:cardCornerRadius="16dp" app:strokeColor="#1F4E79" app:strokeWidth="1dp" android:layout_marginBottom="16dp">
+    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="#0A0B0E" app:cardCornerRadius="16dp" app:strokeColor="#1B1913" app:strokeWidth="1dp" android:layout_marginBottom="16dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🗣️ Text → Voice" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginBottom="12dp"/>
-            <Spinner android:id="@+id/spinnerVoiceSelect" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginBottom="8dp" android:backgroundTint="#00E5A0"/>
-            <EditText android:id="@+id/etVoiceText" android:layout_width="match_parent" android:layout_height="80dp" android:gravity="top|start" android:hint="Type here..." android:textColor="#FFFFFF" android:textColorHint="#8B949E" android:background="#12161F" android:padding="10dp" android:layout_marginBottom="12dp"/>
+            <Spinner android:id="@+id/spinnerVoiceSelect" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginBottom="8dp" android:backgroundTint="#D6B56B"/>
+            <EditText android:id="@+id/etVoiceText" android:layout_width="match_parent" android:layout_height="80dp" android:gravity="top|start" android:hint="Type here..." android:textColor="#FFFFFF" android:textColorHint="#9A9CA3" android:background="#121318" android:padding="10dp" android:layout_marginBottom="12dp"/>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnPlayText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="45dp" android:text="▶️ Play" android:textColor="#000000" app:backgroundTint="#00E5A0" app:cornerRadius="8dp" android:textStyle="bold" android:layout_marginEnd="8dp"/>
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="45dp" android:text="💾 Save to Cards" android:textColor="#FFFFFF" app:backgroundTint="#8B5CF6" app:cornerRadius="8dp" android:textStyle="bold"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnPlayText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="45dp" android:text="▶️ Play" android:textColor="#000000" app:backgroundTint="#D6B56B" app:cornerRadius="8dp" android:textStyle="bold" android:layout_marginEnd="8dp"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="45dp" android:text="💾 Save to Cards" android:textColor="#FFFFFF" app:backgroundTint="#C9A85C" app:cornerRadius="8dp" android:textStyle="bold"/>
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
     <TextView android:id="@+id/tvVoiceCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="🎧 My voices (0)" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
     
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="8dp">
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnAddVoice" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="+ Add" android:textColor="#FFFFFF" app:backgroundTint="#8B5CF6" app:cornerRadius="8dp" android:textSize="12sp" android:layout_marginEnd="4dp"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnExtractVideo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="🎬 Video" android:textColor="#FFFFFF" app:backgroundTint="#3B82F6" app:cornerRadius="8dp" android:textSize="12sp" android:layout_marginEnd="4dp"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnRecordVoice" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="🎤 Record" android:textColor="#FFFFFF" app:backgroundTint="#EF4444" app:cornerRadius="8dp" android:textSize="12sp"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnAddVoice" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="+ Add" android:textColor="#FFFFFF" app:backgroundTint="#C9A85C" app:cornerRadius="8dp" android:textSize="12sp" android:layout_marginEnd="4dp"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnExtractVideo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="🎬 Video" android:textColor="#FFFFFF" app:backgroundTint="#D6B56B" app:cornerRadius="8dp" android:textSize="12sp" android:layout_marginEnd="4dp"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnRecordVoice" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="🎤 Record" android:textColor="#FFFFFF" app:backgroundTint="#E7A98F" app:cornerRadius="8dp" android:textSize="12sp"/>
     </LinearLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="12dp">
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnExportPack" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="⬆️ Export Pack" android:textColor="#000000" app:backgroundTint="#F59E0B" app:cornerRadius="8dp" android:textSize="12sp" android:layout_marginEnd="4dp"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnImportPack" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="⬇️ Import Pack" android:textColor="#FFFFFF" app:backgroundTint="#10B981" app:cornerRadius="8dp" android:textSize="12sp"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnExportPack" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="⬆️ Export Pack" android:textColor="#000000" app:backgroundTint="#D6B56B" app:cornerRadius="8dp" android:textSize="12sp" android:layout_marginEnd="4dp"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnImportPack" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="⬇️ Import Pack" android:textColor="#FFFFFF" app:backgroundTint="#C9A85C" app:cornerRadius="8dp" android:textSize="12sp"/>
     </LinearLayout>
 
     <com.example.shtile.NonScrollGridView
@@ -6009,7 +7206,7 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
                 android:text="👑 GUCCI VOICES"
-                android:textColor="#C84DFF"
+                android:textColor="#B8954D"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:fontFamily="sans-serif-black"/>
@@ -6060,7 +7257,7 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                 android:scaleY="0.75"
                 android:checked="false"
                 app:thumbTint="#FFFFFF"
-                app:trackTint="#C84DFF"/>
+                app:trackTint="#B8954D"/>
         </LinearLayout>
 
         <TextView
@@ -6068,7 +7265,7 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="⚠️ Routing failed. Tap to copy Log."
-            android:textColor="#FF4D4D"
+            android:textColor="#E7A98F"
             android:textSize="9sp"
             android:textStyle="bold"
             android:gravity="center"
@@ -6140,14 +7337,14 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                 android:paddingEnd="4dp"
                 android:layout_marginTop="4dp">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="Vol:" android:textColor="#8B949E" android:textSize="10sp"
+                    android:text="Vol:" android:textColor="#9A9CA3" android:textSize="10sp"
                     android:textStyle="bold" android:layout_marginEnd="4dp"/>
                 <SeekBar android:id="@+id/sbVolume" android:layout_width="0dp" android:layout_weight="1"
                     android:layout_height="wrap_content" android:max="200" android:progress="100"
                     android:minHeight="16dp" android:maxHeight="16dp"
-                    android:progressTint="#C84DFF" android:thumbTint="#C84DFF"/>
+                    android:progressTint="#B8954D" android:thumbTint="#B8954D"/>
                 <TextView android:id="@+id/tvVolume" android:layout_width="35dp" android:layout_height="wrap_content"
-                    android:text="100%" android:textColor="#C84DFF" android:textSize="10sp"
+                    android:text="100%" android:textColor="#B8954D" android:textSize="10sp"
                     android:textStyle="bold" android:gravity="end"/>
             </LinearLayout>
 
@@ -6156,7 +7353,7 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="No sound playing"
-                android:textColor="#C84DFF"
+                android:textColor="#B8954D"
                 android:textSize="11sp"
                 android:textStyle="bold|italic"
                 android:maxLines="1"
@@ -6169,7 +7366,7 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="0:00 / 0:00"
-                android:textColor="#00E5A0"
+                android:textColor="#D6B56B"
                 android:textSize="10sp"
                 android:textStyle="bold"
                 android:gravity="center"
@@ -6182,7 +7379,7 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                 android:layout_height="4dp"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="6dp"
-                android:progressTint="#C84DFF"
+                android:progressTint="#B8954D"
                 android:visibility="invisible"/>
 
             <LinearLayout
@@ -6196,8 +7393,8 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                     android:layout_height="match_parent"
                     android:text="REFRESH"
                     android:textColor="#FFFFFF"
-                    app:backgroundTint="#1B0F2B"
-                    app:strokeColor="#C84DFF"
+                    app:backgroundTint="#121318"
+                    app:strokeColor="#B8954D"
                     app:strokeWidth="1dp"
                     app:cornerRadius="8dp"
                     android:textSize="10sp"
@@ -6211,7 +7408,7 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                     android:layout_height="match_parent"
                     android:text="PAUSE"
                     android:textColor="#000000"
-                    app:backgroundTint="#F59E0B"
+                    app:backgroundTint="#D6B56B"
                     app:cornerRadius="8dp"
                     android:textSize="10sp"
                     android:layout_marginEnd="6dp"
@@ -6223,9 +7420,9 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                     android:layout_weight="1"
                     android:layout_height="match_parent"
                     android:text="STOP"
-                    android:textColor="#FF4D4D"
+                    android:textColor="#E7A98F"
                     app:backgroundTint="#1A0808"
-                    app:strokeColor="#FF4D4D"
+                    app:strokeColor="#E7A98F"
                     app:strokeWidth="1dp"
                     app:cornerRadius="8dp"
                     android:textSize="10sp"
@@ -6253,7 +7450,7 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                 android:layout_height="42dp"
                 android:hint="Type here..."
                 android:textColor="#FFFFFF"
-                android:textColorHint="#8B949E"
+                android:textColorHint="#9A9CA3"
                 android:background="@drawable/bg_floater_row"
                 android:padding="8dp"
                 android:textSize="12sp"
@@ -6269,7 +7466,7 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                     android:layout_height="match_parent"
                     android:text="Play"
                     android:textColor="#000000"
-                    app:backgroundTint="#C84DFF"
+                    app:backgroundTint="#B8954D"
                     app:cornerRadius="8dp"
                     android:textSize="12sp"
                     android:layout_marginEnd="6dp"
@@ -6282,8 +7479,8 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                     android:layout_height="match_parent"
                     android:text="Save"
                     android:textColor="#FFFFFF"
-                    app:backgroundTint="#1B0F2B"
-                    app:strokeColor="#C84DFF"
+                    app:backgroundTint="#121318"
+                    app:strokeColor="#B8954D"
                     app:strokeWidth="1dp"
                     app:cornerRadius="8dp"
                     android:textSize="12sp"
@@ -6303,7 +7500,7 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="⚠️ Headphones recommended."
-                android:textColor="#FF4D4D"
+                android:textColor="#E7A98F"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="6dp"
@@ -6332,7 +7529,7 @@ cat > app/src/main/res/layout/overlay_gucci_voice.xml << 'EOF'
                     android:scaleX="0.75"
                     android:scaleY="0.75"
                     app:thumbTint="#FFFFFF"
-                    app:trackTint="#C84DFF"/>
+                    app:trackTint="#B8954D"/>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
@@ -6815,6 +8012,14 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
             startActivityForResult(intent, IMPORT_PACK_REQ)
         }
+        UiFx.enter(this)
+        UiFx.tap(
+            findViewById(R.id.btnPlayText), findViewById(R.id.btnSaveText),
+            findViewById(R.id.btnAddVoice), findViewById(R.id.btnExtractVideo),
+            findViewById(R.id.btnRecordVoice), findViewById(R.id.btnTurnOverlayOn),
+            findViewById(R.id.btnMaxVolume), findViewById(R.id.btnStopAll),
+            findViewById(R.id.btnExportPack), findViewById(R.id.btnImportPack)
+        )
     }
 
     private fun openRecordDialog() {
@@ -7312,23 +8517,23 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
             if (favorites.contains(file.name)) {
                 tvStar.text = "★"
-                tvStar.setTextColor(Color.parseColor("#FFD700"))
+                tvStar.setTextColor(Color.parseColor("#E7C873"))
             } else {
                 tvStar.text = "☆"
-                tvStar.setTextColor(Color.parseColor("#8B949E"))
+                tvStar.setTextColor(Color.parseColor("#9A9CA3"))
             }
             tvStar.setOnClickListener { toggleFavorite(file) }
 
             val isPlaying = currentPlayingFile?.absolutePath == file.absolutePath
             if (isPlaying) {
                 btnPlay.setImageResource(android.R.drawable.ic_media_pause)
-                card.setCardBackgroundColor(Color.parseColor("#1F4E79"))
-                card.setStrokeColor(Color.parseColor("#00E5A0"))
+                card.setCardBackgroundColor(Color.parseColor("#1B1913"))
+                card.setStrokeColor(Color.parseColor("#D6B56B"))
                 card.setStrokeWidth(4)
             } else {
                 btnPlay.setImageResource(android.R.drawable.ic_media_play)
-                card.setCardBackgroundColor(Color.parseColor("#12161F"))
-                card.setStrokeColor(Color.parseColor("#1F4E79"))
+                card.setCardBackgroundColor(Color.parseColor("#121318"))
+                card.setStrokeColor(Color.parseColor("#2A2B32"))
                 card.setStrokeWidth(1)
             }
 
@@ -7405,6 +8610,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
     private var bubbleView: View? = null
     private var tts: TextToSpeech? = null
     private var isInjectOn = false
+    @Volatile private var playToken = 0
     private var isLiveOn = false
     private var audioRecord: AudioRecord? = null
     private var liveOutput: DualAudioOutput? = null
@@ -7505,14 +8711,20 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
             swInject?.setOnCheckedChangeListener(null)
             swInject?.isChecked = isInjectOn
 
+            var suppressInjectToggle = false
             swInject?.setOnCheckedChangeListener { _, on ->
+                if (suppressInjectToggle) return@setOnCheckedChangeListener
                 isInjectOn = on
                 if (on) {
                     AudioRouter.enable(this) { ok, msg ->
                         Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
                         if (!ok) {
+                            suppressInjectToggle = true
                             swInject.isChecked = false
+                            suppressInjectToggle = false
                             isInjectOn = false
+                        } else if (!isInjectOn) {
+                            AudioRouter.disable(this)
                         }
                     }
                 } else {
@@ -7576,9 +8788,14 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
                 pageCards?.visibility = View.GONE; pageType?.visibility = View.GONE; pageLive?.visibility = View.GONE
                 tabCards?.setBackgroundColor(0x00000000); tabType?.setBackgroundColor(0x00000000); tabLive?.setBackgroundColor(0x00000000)
             }
-            tabCards?.setOnClickListener { reset(); pageCards?.visibility = View.VISIBLE; tabCards?.setBackgroundResource(R.drawable.bg_box_dark) }
-            tabType?.setOnClickListener { reset(); pageType?.visibility = View.VISIBLE; tabType?.setBackgroundResource(R.drawable.bg_box_dark) }
-            tabLive?.setOnClickListener { reset(); pageLive?.visibility = View.VISIBLE; tabLive?.setBackgroundResource(R.drawable.bg_box_dark) }
+            fun showPage(page: View?) {
+                page?.visibility = View.VISIBLE
+                if (page != null) { page.alpha = 0f; page.animate().alpha(1f).setDuration(170L).start() }
+            }
+            tabCards?.setOnClickListener { reset(); showPage(pageCards); tabCards?.setBackgroundResource(R.drawable.bg_box_dark) }
+            tabType?.setOnClickListener { reset(); showPage(pageType); tabType?.setBackgroundResource(R.drawable.bg_box_dark) }
+            tabLive?.setOnClickListener { reset(); showPage(pageLive); tabLive?.setBackgroundResource(R.drawable.bg_box_dark) }
+            UiFx.tap(tabCards, tabType, tabLive)
 
             val spinner = overlayView?.findViewById<Spinner>(R.id.spinnerVoiceSelectFloater)
             spinner?.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, EdgeTtsHelper.displayLabels())
@@ -7648,6 +8865,12 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
                 stopPlayback(); stopLiveMic(); swLive?.isChecked = false
                 Toast.makeText(this, "Stopped", Toast.LENGTH_SHORT).show()
             }
+            UiFx.tap(
+                pauseBtn, overlayView?.findViewById(R.id.btnOverlayStop),
+                overlayView?.findViewById(R.id.btnOverlaySend), overlayView?.findViewById(R.id.btnOverlaySave),
+                overlayView?.findViewById(R.id.btnOverlayRefresh), overlayView?.findViewById(R.id.btnClose),
+                overlayView?.findViewById(R.id.btnMinimize)
+            )
         } catch (e: Exception) {
             Toast.makeText(this, "Overlay Load Error: ${e.message}", Toast.LENGTH_LONG).show(); stopSelf()
         }
@@ -7700,7 +8923,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
         } catch (_: Exception) {}
     }
 
-    private fun stopAudioRouting() { AudioRouter.disable(this) }
+    private fun stopAudioRouting() { isInjectOn = false; AudioRouter.disable(this) }
 
     private fun playVoice(file: File) {
         // 🚀 Long songs allowed up to 100MB (was 30MB)
@@ -7715,6 +8938,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
         stopProgressBar()
         cancelMediaPlayer()
         resetPauseButton()
+        val token = ++playToken
         currentPlayingName = file.nameWithoutExtension
         Handler(Looper.getMainLooper()).post { tvNowPlaying?.text = "▶ $currentPlayingName" }
 
@@ -7750,7 +8974,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
                 if (audio == null) {
                     Handler(Looper.getMainLooper()).post {
                         Toast.makeText(this, "Decode failed", Toast.LENGTH_SHORT).show()
-                        if (gridAdapter?.playingFilePath == thisFile.absolutePath) stopPlayback()
+                        if (token == playToken && gridAdapter?.playingFilePath == thisFile.absolutePath) stopPlayback()
                     }
                     return@Thread
                 }
@@ -7761,6 +8985,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
                 try { cachedPcm.writeBytes(buf.array()) } catch (_: Exception) {}
             }
 
+            if (token != playToken) return@Thread
             val durationMs = ((boosted.size.toLong() * 1000) / sr).toInt()
 
             if (isInjectOn) {
@@ -7777,7 +9002,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
 
                 Handler(Looper.getMainLooper()).post {
                     try {
-                        if (gridAdapter?.playingFilePath != thisFile.absolutePath) return@post
+                        if (token != playToken || gridAdapter?.playingFilePath != thisFile.absolutePath) return@post
                         AudioRouter.injectAudio(this, boosted)
                         currentPlayingDuration = durationMs
                         currentPlaybackStartTime = System.currentTimeMillis()
@@ -7794,7 +9019,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
                     VoiceProcessor.saveWav(boostFile, boosted, sr)
                 }
                 Handler(Looper.getMainLooper()).post {
-                    if (gridAdapter?.playingFilePath == thisFile.absolutePath) {
+                    if (token == playToken && gridAdapter?.playingFilePath == thisFile.absolutePath) {
                         playDirect(boostFile, thisFile)
                     }
                 }
@@ -8035,7 +9260,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
             override fun onDone(utteranceId: String?) {
                 if (utteranceId == id) {
                     Handler(Looper.getMainLooper()).post {
-                        if (isLiveVoiceActive) playVoice(tempFile)
+                        if (isLiveVoiceActive && tempFile.exists()) playVoice(tempFile) else try { tempFile.delete() } catch (_: Exception) {}
                     }
                 }
             }
@@ -8057,7 +9282,8 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
             speechRecognizer = null
         }
 
-        liveThread?.join(500); liveThread = null
+        val lt = liveThread; liveThread = null
+        if (lt != null && lt !== Thread.currentThread()) { Thread { try { lt.join(500) } catch (_: Exception) {} }.start() }
         try { audioRecord?.stop(); audioRecord?.release() } catch (_: Exception) {}
         audioRecord = null
         try { liveOutput?.stop() } catch (_: Exception) {}
@@ -8096,9 +9322,21 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
         })
     }
 
+    private fun cleanupTempAudio() {
+        try { File(cacheDir, "temp_overlay.wav").delete() } catch (_: Exception) {}
+        try { File(cacheDir, "temp_play.wav").delete() } catch (_: Exception) {}
+        try {
+            cacheDir.listFiles()?.forEach { f ->
+                if (f.name.startsWith("live_tts_") && f.name.endsWith(".wav")) { try { f.delete() } catch (_: Exception) {} }
+            }
+        } catch (_: Exception) {}
+    }
+
     private fun stopPlayback() {
+        playToken++
         cancelMediaPlayer()
         try { AudioRouter.stopAudio(this) } catch (_: Exception) {}
+        cleanupTempAudio()
         stopProgressBar()
         resetPauseButton()
 
@@ -8116,7 +9354,9 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
     override fun onDestroy() {
         super.onDestroy()
         try { prefs.unregisterOnSharedPreferenceChangeListener(volumePrefListener) } catch (_: Exception) {}
-        stopPlayback(); stopLiveMic(); tts?.shutdown()
+        stopPlayback(); stopLiveMic()
+        try { if (isInjectOn) AudioRouter.disable(this) } catch (_: Exception) {}
+        tts?.shutdown()
         overlayView?.let { runCatching { windowManager.removeView(it) } }
         bubbleView?.let { runCatching { windowManager.removeView(it) } }
     }
@@ -8175,8 +9415,8 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
 
             val isPlaying = f.absolutePath == playingFilePath
             if (isPlaying) {
-                card.setCardBackgroundColor(Color.parseColor("#1F4E79"))
-                card.setStrokeColor(Color.parseColor("#00E5A0"))
+                card.setCardBackgroundColor(Color.parseColor("#1B1913"))
+                card.setStrokeColor(Color.parseColor("#D6B56B"))
                 card.setStrokeWidth(4); card.cardElevation = 12f
                 pbProgress?.visibility = View.VISIBLE; tvTime?.visibility = View.VISIBLE
 
@@ -8196,8 +9436,8 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
                     tvTime?.text = String.format("%d:%02d / %d:%02d", curr / 60, curr % 60, total / 60, total % 60)
                 }
             } else {
-                card.setCardBackgroundColor(Color.parseColor("#12161F"))
-                card.setStrokeColor(Color.parseColor("#1F4E79"))
+                card.setCardBackgroundColor(Color.parseColor("#121318"))
+                card.setStrokeColor(Color.parseColor("#2A2B32"))
                 card.setStrokeWidth(2); card.cardElevation = 2f
                 pbProgress?.visibility = View.GONE; tvTime?.visibility = View.GONE
             }
@@ -8205,12 +9445,12 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
             val playBtn = v.findViewById<ImageView>(R.id.btnPlayMini)
             if (isPlaying) playBtn.setImageResource(android.R.drawable.ic_media_pause)
             else playBtn.setImageResource(android.R.drawable.ic_media_play)
-            playBtn.setColorFilter(Color.parseColor("#00E5A0"))
+            playBtn.setColorFilter(Color.parseColor("#D6B56B"))
             playBtn.setOnClickListener { onPlay(f) }
             val star = v.findViewById<TextView>(R.id.tvStarMini)
             star?.apply {
-                if (favorites.contains(f.name)) { text = "★"; setTextColor(Color.parseColor("#FFD700")) }
-                else { text = "☆"; setTextColor(Color.parseColor("#8B949E")) }
+                if (favorites.contains(f.name)) { text = "★"; setTextColor(Color.parseColor("#E7C873")) }
+                else { text = "☆"; setTextColor(Color.parseColor("#9A9CA3")) }
                 setOnClickListener { toggleFavorite(f) }
             }
             return v
@@ -8490,12 +9730,12 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
         btnCtrl.setOnClickListener {
             ctrlMod = !ctrlMod
-            btnCtrl.setBackgroundColor(if (ctrlMod) Color.parseColor("#00E5A0") else Color.parseColor("#151A22"))
+            btnCtrl.setBackgroundColor(if (ctrlMod) Color.parseColor("#D6B56B") else Color.parseColor("#121318"))
             btnCtrl.setTextColor(if (ctrlMod) Color.BLACK else Color.WHITE)
         }
         btnAlt.setOnClickListener {
             altMod = !altMod
-            btnAlt.setBackgroundColor(if (altMod) Color.parseColor("#00E5A0") else Color.parseColor("#151A22"))
+            btnAlt.setBackgroundColor(if (altMod) Color.parseColor("#D6B56B") else Color.parseColor("#121318"))
             btnAlt.setTextColor(if (altMod) Color.BLACK else Color.WHITE)
         }
 
@@ -9368,7 +10608,7 @@ cat > app/src/main/res/drawable/bg_cyber_screen.xml << 'EOF'
     </item>
     <item android:left="-30dp" android:right="-30dp" android:top="180dp" android:bottom="-100dp">
         <shape android:shape="rectangle">
-            <gradient android:startColor="#2200E5A0" android:endColor="#00000000" android:angle="270"/>
+            <gradient android:startColor="#22D6B56B" android:endColor="#00000000" android:angle="270"/>
         </shape>
     </item>
 </layer-list>
@@ -9379,7 +10619,7 @@ cat > app/src/main/res/drawable/bg_license_card.xml << 'EOF'
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <gradient android:startColor="#00E5A0" android:endColor="#00C8FF" android:angle="0"/>
+            <gradient android:startColor="#D6B56B" android:endColor="#E2C67F" android:angle="0"/>
             <corners android:radius="18dp"/>
         </shape>
     </item>
@@ -9397,13 +10637,13 @@ cat > app/src/main/res/drawable/bg_neon_input.xml << 'EOF'
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#00E5A0"/>
+            <solid android:color="#D6B56B"/>
             <corners android:radius="14dp"/>
         </shape>
     </item>
     <item android:left="1dp" android:right="1dp" android:top="1dp" android:bottom="1dp">
         <shape android:shape="rectangle">
-            <solid android:color="#0A1017"/>
+            <solid android:color="#0A0B0E"/>
             <corners android:radius="13dp"/>
         </shape>
     </item>
@@ -9449,7 +10689,7 @@ cat > app/src/main/res/drawable/bg_btn_neon_cyan.xml << 'EOF'
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <gradient android:startColor="#00D4FF" android:endColor="#0088CC" android:angle="0"/>
+            <gradient android:startColor="#E2C67F" android:endColor="#C9A85C" android:angle="0"/>
             <corners android:radius="16dp"/>
         </shape>
     </item>
@@ -9466,7 +10706,7 @@ cat > app/src/main/res/drawable/bg_btn_neon_purple.xml << 'EOF'
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <gradient android:startColor="#A855F7" android:endColor="#6D28D9" android:angle="0"/>
+            <gradient android:startColor="#D6B56B" android:endColor="#B8954D" android:angle="0"/>
             <corners android:radius="16dp"/>
         </shape>
     </item>
@@ -9483,7 +10723,7 @@ cat > app/src/main/res/drawable/bg_btn_cyber_outline.xml << 'EOF'
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#00E5A0"/>
+            <solid android:color="#D6B56B"/>
             <corners android:radius="14dp"/>
         </shape>
     </item>
@@ -9501,7 +10741,7 @@ cat > app/src/main/res/drawable/bg_pill_expiry.xml << 'EOF'
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#00E5A0"/>
+            <solid android:color="#D6B56B"/>
             <corners android:radius="22dp"/>
         </shape>
     </item>
@@ -9518,7 +10758,7 @@ cat > app/src/main/res/drawable/bg_pill_contact.xml << 'EOF'
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#3A4A5E"/>
+            <solid android:color="#3B3323"/>
             <corners android:radius="22dp"/>
         </shape>
     </item>
@@ -9537,7 +10777,7 @@ cat > app/src/main/res/drawable/ic_gg_crown_logo.xml << 'EOF'
     android:width="120dp" android:height="120dp"
     android:viewportWidth="120" android:viewportHeight="120">
     <!-- Crown with shimmer -->
-    <path android:fillColor="#FFD700"
+    <path android:fillColor="#E7C873"
         android:pathData="M30,26 L44,38 L60,18 L76,38 L90,26 L84,46 L36,46 Z"/>
     <path android:fillColor="#FFF3A0"
         android:pathData="M60,18 L64,28 L60,32 L56,28 Z"/>
@@ -9585,13 +10825,13 @@ cat > app/src/main/res/drawable/bg_floater_panel.xml << 'EOF'
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#9B26FF"/>
+            <solid android:color="#B8954D"/>
             <corners android:radius="16dp"/>
         </shape>
     </item>
     <item android:left="1.5dp" android:right="1.5dp" android:top="1.5dp" android:bottom="1.5dp">
         <shape android:shape="rectangle">
-            <gradient android:startColor="#0A0612" android:endColor="#12081E" android:angle="270"/>
+            <gradient android:startColor="#0A0B0E" android:endColor="#0E0F13" android:angle="270"/>
             <corners android:radius="14dp"/>
         </shape>
     </item>
@@ -9600,24 +10840,24 @@ EOF
 
 cat > app/src/main/res/drawable/bg_floater_row.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#140B21"/>
+    <solid android:color="#0E0F13"/>
     <corners android:radius="8dp"/>
-    <stroke android:width="1dp" android:color="#3A1D5C"/>
+    <stroke android:width="1dp" android:color="#3B3323"/>
 </shape>
 EOF
 
 cat > app/src/main/res/drawable/bg_status_ready.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#081C14"/>
+    <solid android:color="#0F100E"/>
     <corners android:radius="10dp"/>
-    <stroke android:width="1dp" android:color="#00E5A0"/>
+    <stroke android:width="1dp" android:color="#D6B56B"/>
 </shape>
 EOF
 
 cat > app/src/main/res/drawable/bg_circle_purple.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="#1B0F2B"/>
-    <stroke android:width="1dp" android:color="#6C2BB8"/>
+    <solid android:color="#121318"/>
+    <stroke android:width="1dp" android:color="#8A6A2E"/>
 </shape>
 EOF
 
@@ -9625,7 +10865,7 @@ cat > app/src/main/res/drawable/ic_floater_crown.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF"
+    <path android:fillColor="#B8954D"
         android:pathData="M3,17L5,7L9.5,11L12,5L14.5,11L19,7L21,17H3ZM4,19H20V21H4V19ZM10.5,12H13.5V15H10.5V12Z"/>
 </vector>
 EOF
@@ -9634,7 +10874,7 @@ cat > app/src/main/res/drawable/ic_floater_detector.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF"
+    <path android:fillColor="#B8954D"
         android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm0,18c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zm0,-13c-2.76,0 -5,2.24 -5,5s2.24,5 5,5 5,-2.24 5,-5 -2.24,-5 -5,-5zm0,8c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3zm-1,-3h2v6h-2zM11,5h2v6h-2zM5,11h14v2H5z"/>
 </vector>
 EOF
@@ -9643,7 +10883,7 @@ cat > app/src/main/res/drawable/ic_floater_hs.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF"
+    <path android:fillColor="#B8954D"
         android:pathData="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4zm2,12h-4v-3H8v-2h2V6h2v2h2v2h-2v3z"/>
 </vector>
 EOF
@@ -9652,7 +10892,7 @@ cat > app/src/main/res/drawable/ic_floater_drag.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF"
+    <path android:fillColor="#B8954D"
         android:pathData="M12,2L8,6h3v5H6V8l-4,4 4,4v-3h5v5H8l4,4 4,-4h-3v-5h5v3l4,-4 -4,-4v3h-5V6h3l-4,-4z"/>
 </vector>
 EOF
@@ -9661,7 +10901,7 @@ cat > app/src/main/res/drawable/ic_floater_body.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF"
+    <path android:fillColor="#B8954D"
         android:pathData="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zm0,2c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z"/>
 </vector>
 EOF
@@ -9670,7 +10910,7 @@ cat > app/src/main/res/drawable/ic_floater_magic.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF"
+    <path android:fillColor="#B8954D"
         android:pathData="M7.5,5.6L10,7 8.6,4.5 10,2 7.5,3.4 5,2l1.4,2.5L5,7l2.5,-1.4zM19.5,15.4L17,14l1.4,2.5L17,19l2.5,-1.4L22,19l-1.4,-2.5L22,14l-2.5,1.4zM22,2l-2.5,1.4L17,2l1.4,2.5L17,7l2.5,-1.4L22,7l-1.4,-2.5L22,2zM14.37,7.29c-0.39,-0.39 -1.02,-0.39 -1.41,0L1.29,18.96c-0.39,0.39 -0.39,1.02 0,1.41l2.34,2.34c0.39,0.39 1.02,0.39 1.41,0L16.66,11.04c0.39,-0.39 0.39,-1.02 0,-1.41l-2.29,-2.34z"/>
 </vector>
 EOF
@@ -9679,7 +10919,7 @@ cat > app/src/main/res/drawable/ic_floater_location.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF"
+    <path android:fillColor="#B8954D"
         android:pathData="M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7zm0,9.5c-1.38,0 -2.5,-1.12 -2.5,-2.5s1.12,-2.5 2.5,-2.5 2.5,1.12 2.5,2.5 -1.12,2.5 -2.5,2.5z"/>
 </vector>
 EOF
@@ -9688,7 +10928,7 @@ cat > app/src/main/res/drawable/ic_floater_footer.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="20dp" android:height="20dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF"
+    <path android:fillColor="#B8954D"
         android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm0,4l2,4 4,1 -3,3 0.5,4 -3.5,-2 -3.5,2 0.5,-4 -3,-3 4,-1 2,-4z"/>
 </vector>
 EOF
@@ -9705,12 +10945,12 @@ cat > app/src/main/res/drawable/bg_cyber_screen.xml << 'EOF'
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <gradient android:startColor="#05070A" android:centerColor="#0A1017" android:endColor="#040608" android:angle="270"/>
+            <gradient android:startColor="#05070A" android:centerColor="#0A0B0E" android:endColor="#040608" android:angle="270"/>
         </shape>
     </item>
     <item android:top="0dp" android:bottom="0dp">
         <shape android:shape="rectangle">
-            <gradient android:startColor="#2200E5A0" android:endColor="#00000000" android:angle="270"/>
+            <gradient android:startColor="#22D6B56B" android:endColor="#00000000" android:angle="270"/>
         </shape>
     </item>
 </layer-list>
@@ -9721,7 +10961,7 @@ cat > app/src/main/res/drawable/bg_card_neon_green.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#091218"/>
     <corners android:radius="16dp"/>
-    <stroke android:width="1.5dp" android:color="#00E5A0"/>
+    <stroke android:width="1.5dp" android:color="#D6B56B"/>
 </shape>
 EOF
 
@@ -9729,7 +10969,7 @@ cat > app/src/main/res/drawable/bg_card_neon_cyan.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#08101A"/>
     <corners android:radius="16dp"/>
-    <stroke android:width="1.5dp" android:color="#00D4FF"/>
+    <stroke android:width="1.5dp" android:color="#E2C67F"/>
 </shape>
 EOF
 
@@ -9737,7 +10977,7 @@ cat > app/src/main/res/drawable/bg_card_neon_purple.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#0B0714"/>
     <corners android:radius="16dp"/>
-    <stroke android:width="1.5dp" android:color="#C84DFF"/>
+    <stroke android:width="1.5dp" android:color="#B8954D"/>
 </shape>
 EOF
 
@@ -9745,7 +10985,7 @@ cat > app/src/main/res/drawable/bg_card_neon_gold.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#141006"/>
     <corners android:radius="16dp"/>
-    <stroke android:width="1.5dp" android:color="#FFD700"/>
+    <stroke android:width="1.5dp" android:color="#E7C873"/>
 </shape>
 EOF
 
@@ -9762,7 +11002,7 @@ cat > app/src/main/res/drawable/bg_btn_outline_green.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#0A1411"/>
     <corners android:radius="14dp"/>
-    <stroke android:width="1.5dp" android:color="#00E5A0"/>
+    <stroke android:width="1.5dp" android:color="#D6B56B"/>
 </shape>
 EOF
 
@@ -9770,7 +11010,7 @@ cat > app/src/main/res/drawable/bg_btn_outline_gold.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#141006"/>
     <corners android:radius="14dp"/>
-    <stroke android:width="1.5dp" android:color="#FFB800"/>
+    <stroke android:width="1.5dp" android:color="#E7C873"/>
 </shape>
 EOF
 
@@ -9778,7 +11018,7 @@ cat > app/src/main/res/drawable/bg_btn_outline_cyan.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#061118"/>
     <corners android:radius="14dp"/>
-    <stroke android:width="1.5dp" android:color="#00C8FF"/>
+    <stroke android:width="1.5dp" android:color="#E2C67F"/>
 </shape>
 EOF
 
@@ -9786,13 +11026,13 @@ cat > app/src/main/res/drawable/bg_btn_outline_purple.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#0C0714"/>
     <corners android:radius="14dp"/>
-    <stroke android:width="1.5dp" android:color="#A855F7"/>
+    <stroke android:width="1.5dp" android:color="#D6B56B"/>
 </shape>
 EOF
 
 cat > app/src/main/res/drawable/bg_btn_pill_cyan.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:startColor="#00D4FF" android:endColor="#0088CC" android:angle="0"/>
+    <gradient android:startColor="#E2C67F" android:endColor="#C9A85C" android:angle="0"/>
     <corners android:radius="26dp"/>
     <stroke android:width="1dp" android:color="#80FFFF"/>
 </shape>
@@ -9812,7 +11052,7 @@ cat > app/src/main/res/drawable/bg_pill_expiry.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#0A1412"/>
     <corners android:radius="20dp"/>
-    <stroke android:width="1dp" android:color="#00E5A0"/>
+    <stroke android:width="1dp" android:color="#D6B56B"/>
 </shape>
 EOF
 
@@ -9820,7 +11060,7 @@ cat > app/src/main/res/drawable/bg_pill_contact.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#0D131A"/>
     <corners android:radius="22dp"/>
-    <stroke android:width="1dp" android:color="#3A4A5E"/>
+    <stroke android:width="1dp" android:color="#3B3323"/>
 </shape>
 EOF
 
@@ -9829,13 +11069,13 @@ cat > app/src/main/res/drawable/bg_floater_panel.xml << 'EOF'
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#9B26FF"/>
+            <solid android:color="#B8954D"/>
             <corners android:radius="16dp"/>
         </shape>
     </item>
     <item android:left="1.5dp" android:right="1.5dp" android:top="1.5dp" android:bottom="1.5dp">
         <shape android:shape="rectangle">
-            <gradient android:startColor="#0A0612" android:endColor="#12081E" android:angle="270"/>
+            <gradient android:startColor="#0A0B0E" android:endColor="#0E0F13" android:angle="270"/>
             <corners android:radius="14dp"/>
         </shape>
     </item>
@@ -9844,24 +11084,24 @@ EOF
 
 cat > app/src/main/res/drawable/bg_floater_row.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#140B21"/>
+    <solid android:color="#0E0F13"/>
     <corners android:radius="8dp"/>
-    <stroke android:width="1dp" android:color="#3A1D5C"/>
+    <stroke android:width="1dp" android:color="#3B3323"/>
 </shape>
 EOF
 
 cat > app/src/main/res/drawable/bg_status_ready.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#081C14"/>
+    <solid android:color="#0F100E"/>
     <corners android:radius="10dp"/>
-    <stroke android:width="1dp" android:color="#00E5A0"/>
+    <stroke android:width="1dp" android:color="#D6B56B"/>
 </shape>
 EOF
 
 cat > app/src/main/res/drawable/bg_circle_purple.xml << 'EOF'
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="#1B0F2B"/>
-    <stroke android:width="1dp" android:color="#6C2BB8"/>
+    <solid android:color="#121318"/>
+    <stroke android:width="1dp" android:color="#8A6A2E"/>
 </shape>
 EOF
 
@@ -9871,84 +11111,814 @@ cat > app/src/main/res/drawable/ic_gg_crown_logo.xml << 'EOF'
     android:width="120dp" android:height="120dp"
     android:viewportWidth="100" android:viewportHeight="100">
     <!-- Crown -->
-    <path android:fillColor="#FFD700" android:pathData="M25,22 L38,34 L50,16 L62,34 L75,22 L70,40 L30,40 Z"/>
+    <path android:fillColor="#E7C873" android:pathData="M25,22 L38,34 L50,16 L62,34 L75,22 L70,40 L30,40 Z"/>
     <!-- Left G -->
-    <path android:strokeColor="#E0E6ED" android:strokeWidth="6" android:fillColor="#00000000" android:strokeLineCap="round"
+    <path android:strokeColor="#F5F3EE" android:strokeWidth="6" android:fillColor="#00000000" android:strokeLineCap="round"
         android:pathData="M46,46 A18,18 0 1,0 46,78 L46,64 L34,64"/>
     <!-- Right G -->
-    <path android:strokeColor="#E0E6ED" android:strokeWidth="6" android:fillColor="#00000000" android:strokeLineCap="round"
+    <path android:strokeColor="#F5F3EE" android:strokeWidth="6" android:fillColor="#00000000" android:strokeLineCap="round"
         android:pathData="M80,46 A18,18 0 1,0 80,78 L80,64 L68,64"/>
 </vector>
 EOF
 
 cat > app/src/main/res/drawable/ic_floater_crown.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF" android:pathData="M3,17L5,7L9.5,11L12,5L14.5,11L19,7L21,17H3ZM4,19H20V21H4V19Z"/>
+    <path android:fillColor="#B8954D" android:pathData="M3,17L5,7L9.5,11L12,5L14.5,11L19,7L21,17H3ZM4,19H20V21H4V19Z"/>
 </vector>
 EOF
 
 cat > app/src/main/res/drawable/ic_floater_detector.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF" android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm0,18c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zm0,-13c-2.76,0 -5,2.24 -5,5s2.24,5 5,5 5,-2.24 5,-5 -2.24,-5 -5,-5zm0,8c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3z"/>
+    <path android:fillColor="#B8954D" android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm0,18c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zm0,-13c-2.76,0 -5,2.24 -5,5s2.24,5 5,5 5,-2.24 5,-5 -2.24,-5 -5,-5zm0,8c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3z"/>
 </vector>
 EOF
 
 cat > app/src/main/res/drawable/ic_floater_hs.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF" android:pathData="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4zm2,12h-4v-3H8v-2h2V6h2v2h2v2h-2v3z"/>
+    <path android:fillColor="#B8954D" android:pathData="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4zm2,12h-4v-3H8v-2h2V6h2v2h2v2h-2v3z"/>
 </vector>
 EOF
 
 cat > app/src/main/res/drawable/ic_floater_drag.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF" android:pathData="M12,2L8,6h3v5H6V8l-4,4 4,4v-3h5v5H8l4,4 4,-4h-3v-5h5v3l4,-4 -4,-4v3h-5V6h3l-4,-4z"/>
+    <path android:fillColor="#B8954D" android:pathData="M12,2L8,6h3v5H6V8l-4,4 4,4v-3h5v5H8l4,4 4,-4h-3v-5h5v3l4,-4 -4,-4v3h-5V6h3l-4,-4z"/>
 </vector>
 EOF
 
 cat > app/src/main/res/drawable/ic_floater_body.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF" android:pathData="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zm0,2c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z"/>
+    <path android:fillColor="#B8954D" android:pathData="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zm0,2c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z"/>
 </vector>
 EOF
 
 cat > app/src/main/res/drawable/ic_floater_magic.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF" android:pathData="M7.5,5.6L10,7 8.6,4.5 10,2 7.5,3.4 5,2l1.4,2.5L5,7l2.5,-1.4zM19.5,15.4L17,14l1.4,2.5L17,19l2.5,-1.4L22,19l-1.4,-2.5L22,14l-2.5,1.4zM22,2l-2.5,1.4L17,2l1.4,2.5L17,7l2.5,-1.4L22,7l-1.4,-2.5L22,2zM14.37,7.29c-0.39,-0.39 -1.02,-0.39 -1.41,0L1.29,18.96c-0.39,0.39 -0.39,1.02 0,1.41l2.34,2.34c0.39,0.39 1.02,0.39 1.41,0L16.66,11.04c0.39,-0.39 0.39,-1.02 0,-1.41l-2.29,-2.34z"/>
+    <path android:fillColor="#B8954D" android:pathData="M7.5,5.6L10,7 8.6,4.5 10,2 7.5,3.4 5,2l1.4,2.5L5,7l2.5,-1.4zM19.5,15.4L17,14l1.4,2.5L17,19l2.5,-1.4L22,19l-1.4,-2.5L22,14l-2.5,1.4zM22,2l-2.5,1.4L17,2l1.4,2.5L17,7l2.5,-1.4L22,7l-1.4,-2.5L22,2zM14.37,7.29c-0.39,-0.39 -1.02,-0.39 -1.41,0L1.29,18.96c-0.39,0.39 -0.39,1.02 0,1.41l2.34,2.34c0.39,0.39 1.02,0.39 1.41,0L16.66,11.04c0.39,-0.39 0.39,-1.02 0,-1.41l-2.29,-2.34z"/>
 </vector>
 EOF
 
 cat > app/src/main/res/drawable/ic_floater_location.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF" android:pathData="M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7zm0,9.5c-1.38,0 -2.5,-1.12 -2.5,-2.5s1.12,-2.5 2.5,-2.5 2.5,1.12 2.5,2.5 -1.12,2.5 -2.5,2.5z"/>
+    <path android:fillColor="#B8954D" android:pathData="M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7zm0,9.5c-1.38,0 -2.5,-1.12 -2.5,-2.5s1.12,-2.5 2.5,-2.5 2.5,1.12 2.5,2.5 -1.12,2.5 -2.5,2.5z"/>
 </vector>
 EOF
 
 cat > app/src/main/res/drawable/ic_floater_footer.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="20dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#C84DFF" android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm0,4l2,4 4,1 -3,3 0.5,4 -3.5,-2 -3.5,2 0.5,-4 -3,-3 4,-1 2,-4z"/>
+    <path android:fillColor="#B8954D" android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm0,4l2,4 4,1 -3,3 0.5,4 -3.5,-2 -3.5,2 0.5,-4 -3,-3 4,-1 2,-4z"/>
 </vector>
 EOF
 
 # Extra icons for dashboard
 cat > app/src/main/res/drawable/ic_rocket.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#00E5A0" android:pathData="M12,2c-2,3 -3,6.5 -3,10l-2,2v3l3,-1c1,2 2,4 2,4s1,-2 2,-4l3,1v-3l-2,-2c0,-3.5 -1,-7 -3,-10zm0,8c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2z"/>
+    <path android:fillColor="#D6B56B" android:pathData="M12,2c-2,3 -3,6.5 -3,10l-2,2v3l3,-1c1,2 2,4 2,4s1,-2 2,-4l3,1v-3l-2,-2c0,-3.5 -1,-7 -3,-10zm0,8c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2z"/>
 </vector>
 EOF
 
 cat > app/src/main/res/drawable/ic_lightning.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#00D4FF" android:pathData="M7,2v11h3v9l7,-12h-4l4,-8z"/>
+    <path android:fillColor="#E2C67F" android:pathData="M7,2v11h3v9l7,-12h-4l4,-8z"/>
 </vector>
 EOF
 
 cat > app/src/main/res/drawable/ic_chart.xml << 'EOF'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#A855F7" android:pathData="M5,9.2h3V19H5zM10.6,5h2.8v14h-2.8zM16.2,13H19v6h-2.8z"/>
+    <path android:fillColor="#D6B56B" android:pathData="M5,9.2h3V19H5zM10.6,5h2.8v14h-2.8zM16.2,13H19v6h-2.8z"/>
 </vector>
 EOF
 
 echo "✅ Premium Neon drawables created!"
+
+# ==========================================
+# 💎 V3 PREMIUM UI OVERRIDES (OBSIDIAN + CHAMPAGNE GOLD)
+# ==========================================
+cat > app/src/main/res/values/styles.xml << 'EOF'
+<resources>
+    <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/bg_main</item>
+        <item name="android:statusBarColor">#050506</item>
+        <item name="android:navigationBarColor">#050506</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="colorPrimary">@color/accent_green</item>
+        <item name="colorOnPrimary">#100E0A</item>
+        <item name="colorSecondary">@color/accent_green</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+    </style>
+</resources>
+EOF
+
+cat > app/src/main/res/values/colors.xml << 'EOF'
+<resources>
+    <color name="bg_main">#070708</color>
+    <color name="accent_green">#D6B56B</color>
+    <color name="accent_red">#E7A98F</color>
+    <color name="text_primary">#F5F3EE</color>
+    <color name="text_secondary">#9A9CA3</color>
+    <color name="card_bg">#121318</color>
+    <color name="card_stroke">#2A2B32</color>
+    <color name="switch_track">#33FFFFFF</color>
+</resources>
+EOF
+
+cat > app/src/main/res/drawable/bg_cyber_screen.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#09090B" android:centerColor="#070708" android:endColor="#040405" android:angle="270"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.5" android:centerY="0.08"
+                android:gradientRadius="420dp" android:startColor="#2AD6B56B" android:endColor="#00000000"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_license_card.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#6A5731" android:endColor="#2A261D" android:angle="0"/>
+            <corners android:radius="24dp"/>
+        </shape>
+    </item>
+    <item android:left="1dp" android:right="1dp" android:top="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#17171C" android:endColor="#0B0C0F" android:angle="270"/>
+            <corners android:radius="23dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_neon_input.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#34312A"/>
+            <corners android:radius="15dp"/>
+        </shape>
+    </item>
+    <item android:left="1dp" android:right="1dp" android:top="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#101116" android:endColor="#0A0B0E" android:angle="270"/>
+            <corners android:radius="14dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_box_dark.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#111217"/>
+    <corners android:radius="14dp"/>
+    <stroke android:width="1dp" android:color="#2B2D34"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_circle_grey.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#1A1B21"/>
+    <stroke android:width="1dp" android:color="#30323A"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_pill_expiry.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#4A3F2A"/>
+            <corners android:radius="22dp"/>
+        </shape>
+    </item>
+    <item android:left="1dp" android:right="1dp" android:top="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#12110F"/>
+            <corners android:radius="21dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_pill_contact.xml << 'EOF'
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#30323A"/>
+            <corners android:radius="22dp"/>
+        </shape>
+    </item>
+    <item android:left="1dp" android:right="1dp" android:top="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#101116"/>
+            <corners android:radius="21dp"/>
+        </shape>
+    </item>
+</layer-list>
+EOF
+
+cat > app/src/main/res/drawable/bg_bottom_dock.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#15161B" android:endColor="#0D0E12" android:angle="270"/>
+    <corners android:radius="24dp"/>
+    <stroke android:width="1dp" android:color="#292B33"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/bg_icon_circle.xml << 'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#1B1C22"/>
+    <stroke android:width="1dp" android:color="#343640"/>
+</shape>
+EOF
+
+cat > app/src/main/res/drawable/ic_gg_crown_logo.xml << 'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <!-- Crown -->
+    <path android:fillColor="#D6B56B"
+        android:pathData="M37,47 L31,27 L45,37 L60,21 L75,37 L89,27 L83,47 Z"/>
+    <path android:fillColor="#F3E3B5"
+        android:pathData="M60,21 L65,31 L60,36 L55,31 Z"/>
+    <path android:fillColor="#B8954D"
+        android:pathData="M38,50 H82 V55 H38 Z"/>
+    <!-- Interlocking GG monogram -->
+    <path android:strokeColor="#F0DFB2" android:strokeWidth="6.5"
+        android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M51,67 A16,16 0 1,0 51,91 L51,80 L39,80"/>
+    <path android:strokeColor="#C7A45A" android:strokeWidth="6.5"
+        android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M79,67 A16,16 0 1,0 79,91 L79,80 L67,80"/>
+</vector>
+EOF
+
+cat > app/src/main/res/layout/activity_main.xml << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_cyber_screen"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp"
+        android:gravity="center_horizontal">
+
+        <!-- Brand mark -->
+        <ImageView
+            android:layout_width="70dp"
+            android:layout_height="70dp"
+            android:src="@drawable/ic_gg_crown_logo"
+            android:contentDescription="Gucci logo"/>
+
+        <TextView
+            android:id="@+id/titleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="GUCCI"
+            android:textColor="#F7F1E3"
+            android:textSize="31sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-black"
+            android:letterSpacing="0.18"/>
+
+        <TextView
+            android:id="@+id/subtitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:text="PREMIUM CONTROL PANEL"
+            android:textColor="#B9A16B"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.22"/>
+
+        <!-- Expiry pill -->
+        <TextView
+            android:id="@+id/licenseTimerText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_pill_expiry"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="License: Loading..."
+            android:textColor="#E2C67F"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.04"/>
+
+        <!-- License card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_license_card"
+            android:padding="16dp"
+            android:layout_marginBottom="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="10dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="LICENSE KEY"
+                    android:textColor="#C9AC6C"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.16"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SECURE"
+                    android:textColor="#5D5F67"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.14"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_neon_input"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
+
+                <EditText
+                    android:id="@+id/keyInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:hint="Enter your license key"
+                    android:textColor="#F5F3EE"
+                    android:textColorHint="#5C5E66"
+                    android:background="#00000000"
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:singleLine="true"
+                    android:inputType="textNoSuggestions"
+                    android:imeOptions="actionDone"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="12dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/coreTerminalBtn"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="46dp"
+                    android:text="Core Terminal"
+                    android:textColor="#E8D3A0"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06"
+                    app:backgroundTint="#1B1913"
+                    app:strokeColor="#4A3F2A"
+                    app:strokeWidth="1dp"
+                    app:cornerRadius="14dp"
+                    android:layout_marginEnd="8dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/saveKeyBtn"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="46dp"
+                    android:text="Save Config"
+                    android:textColor="#D9DBE1"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06"
+                    app:backgroundTint="#18191E"
+                    app:strokeColor="#2F313A"
+                    app:strokeWidth="1dp"
+                    app:cornerRadius="14dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Tools label -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="TOOLS"
+            android:textColor="#6A6C74"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.22"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="8dp"/>
+
+        <!-- Primary action -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/loadFilesBtn"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginBottom="9dp"
+            android:text="LOAD INX"
+            android:textColor="#14110A"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.12"
+            app:backgroundTint="#D6B56B"
+            app:rippleColor="#33000000"
+            app:cornerRadius="17dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"/>
+
+        <!-- Secondary actions -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/launchFloaterBtn"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="8dp"
+            android:text="Launch Floater"
+            android:textColor="#ECECEF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.07"
+            app:backgroundTint="#131419"
+            app:strokeColor="#292B33"
+            app:strokeWidth="1dp"
+            app:cornerRadius="16dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/launchGucciModsBtn"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="8dp"
+            android:text="Gucci Mods"
+            android:textColor="#E7C873"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.07"
+            app:backgroundTint="#16130D"
+            app:strokeColor="#493C23"
+            app:strokeWidth="1dp"
+            app:cornerRadius="16dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/loadDriverBtn"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="8dp"
+            android:text="Kernel Driver Loader"
+            android:textColor="#D9DBE1"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.07"
+            app:backgroundTint="#131419"
+            app:strokeColor="#292B33"
+            app:strokeWidth="1dp"
+            app:cornerRadius="16dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/clearReportBtn"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="14dp"
+            android:text="Clear Reports"
+            android:textColor="#C9CBD2"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.07"
+            app:backgroundTint="#131419"
+            app:strokeColor="#292B33"
+            app:strokeWidth="1dp"
+            app:cornerRadius="16dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"/>
+
+        <!-- Support pill -->
+        <TextView
+            android:id="@+id/contactAdminText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_pill_contact"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:paddingTop="9dp"
+            android:paddingBottom="9dp"
+            android:text="Contact Admin for Help"
+            android:textColor="#A8AAB2"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.04"/>
+
+        <!-- Bottom dock -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:background="@drawable/bg_bottom_dock"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+                <ImageButton
+                    android:id="@+id/hideAppsIcon"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:padding="12dp"
+                    android:background="@drawable/bg_icon_circle"
+                    android:src="@drawable/ic_hide"
+                    app:tint="#D6B56B"
+                    android:contentDescription="Hide Apps"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Hide Apps"
+                    android:textColor="#8E9098"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.04"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+                <ImageButton
+                    android:id="@+id/terminalIcon"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:padding="12dp"
+                    android:background="@drawable/bg_icon_circle"
+                    android:src="@drawable/ic_terminal"
+                    app:tint="#D9DBE1"
+                    android:contentDescription="Terminal"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Terminal"
+                    android:textColor="#8E9098"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.04"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+                <ImageButton
+                    android:id="@+id/voiceIcon"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:padding="12dp"
+                    android:background="@drawable/bg_icon_circle"
+                    android:src="@drawable/ic_voice"
+                    app:tint="#D9DBE1"
+                    android:contentDescription="Voice"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Voice"
+                    android:textColor="#8E9098"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.04"/>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
+EOF
+
+cat > app/src/main/res/layout/activity_login.xml << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/bg_cyber_screen"
+    android:gravity="center"
+    android:padding="24dp">
+
+    <ImageView
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:src="@drawable/ic_gg_crown_logo"
+        android:contentDescription="Gucci logo"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="GUCCI"
+        android:textColor="#F7F1E3"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-black"
+        android:letterSpacing="0.2"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="PREMIUM PANEL"
+        android:textColor="#B9A16B"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.24"/>
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        app:cardBackgroundColor="#111217"
+        app:cardCornerRadius="24dp"
+        app:strokeColor="#3B3323"
+        app:strokeWidth="1dp"
+        app:cardElevation="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:text="LICENSE KEY"
+                android:textColor="#C9AC6C"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.16"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_neon_input"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
+
+                <EditText
+                    android:id="@+id/keyInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:hint="Enter your license key"
+                    android:textColor="#F5F3EE"
+                    android:textColorHint="#5C5E66"
+                    android:background="#00000000"
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:inputType="textNoSuggestions"
+                    android:singleLine="true"/>
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/loginBtn"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:text="LOGIN"
+                android:textColor="#14110A"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12"
+                app:backgroundTint="#D6B56B"
+                app:rippleColor="#33000000"
+                app:cornerRadius="16dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"/>
+
+            <TextView
+                android:id="@+id/deviceIdText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="14dp"
+                android:text="Device ID: Loading..."
+                android:textColor="#777982"
+                android:textSize="10sp"
+                android:letterSpacing="0.04"/>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="34dp"
+        android:text="POWERED BY GUCCI"
+        android:textColor="#4E5058"
+        android:textSize="9sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.24"/>
+</LinearLayout>
+EOF
+
+# ==========================================================
+# 💎 V4 UI TRANSITIONS (LIGHTWEIGHT FADE + SLIDE, ZERO LOOP)
+# ==========================================================
+mkdir -p app/src/main/res/anim
+cat > app/src/main/res/anim/gucci_open_enter.xml << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/decelerate_cubic">
+    <alpha android:fromAlpha="0.0" android:toAlpha="1.0" android:duration="200" />
+    <translate android:fromXDelta="5%p" android:toXDelta="0" android:duration="220" />
+</set>
+EOF
+
+cat > app/src/main/res/anim/gucci_open_exit.xml << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fromAlpha="1.0" android:toAlpha="0.82" android:duration="170"
+    android:interpolator="@android:interpolator/decelerate_quad" />
+EOF
+
+cat > app/src/main/res/anim/gucci_close_enter.xml << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fromAlpha="0.82" android:toAlpha="1.0" android:duration="170"
+    android:interpolator="@android:interpolator/decelerate_quad" />
+EOF
+
+cat > app/src/main/res/anim/gucci_close_exit.xml << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/decelerate_cubic">
+    <alpha android:fromAlpha="1.0" android:toAlpha="0.0" android:duration="170" />
+    <translate android:fromXDelta="0" android:toXDelta="5%p" android:duration="180" />
+</set>
+EOF
+
+cat > app/src/main/res/values/styles.xml << 'EOF'
+<resources>
+    <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/bg_main</item>
+        <item name="android:statusBarColor">#050506</item>
+        <item name="android:navigationBarColor">#050506</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowAnimationStyle">@style/GucciWindowAnim</item>
+        <item name="colorPrimary">@color/accent_green</item>
+        <item name="colorOnPrimary">#100E0A</item>
+        <item name="colorSecondary">@color/accent_green</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+    </style>
+    <style name="GucciWindowAnim" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/gucci_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/gucci_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/gucci_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/gucci_close_exit</item>
+    </style>
+</resources>
+EOF
 
 gradle assembleRelease
 
