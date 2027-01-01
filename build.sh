@@ -2038,7 +2038,7 @@ cat > app/src/main/res/layout/activity_core_terminal.xml << 'EOF'
             android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
             android:text="💾 SAVE CONFIG" android:textColor="#000000"
             app:backgroundTint="#00E5A0" app:cornerRadius="12dp"
-            android:textStyle="bold" android:enabled="false" android:layout_marginEnd="8dp"/>
+            android:textStyle="bold" android:layout_marginEnd="8dp"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTerminalStop"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
@@ -3732,10 +3732,60 @@ import android.content.Intent
 import android.os.*
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
+import com.termux.terminal.TerminalSession
+import com.termux.terminal.TerminalSessionClient
+import org.json.JSONArray
 import java.io.File
 import java.util.UUID
 
-class RunnerService : Service() {
+class RunnerService : Service(), TerminalSessionClient {
+
+    private val main = Handler(Looper.getMainLooper())
+    @Volatile private var activeSession: TerminalSession? = null
+    @Volatile private var activeRunId: String = ""
+    @Volatile private var activeLabel: String = "Boost"
+    @Volatile private var activeRandDir: String = ""
+    private val scheduled = ArrayList<Runnable>()
+
+    private data class RunnerStep(val delayMs: Long, val text: String, val raw: Boolean)
+
+    private fun toast(msg: String, long: Boolean = false) {
+        main.post {
+            Toast.makeText(applicationContext, msg, if (long) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Real root check: actually execute `su -c id` and verify uid=0. Works with Magisk/KernelSU/APatch/su. */
+    private fun checkRoot(): Boolean {
+        return try {
+            val p = ProcessBuilder("su", "-c", "id").redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().readText()
+            val code = p.waitFor()
+            code == 0 && out.contains("uid=0")
+        } catch (_: Throwable) { false }
+    }
+
+    private fun schedule(delayMs: Long, block: () -> Unit) {
+        val r = Runnable {
+            try { block() } catch (_: Throwable) {}
+        }
+        scheduled.add(r)
+        main.postDelayed(r, delayMs.coerceAtLeast(0L))
+    }
+
+    private fun clearScheduled() {
+        for (r in scheduled) main.removeCallbacks(r)
+        scheduled.clear()
+    }
+
+    private fun cleanupDir(dir: String) {
+        if (dir.isEmpty()) return
+        Thread {
+            try {
+                ProcessBuilder("su", "-c", "rm -rf '$dir'").redirectErrorStream(true).start().waitFor()
+            } catch (_: Throwable) {}
+        }.start()
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -3748,26 +3798,35 @@ class RunnerService : Service() {
             startForeground(1, NotificationCompat.Builder(this, "c")
                 .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
                 .build())
-        } catch (e: Exception) {}
+        } catch (_: Exception) {}
 
         val a = intent?.action
+        val runId = UUID.randomUUID().toString()
+        activeRunId = runId
+
         Thread {
             try {
                 val p = getSharedPreferences("GucciPrefs", MODE_PRIVATE)
                 val isBrutal = (a == "BRUTAL")
                 val toggleKey = if (isBrutal) "brutal" else "core"
+                val label = if (isBrutal) "Turbo" else "Boost"
+                activeLabel = label
 
-                // 🚀 Dynamic config
+                // Dynamic config
                 val cfg = ToggleConfigManager.getToggle(this, toggleKey)
                 if (!cfg.optBoolean("enabled", true)) {
-                    Handler(Looper.getMainLooper()).post {
-                        Toast.makeText(applicationContext, "❌ ${if (isBrutal) "Turbo" else "Boost"} disabled by Admin", Toast.LENGTH_LONG).show()
-                    }
-                    stopSelf(); return@Thread
+                    toast("❌ $label disabled by Admin", true)
+                    stopForeground(true); stopSelf(); return@Thread
                 }
                 val source = cfg.optString("source", if (isBrutal) "Gucci_brutal" else "Gucci_core")
                 val execName = cfg.optString("exec_name", if (isBrutal) "sys_brutal" else "sys_core")
                 val version = cfg.optInt("version", 0)
+
+                // Check root FIRST with a real command instead of guessing from output text.
+                if (!checkRoot()) {
+                    toast("❌ Root required for Boost/Turbo (su not granted)", true)
+                    stopForeground(true); stopSelf(); return@Thread
+                }
 
                 val decBytes = RemoteAssetHelper.getBytes(this, source, version)
                     ?: throw Exception("Download failed: $source")
@@ -3782,85 +3841,156 @@ class RunnerService : Service() {
                 val effectiveKey = if (k.isNotEmpty()) k else fallbackLic
 
                 if (!isBrutal && effectiveKey.isEmpty()) {
-                    Handler(Looper.getMainLooper()).post {
-                        Toast.makeText(applicationContext, "Save Game Key or Login first!", Toast.LENGTH_LONG).show()
-                    }
-                    stopSelf(); return@Thread
+                    toast("Save Game Key or Login first!", true)
+                    try { tempFile.delete() } catch (_: Throwable) {}
+                    stopForeground(true); stopSelf(); return@Thread
+                }
+
+                // Copy binary as root and verify it exists + is executable.
+                val prepCmd = "mkdir -p '$randDir' && cp '${tempFile.absolutePath}' '$destPath' && chmod 777 '$destPath' && rm -f '${tempFile.absolutePath}' && test -x '$destPath' && echo GUCCI_PREP_OK"
+                val prep = ProcessBuilder("su", "-c", prepCmd).redirectErrorStream(true).start()
+                val prepOut = prep.inputStream.bufferedReader().readText()
+                val prepCode = prep.waitFor()
+                if (prepCode != 0 || !prepOut.contains("GUCCI_PREP_OK")) {
+                    try { tempFile.delete() } catch (_: Throwable) {}
+                    cleanupDir(randDir)
+                    throw Exception("Prepare failed (${prepCode}): ${prepOut.trim().take(120)}")
                 }
 
                 val savedCfg = p.getString("terminal_config_json", "")
                 val autoLicOn = p.getBoolean("terminal_auto_license", true)
+                val brutalOption = p.getString("brutal_option", "7") ?: "7"
 
-                val inputCmd: String = if (isBrutal) {
-                    "(echo 2; sleep 5; echo ${p.getString("brutal_option", "7")}; sleep 2)"
-                } else if (!savedCfg.isNullOrEmpty()) {
-                    try {
-                        val arr = org.json.JSONArray(savedCfg)
-                        val sb = StringBuilder("(")
-                        if (autoLicOn) {
-                            val escapedKey = effectiveKey.replace("'", "'\\''")
-                            sb.append("sleep 4; printf '%s\\n' '$escapedKey'; sleep 2; ")
-                        }
-                        for (i in 0 until arr.length()) {
-                            val o = arr.getJSONObject(i)
-                            val ms = o.getLong("delay_ms").coerceIn(300L, 60000L)
-                            val sec = (ms / 1000).coerceAtLeast(1L)
-                            val inp = o.getString("input")
-                            val isArrow = o.optBoolean("is_arrow", false)
-                            val isEnter = o.optBoolean("is_enter", false)
-
-                            if (isArrow) {
-                                val escaped = inp.replace("\u001b", "\\033")
-                                sb.append("sleep $sec; printf '$escaped'; ")
-                            } else if (isEnter) {
-                                sb.append("sleep $sec; printf '\\n'; ")
-                            } else {
-                                val escaped = inp.replace("'", "'\\''")
-                                sb.append("sleep $sec; printf '%s\\n' '$escaped'; ")
+                // Build input schedule for the PTY (same timings as old script pipeline, no `script` binary needed).
+                val steps = ArrayList<RunnerStep>()
+                if (isBrutal) {
+                    steps.add(RunnerStep(300L, "2", true))
+                    steps.add(RunnerStep(5000L, brutalOption, true))
+                } else {
+                    if (autoLicOn && effectiveKey.isNotEmpty()) {
+                        steps.add(RunnerStep(4000L, effectiveKey, true))
+                    }
+                    if (!savedCfg.isNullOrEmpty()) {
+                        try {
+                            val arr = JSONArray(savedCfg)
+                            for (i in 0 until arr.length()) {
+                                val o = arr.getJSONObject(i)
+                                val ms = o.getLong("delay_ms").coerceIn(300L, 60000L)
+                                val inp = o.optString("input", "")
+                                val isArrow = o.optBoolean("is_arrow", false)
+                                val isEnter = o.optBoolean("is_enter", false)
+                                if (isArrow) steps.add(RunnerStep(ms, inp, true))
+                                else if (isEnter) steps.add(RunnerStep(ms, "\n", true))
+                                else steps.add(RunnerStep(ms, inp + "\n", true))
+                            }
+                        } catch (_: Exception) {
+                            if (effectiveKey.isNotEmpty()) {
+                                steps.add(RunnerStep(4000L, effectiveKey, true))
                             }
                         }
-                        sb.append("sleep 2)")
-                        sb.toString()
-                    } catch (_: Exception) {
-                        "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
+                    } else if (effectiveKey.isNotEmpty()) {
+                        // No saved config: preserve old fallback (always auto-send key after 4s).
+                        steps.add(RunnerStep(4000L, effectiveKey, true))
                     }
-                } else {
-                    "(sleep 4; printf '%s\\n' '${effectiveKey.replace("'", "'\\''")}'; sleep 2)"
                 }
 
-                val cmd = """
-                    mkdir -p '$randDir'
-                    cp ${tempFile.absolutePath} '$destPath'
-                    chmod 777 '$destPath'
-                    rm -f ${tempFile.absolutePath}
-                    cd '$randDir'
-                    export TERM=xterm-256color COLUMNS=80 LINES=24
-                    $inputCmd | script -q -c "./$execName" /dev/null
-                    cd /
-                    rm -rf '$randDir'
-                """.trimIndent()
+                main.post {
+                    if (activeRunId != runId) {
+                        cleanupDir(randDir)
+                        return@post
+                    }
+                    try {
+                        clearScheduled()
+                        try { activeSession?.finishIfRunning() } catch (_: Throwable) {}
+                        activeSession = null
+                        if (activeRandDir.isNotEmpty() && activeRandDir != randDir) cleanupDir(activeRandDir)
+                        activeRandDir = randDir
 
-                val pr = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
-                val out = pr.inputStream.bufferedReader().readText()
-                pr.waitFor()
+                        val env = arrayOf(
+                            "TERM=xterm-256color",
+                            "HOME=/data/local/tmp",
+                            "PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin",
+                            "ESCDELAY=25"
+                        )
+                        toast("⏳ Starting $label...")
+                        val session = TerminalSession("su", "/data/local/tmp", arrayOf("su"), env, 2000, this)
+                        activeSession = session
+                        // Start the PTY (no TerminalView attached, so set an explicit size).
+                        session.updateSize(80, 24)
 
-                Handler(Looper.getMainLooper()).post {
-                    if (out.contains("Permission denied") || out.contains("not found")) {
-                        Toast.makeText(applicationContext, "❌ Root required for Boost/Turbo", Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(applicationContext, "✅ ${if(isBrutal) "Turbo" else "Boost"} Loaded", Toast.LENGTH_SHORT).show()
+                        // Launch binary in the PTY after the root shell has initialised.
+                        schedule(1200L) {
+                            val cmd = "cd '$randDir' && export TERM=xterm-256color ESCDELAY=25 && stty -icanon -echo min 1 time 0 2>/dev/null; exec ./$execName\n"
+                            session.write(cmd)
+                        }
+
+                        var at = 1200L
+                        for (st in steps) {
+                            at += st.delayMs
+                            schedule(at) {
+                                session.write(st.text)
+                            }
+                        }
+                    } catch (t: Throwable) {
+                        try { activeSession?.finishIfRunning() } catch (_: Throwable) {}
+                        cleanupDir(randDir)
+                        activeSession = null
+                        activeRandDir = ""
+                        toast("❌ $label start failed: ${t.message?.take(100)}", true)
+                        stopForeground(true); stopSelf()
                     }
                 }
             } catch (e: Exception) {
-                Handler(Looper.getMainLooper()).post {
-                    Toast.makeText(applicationContext, "Error: ${e.message}", Toast.LENGTH_LONG).show()
-                }
+                toast("Error: ${e.message?.take(140)}", true)
+                stopForeground(true); stopSelf()
             }
-            stopForeground(true); stopSelf()
         }.start()
         return START_NOT_STICKY
     }
+
+    override fun onDestroy() {
+        activeRunId = ""
+        main.removeCallbacksAndMessages(null)
+        scheduled.clear()
+        try { activeSession?.finishIfRunning() } catch (_: Throwable) {}
+        activeSession = null
+        super.onDestroy()
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onTextChanged(changedSession: TerminalSession?) {}
+    override fun onTitleChanged(changedSession: TerminalSession?) {}
+    override fun onSessionFinished(finishedSession: TerminalSession?) {
+        main.post {
+            if (finishedSession != null && finishedSession === activeSession) {
+                val code = try { finishedSession.exitStatus } catch (_: Throwable) { -1 }
+                val label = activeLabel
+                val doneDir = activeRandDir
+                activeSession = null
+                activeRandDir = ""
+                clearScheduled()
+                cleanupDir(doneDir)
+                if (code == 0) toast("✅ $label Loaded")
+                else toast("⚠️ $label exited (code $code)", true)
+                stopForeground(true)
+                stopSelf()
+            }
+        }
+    }
+    override fun onCopyTextToClipboard(session: TerminalSession?, text: String?) {}
+    override fun onPasteTextFromClipboard(session: TerminalSession?) {}
+    override fun onBell(session: TerminalSession?) {}
+    override fun onColorsChanged(session: TerminalSession?) {}
+    override fun onTerminalCursorStateChange(state: Boolean) {}
+    override fun getTerminalCursorStyle(): Int? = null
+    override fun logError(tag: String?, message: String?) {}
+    override fun logWarn(tag: String?, message: String?) {}
+    override fun logInfo(tag: String?, message: String?) {}
+    override fun logDebug(tag: String?, message: String?) {}
+    override fun logVerbose(tag: String?, message: String?) {}
+    override fun logStackTraceWithMessage(tag: String?, message: String?, e: Exception?) {}
+    override fun logStackTrace(tag: String?, e: Exception?) {}
 }
 EOF
 cat > app/src/main/java/com/example/shtile/LicenseGuard.kt << 'EOF'
@@ -8296,7 +8426,9 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
 
     private fun startTerminalSession() {
         isRunning = true
-        btnSaveConfig.isEnabled = false
+        // Save is allowed even while the process is running.
+        btnSaveConfig.isEnabled = true
+        btnSaveConfig.text = "💾 SAVE CONFIG"
         lastInputTime = System.currentTimeMillis()
         inputLog = JSONArray()
 
@@ -8389,6 +8521,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             val delay = (now - lastInputTime).coerceIn(200L, 3000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", text))
+            btnSaveConfig.text = "💾 SAVE CONFIG"
 
             if (!isRunning || terminalSession == null) {
                 Toast.makeText(this, "Process not running", Toast.LENGTH_SHORT).show()
@@ -8408,6 +8541,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             val delay = (now - lastInputTime).coerceIn(20L, 1000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", seq).put("is_arrow", true))
+            btnSaveConfig.text = "💾 SAVE CONFIG"
             if (!isRunning || terminalSession == null) return
             terminalSession?.write(seq)
             terminalView?.postInvalidate()
@@ -8428,6 +8562,7 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
             val delay = (now - lastInputTime).coerceIn(20L, 1000L)
             lastInputTime = now
             inputLog.put(JSONObject().put("delay_ms", delay).put("input", "").put("is_enter", true))
+            btnSaveConfig.text = "💾 SAVE CONFIG"
             if (!isRunning || terminalSession == null) return
             terminalSession?.write("\n")
             terminalView?.postInvalidate()
@@ -8435,13 +8570,29 @@ class CoreTerminalActivity : AppCompatActivity(), TerminalSessionClient {
     }
 
     private fun saveConfig() {
-        prefs.edit()
-            .putString("terminal_config_json", inputLog.toString())
-            .putBoolean("terminal_auto_license", swAutoLicense.isChecked)
-            .apply()
-        Toast.makeText(this,
-            "✅ Config saved (${inputLog.length()} steps). Boost Tile ready!",
-            Toast.LENGTH_LONG).show()
+        val json = inputLog.toString()
+        val autoLic = swAutoLicense.isChecked
+        val steps = inputLog.length()
+        val ok = try {
+            // commit() writes synchronously; verify by reading back so success/failure is truthful.
+            val committed = prefs.edit()
+                .putString("terminal_config_json", json)
+                .putBoolean("terminal_auto_license", autoLic)
+                .commit()
+            val savedJson = prefs.getString("terminal_config_json", null)
+            val savedAuto = prefs.getBoolean("terminal_auto_license", false)
+            committed && savedJson == json && savedAuto == autoLic
+        } catch (e: Exception) {
+            false
+        }
+        if (ok) {
+            btnSaveConfig.text = "✅ SAVED ($steps)"
+            val extra = if (steps == 0) " — 0 steps recorded (use SEND/arrows)" else " • Boost Tile ready!"
+            Toast.makeText(this, "✅ Config saved ($steps steps)$extra", Toast.LENGTH_LONG).show()
+        } else {
+            btnSaveConfig.text = "❌ SAVE FAILED — RETRY"
+            Toast.makeText(this, "❌ Config save FAILED! Storage error, try again", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun stopProcess() {
