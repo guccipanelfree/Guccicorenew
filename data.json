@@ -262,7 +262,7 @@
       "expiresAt": 1801051753166,
       "allowInx": false,
       "allowFloater": true,
-      "allowGucciMods": false,
+      "allowGucciMods": true,
       "allowKernel": false,
       "allowVoice": true,
       "reboot_now_time": 0,
