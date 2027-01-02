@@ -8,29 +8,15 @@ wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip; unzip -q g
 rm -rf app *.gradle *.properties; mkdir -p app/src/main/java/com/example/shtile app/src/main/res/drawable app/src/main/res/layout app/src/main/res/values app/src/main/assets
 
 # ==========================================
-# CRITICAL ASSETS — Core & Brutal only
+# CRITICAL ASSETS — drivers only (Core & Brutal server se download hote hain)
 # ==========================================
-echo "Copying Core & Brutal to assets..."
+echo "Copying drivers to assets..."
 mkdir -p app/src/main/assets
 
-# Direct Gucci_core / Gucci_brutal
-for file in Gucci_core Gucci_brutal; do
-    if [ -f "$file" ]; then
-        cp "$file" app/src/main/assets/
-        echo "✅ Copied: $file"
-    fi
-done
-
-# Fallback: agar pehle se sys_1.bin / sys_2.bin naam se hain
-[ -f "sys_1.bin" ] && cp sys_1.bin app/src/main/assets/sys_1.bin && echo "✅ Copied fallback: sys_1.bin"
-[ -f "sys_2.bin" ] && cp sys_2.bin app/src/main/assets/sys_2.bin && echo "✅ Copied fallback: sys_2.bin"
+# Gucci_core / Gucci_brutal APK assets me bundle nahi hote — runtime par server se download hote hain
 [ -d "drivers" ] && cp -r drivers app/src/main/assets/ && echo "✅ Copied: drivers/"
 
-# Rename agar Gucci_core/Gucci_brutal copied hain
-mv app/src/main/assets/Gucci_core   app/src/main/assets/sys_1.bin 2>/dev/null || true
-mv app/src/main/assets/Gucci_brutal app/src/main/assets/sys_2.bin 2>/dev/null || true
-
-echo "Core & Brutal ready in assets as sys_1.bin / sys_2.bin"
+echo "Drivers ready in assets (Core & Brutal: server download at runtime)"
 cat > settings.gradle << 'EOF'
 pluginManagement { 
     repositories { 
@@ -2472,9 +2458,12 @@ import android.content.ContextWrapper
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
+import android.media.AudioRecordingConfiguration
 import android.media.AudioTrack
+import android.os.Build
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.Process
@@ -2484,6 +2473,13 @@ import java.io.DataInputStream
  * Standalone privileged audio injector (runs via app_process as root or Shizuku/shell uid).
  * Only Android SDK + Kotlin stdlib APIs are used here because this file is compiled
  * separately without the app classpath.
+ *
+ * v7:
+ *  - AudioMixingRule target role MIX_ROLE_INJECTOR (fallback MIX_TYPE_RECORDERS on older ROMs)
+ *  - capture presets 0/1/5/6/7/9/10 so DEFAULT / VOICE_PERFORMANCE recorders are also taken over
+ *  - excludeMixRule for our own shell uid and app uid (own recorder keeps real mic)
+ *  - robust inject track creation (manual AudioTrack with Context + low-latency fallback)
+ *  - route monitor: if a target recorder is still pinned to the real mic, re-register policy once/twice
  *
  * PCM protocol on stdin from the app:
  *   PCM <bytes>\n  followed by <bytes> of mono 48k s16le PCM
@@ -2496,9 +2492,24 @@ object ShellInjector {
     private const val USAGE_VIRTUAL_SOURCE = 15
     private const val MAX_QUEUE_BYTES = 48000 * 2 * 8
     private const val SLICE_FRAMES = 480
+    private const val MAX_APP_RETAKES = 2
+    private const val RETAKE_MIN_INTERVAL_NS = 1_500_000_000L
+    private const val RETAKE_CONFIRM_NS = 1_100_000_000L
 
     @JvmStatic private var policyKeepAlive: Any? = null
+    @Volatile private var activePolicy: Any? = null
+    @Volatile private var activeMix: Any? = null
+    @Volatile private var activeTrack: AudioTrack? = null
+    @Volatile private var shellContext: Context? = null
+    @Volatile private var policyLooper: Looper? = null
+    @Volatile private var appUid: Int = -1
+    @Volatile private var setupErr: String = ""
+    @Volatile private var trackWay: String? = null
+    @Volatile private var hiddenApiDone: Boolean = false
     private var policyThread: HandlerThread? = null
+
+    private val policyLock = Any()
+    private val policies = ArrayList<Any>()
 
     private val queueLock = Object()
     private val queue = ArrayDeque<ByteArray>()
@@ -2506,15 +2517,18 @@ object ShellInjector {
     @Volatile private var running = true
     @Volatile private var paused = false
     @Volatile private var stopRequested = false
-    private var track: AudioTrack? = null
 
     @JvmStatic
     fun main(args: Array<String>) {
         try {
             Looper.prepareMainLooper()
+            appUid = args.firstOrNull()?.trim()?.toIntOrNull() ?: -1
             val context = buildShellContext()
-            policyThread = HandlerThread("gucci-audio-policy").apply { start() }
-            val looper = policyThread!!.looper
+            shellContext = context
+            val pt = HandlerThread("gucci-audio-policy").apply { start() }
+            policyThread = pt
+            val looper = pt.looper
+            policyLooper = looper
 
             val reg = setupAudioPolicy(context, looper)
             if (reg == null) {
@@ -2523,23 +2537,28 @@ object ShellInjector {
             }
             val policy = reg.first
             val mix = reg.second
+            activePolicy = policy
+            activeMix = mix
             policyKeepAlive = policy
 
-            val tr = createInjectTrack(policy, mix)
+            val tr = createInjectTrack(context, policy, mix)
             if (tr == null) {
                 System.out.println("ERROR: injectTrack init failed")
                 System.out.flush()
+                unregisterPolicy(policy)
                 System.exit(1)
                 return
             }
-            track = tr
+            activeTrack = tr
             running = true
             try { tr.setVolume(1.0f) } catch (_: Throwable) {}
             try { tr.play() } catch (_: Throwable) {}
 
-            val writer = Thread({ writerLoop(tr) }, "gucci-audio-writer")
+            val writer = Thread({ writerLoop() }, "gucci-audio-writer")
             writer.isDaemon = false
             writer.start()
+
+            startRouteMonitor(context)
 
             System.out.println("READY")
             System.out.flush()
@@ -2576,12 +2595,24 @@ object ShellInjector {
         } catch (t: Throwable) {
             System.out.println("ERROR: ${t.message ?: t.javaClass.simpleName}")
             System.out.flush()
+            try { shutdown() } catch (_: Throwable) {}
             System.exit(1)
         }
-        running = false
-        try { policyKeepAlive?.let { unregisterPolicy(it) } } catch (_: Throwable) {}
-        try { track?.stop(); track?.release() } catch (_: Throwable) {}
+        shutdown()
         System.exit(0)
+    }
+
+    private fun shutdown() {
+        running = false
+        val tr = activeTrack
+        activeTrack = null
+        try { tr?.pause(); tr?.flush(); tr?.release() } catch (_: Throwable) {}
+        val old = synchronized(policyLock) { policies.toList() }
+        for (p in old) unregisterPolicy(p)
+        activePolicy = null
+        activeMix = null
+        policyKeepAlive = null
+        try { policyThread?.quitSafely() } catch (_: Throwable) {}
     }
 
     private fun enqueue(data: ByteArray) {
@@ -2603,12 +2634,16 @@ object ShellInjector {
         }
     }
 
-    private fun writerLoop(tr: AudioTrack) {
+    private fun writerLoop() {
         try { Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO) } catch (_: Throwable) {}
-        val channels = if (tr.channelCount >= 2) 2 else 1
-        val stereoBuf = ByteArray(SLICE_FRAMES * channels * 2)
+        val stereoBuf = ByteArray(SLICE_FRAMES * CH * 2)
         val noiseState = intArrayOf(0x1234567)
         while (running) {
+            val tr = activeTrack
+            if (tr == null) {
+                try { Thread.sleep(15L) } catch (_: InterruptedException) {}
+                continue
+            }
             if (stopRequested) {
                 stopRequested = false
                 try { tr.pause(); tr.flush(); tr.play() } catch (_: Throwable) {}
@@ -2626,8 +2661,9 @@ object ShellInjector {
             var ok = true
             val data = chunk
             if (data != null) {
+                val channels = if (tr.channelCount >= 2) 2 else 1
                 var off = 0
-                while (off < data.size && running && !stopRequested && !paused) {
+                while (off < data.size && running && !stopRequested && !paused && activeTrack === tr) {
                     val frames = minOf(SLICE_FRAMES, (data.size - off) / 2)
                     if (frames <= 0) break
                     val n = frames * 2
@@ -2661,6 +2697,7 @@ object ShellInjector {
                     }
                 }
             } else {
+                val channels = if (tr.channelCount >= 2) 2 else 1
                 val n = fillNoise(stereoBuf, SLICE_FRAMES, channels, noiseState)
                 ok = writeAll(tr, stereoBuf, 0, n)
             }
@@ -2695,7 +2732,7 @@ object ShellInjector {
     private fun writeAll(tr: AudioTrack, buf: ByteArray, offset: Int, len: Int): Boolean {
         var written = 0
         var errors = 0
-        while (written < len && running) {
+        while (written < len && running && activeTrack === tr) {
             val r = try { tr.write(buf, offset + written, len - written) } catch (_: Throwable) { -1 }
             if (r > 0) {
                 written += r
@@ -2711,8 +2748,21 @@ object ShellInjector {
         return written >= len
     }
 
+    // ---------------------------------------------------------------------
+    // AudioPolicy + mix registration
+    // ---------------------------------------------------------------------
+
     private fun setupAudioPolicy(context: Context, looper: Looper): Pair<Any, Any>? {
-        var lastReg = -1
+        val res = createRegisteredPolicy(context, looper)
+        if (res == null) {
+            System.out.println("ERROR: registerAudioPolicy failed ${if (setupErr.isNotEmpty()) "($setupErr)" else ""}")
+            System.out.flush()
+            return null
+        }
+        return res
+    }
+
+    private fun createRegisteredPolicy(context: Context, looper: Looper): Pair<Any, Any>? {
         try {
             val clsRule = Class.forName("android.media.audiopolicy.AudioMixingRule")
             val clsRuleBuilder = Class.forName("android.media.audiopolicy.AudioMixingRule\$Builder")
@@ -2721,48 +2771,109 @@ object ShellInjector {
             val clsPolicy = Class.forName("android.media.audiopolicy.AudioPolicy")
             val clsPolicyBuilder = Class.forName("android.media.audiopolicy.AudioPolicy\$Builder")
 
-            val rb = clsRuleBuilder.getConstructor().newInstance()
-            val addRule = clsRuleBuilder.getMethod("addMixRule", Int::class.javaPrimitiveType, Any::class.java)
-            val rulePreset = clsRule.getField("RULE_MATCH_ATTRIBUTE_CAPTURE_PRESET").getInt(null)
-            val setCapturePreset = AudioAttributes.Builder::class.java.getMethod("setCapturePreset", Int::class.javaPrimitiveType)
-            for (p in intArrayOf(1, 5, 6, 7, 9)) {
+            val combos = listOf(Pair(true, true), Pair(false, true), Pair(false, false))
+            var lastErr = ""
+            for ((exclude, perf) in combos) {
+                val mix: Any
+                val rule: Any
                 try {
-                    val ab = AudioAttributes.Builder()
-                    setCapturePreset.invoke(ab, p)
-                    addRule.invoke(rb, rulePreset, ab.build())
-                } catch (_: Throwable) {}
+                    rule = buildRule(clsRule, clsRuleBuilder, clsMix, exclude, perf)
+                    mix = buildMix(clsMix, clsMixBuilder, rule)
+                } catch (t: Throwable) {
+                    lastErr = "rule:${unwrap(t).javaClass.simpleName}:${unwrap(t).message ?: ""}"
+                    continue
+                }
+                try {
+                    val pb = clsPolicyBuilder.getConstructor(Context::class.java).newInstance(context)
+                    clsPolicyBuilder.getMethod("addMix", clsMix).invoke(pb, mix)
+                    clsPolicyBuilder.getMethod("setLooper", Looper::class.java).invoke(pb, looper)
+                    val policy = clsPolicyBuilder.getMethod("build").invoke(pb)!!
+                    val rc = registerPolicy(policy, clsPolicy, context)
+                    if (rc == 0) {
+                        synchronized(policyLock) { policies.add(policy) }
+                        System.out.println("INFO: policy registered exclude=$exclude perf=$perf")
+                        System.out.flush()
+                        return Pair(policy, mix)
+                    }
+                    lastErr = "registerAudioPolicy=$rc"
+                } catch (t: Throwable) {
+                    val c = unwrap(t)
+                    lastErr = "${c.javaClass.simpleName}:${c.message ?: ""}"
+                }
             }
-            val rule = clsRuleBuilder.getMethod("build").invoke(rb)!!
-
-            val fmt = AudioFormat.Builder()
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .setSampleRate(SR)
-                .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
-                .build()
-            val mb = clsMixBuilder.getConstructor(clsRule).newInstance(rule)
-            clsMixBuilder.getMethod("setFormat", AudioFormat::class.java).invoke(mb, fmt)
-            val loopback = clsMix.getField("ROUTE_FLAG_LOOP_BACK").getInt(null)
-            clsMixBuilder.getMethod("setRouteFlags", Int::class.javaPrimitiveType).invoke(mb, loopback)
-            val mix = clsMixBuilder.getMethod("build").invoke(mb)!!
-
-            val pb = clsPolicyBuilder.getConstructor(Context::class.java).newInstance(context)
-            clsPolicyBuilder.getMethod("addMix", clsMix).invoke(pb, mix)
-            clsPolicyBuilder.getMethod("setLooper", Looper::class.java).invoke(pb, looper)
-            val policy = clsPolicyBuilder.getMethod("build").invoke(pb)!!
-
-            lastReg = registerPolicy(policy, clsPolicy, context)
-            if (lastReg != 0) {
-                System.out.println("ERROR: registerAudioPolicy=$lastReg")
-                System.out.flush()
-                return null
-            }
-            return Pair(policy, mix)
+            setupErr = lastErr
+            return null
         } catch (t: Throwable) {
             val c = unwrap(t)
-            System.out.println("ERROR: registerAudioPolicy=$lastReg ${c.javaClass.simpleName}:${c.message ?: ""}")
-            System.out.flush()
+            setupErr = "${c.javaClass.simpleName}:${c.message ?: ""}"
             return null
         }
+    }
+
+    private fun buildRule(
+        clsRule: Class<*>,
+        clsRuleBuilder: Class<*>,
+        clsMix: Class<*>,
+        includeExclude: Boolean,
+        includePerf: Boolean
+    ): Any {
+        val I = Int::class.javaPrimitiveType!!
+        val rb = clsRuleBuilder.getConstructor().newInstance()
+
+        // Android 13+: setTargetMixRole(MIX_ROLE_INJECTOR). Older: setTargetMixType(MIX_TYPE_RECORDERS)
+        var roleOk = false
+        try {
+            clsRuleBuilder.getMethod("setTargetMixRole", I)
+                .invoke(rb, clsRule.getField("MIX_ROLE_INJECTOR").getInt(null))
+            roleOk = true
+        } catch (_: Throwable) {}
+        if (!roleOk) {
+            try {
+                clsRuleBuilder.getMethod("setTargetMixType", I)
+                    .invoke(rb, clsMix.getField("MIX_TYPE_RECORDERS").getInt(null))
+            } catch (_: Throwable) {}
+        }
+
+        val addRule = clsRuleBuilder.getMethod("addMixRule", I, Any::class.java)
+        val rulePreset = clsRule.getField("RULE_MATCH_ATTRIBUTE_CAPTURE_PRESET").getInt(null)
+        val setCapturePreset = AudioAttributes.Builder::class.java.getMethod("setCapturePreset", I)
+        val presets = if (includePerf) intArrayOf(0, 1, 5, 6, 7, 9, 10) else intArrayOf(0, 1, 5, 6, 7, 9)
+        for (p in presets) {
+            try {
+                val ab = AudioAttributes.Builder()
+                setCapturePreset.invoke(ab, p)
+                addRule.invoke(rb, rulePreset, ab.build())
+            } catch (_: Throwable) {}
+        }
+
+        if (includeExclude) {
+            val ruleUid = clsRule.getField("RULE_MATCH_UID").getInt(null)
+            val exclude = clsRuleBuilder.getMethod("excludeMixRule", I, Any::class.java)
+            val uids = ArrayList<Int>()
+            uids.add(Process.myUid())
+            if (appUid > 0) uids.add(appUid)
+            for (u in uids.distinct()) {
+                exclude.invoke(rb, ruleUid, Integer.valueOf(u))
+            }
+        }
+        return clsRuleBuilder.getMethod("build").invoke(rb)!!
+    }
+
+    private fun buildMix(clsMix: Class<*>, clsMixBuilder: Class<*>, rule: Any): Any {
+        val clsRule = Class.forName("android.media.audiopolicy.AudioMixingRule")
+        val fmt = AudioFormat.Builder()
+            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .setSampleRate(SR)
+            .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+            .build()
+        val mb = clsMixBuilder.getConstructor(clsRule).newInstance(rule)
+        clsMixBuilder.getMethod("setFormat", AudioFormat::class.java).invoke(mb, fmt)
+        val loopback = clsMix.getField("ROUTE_FLAG_LOOP_BACK").getInt(null)
+        clsMixBuilder.getMethod("setRouteFlags", Int::class.javaPrimitiveType).invoke(mb, loopback)
+        try { clsMixBuilder.getMethod("setPersistent", Boolean::class.javaPrimitiveType).invoke(mb, true) } catch (_: Throwable) {}
+        val mix = clsMixBuilder.getMethod("build").invoke(mb)!!
+        try { clsMix.getMethod("setPersistent", Boolean::class.javaPrimitiveType).invoke(mix, true) } catch (_: Throwable) {}
+        return mix
     }
 
     private fun registerPolicy(policy: Any, clsPolicy: Class<*>, context: Context): Int {
@@ -2777,58 +2888,281 @@ object ShellInjector {
             val m = AudioManager::class.java.getMethod("registerAudioPolicy", clsPolicy)
             m.isAccessible = true
             return (m.invoke(am, policy) as Int)
-        } catch (t: Throwable) {
-            val c = unwrap(t)
-            System.out.println("ERROR: registerAudioPolicy=-1 ${c.javaClass.simpleName}:${c.message ?: ""}")
-            System.out.flush()
+        } catch (_: Throwable) {
             return -1
         }
     }
 
     private fun unregisterPolicy(policy: Any) {
-        try {
+        synchronized(policyLock) {
+            policies.remove(policy)
             val clsPolicy = Class.forName("android.media.audiopolicy.AudioPolicy")
-            val m = AudioManager::class.java.getDeclaredMethod("unregisterAudioPolicyAsyncStatic", clsPolicy)
-            m.isAccessible = true
-            m.invoke(null, policy)
+            var done = false
+            try {
+                val am = shellContext?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                if (am != null) {
+                    val m = AudioManager::class.java.getMethod("unregisterAudioPolicy", clsPolicy)
+                    m.isAccessible = true
+                    m.invoke(am, policy)
+                    done = true
+                }
+            } catch (_: Throwable) {}
+            if (!done) {
+                try {
+                    val am = shellContext?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                    if (am != null) {
+                        val m = AudioManager::class.java.getMethod("unregisterAudioPolicyAsync", clsPolicy)
+                        m.isAccessible = true
+                        m.invoke(am, policy)
+                        done = true
+                    }
+                } catch (_: Throwable) {}
+            }
+            if (!done) {
+                try {
+                    val m = AudioManager::class.java.getDeclaredMethod("unregisterAudioPolicyAsyncStatic", clsPolicy)
+                    m.isAccessible = true
+                    m.invoke(null, policy)
+                } catch (_: Throwable) {}
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Inject track creation
+    // ---------------------------------------------------------------------
+
+    private fun hiddenApiOnce() {
+        if (hiddenApiDone) return
+        hiddenApiDone = true
+        try {
+            val vm = Class.forName("dalvik.system.VMRuntime")
+            val rt = vm.getMethod("getRuntime").invoke(null)
+            vm.getMethod("setHiddenApiExemptions", Array<String>::class.java).invoke(rt, arrayOf("L"))
         } catch (_: Throwable) {}
     }
 
-    private fun createInjectTrack(policy: Any, mix: Any): AudioTrack? {
-        val fmt = AudioFormat.Builder()
-            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setSampleRate(SR)
-            .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
-            .build()
-        val minBuf = try {
-            AudioTrack.getMinBufferSize(SR, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
-        } catch (_: Throwable) { -1 }
-        val bufBytes = maxOf(if (minBuf > 0) minBuf * 2 else 0, SR * 120 / 1000 * 2 * 2)
-        try {
-            val clsMix = Class.forName("android.media.audiopolicy.AudioMix")
-            val addr = clsMix.getMethod("getRegistration").invoke(mix) as String
-            val ab = AudioAttributes.Builder().setUsage(USAGE_VIRTUAL_SOURCE)
-            try {
-                AudioAttributes.Builder::class.java.getMethod("addTag", String::class.java).invoke(ab, "addr=$addr")
-            } catch (_: Throwable) {}
-            val bt = AudioTrack.Builder()
-                .setAudioAttributes(ab.build())
-                .setAudioFormat(fmt)
-                .setBufferSizeInBytes(bufBytes)
-                .setTransferMode(AudioTrack.MODE_STREAM)
-                .build()
-            if (bt.state == AudioTrack.STATE_INITIALIZED) return bt
-            try { bt.release() } catch (_: Throwable) {}
-        } catch (_: Throwable) {}
-        try {
-            val clsPolicy = Class.forName("android.media.audiopolicy.AudioPolicy")
-            val clsMix = Class.forName("android.media.audiopolicy.AudioMix")
-            val tr = clsPolicy.getMethod("createAudioTrackSource", clsMix).invoke(policy, mix) as? AudioTrack
-            if (tr != null && tr.state == AudioTrack.STATE_INITIALIZED) return tr
-            try { tr?.release() } catch (_: Throwable) {}
-        } catch (_: Throwable) {}
+    private fun createInjectTrack(context: Context, policy: Any, mix: Any): AudioTrack? {
+        hiddenApiOnce()
+        val manualOk = Build.VERSION.SDK_INT >= 34
+        val ways = ArrayList<String>()
+        if (manualOk) { ways.add("manual-LL"); ways.add("manual-NO"); ways.add("src") }
+        else { ways.add("src"); ways.add("manual-NO") }
+        val pref = trackWay
+        if (pref != null && ways.remove(pref)) ways.add(0, pref)
+        val errs = ArrayList<String>()
+        for (w in ways) {
+            val t: AudioTrack? = try {
+                if (w == "src") createSrcTrack(policy, mix)
+                else createManualTrack(context, mix, w == "manual-LL")
+            } catch (e: Throwable) {
+                errs.add("$w:${e.javaClass.simpleName}:${e.message ?: ""}")
+                null
+            }
+            if (t != null && t.state == AudioTrack.STATE_INITIALIZED) {
+                trackWay = w
+                if (pref != null && pref != w) {
+                    System.out.println("INFO: track via $w (was $pref)")
+                    System.out.flush()
+                }
+                return t
+            }
+            if (t != null) {
+                errs.add("$w:state=${t.state}")
+                try { t.release() } catch (_: Throwable) {}
+            }
+        }
+        System.out.println("WARN: inject track failed ${errs.joinToString("; ")}")
+        System.out.flush()
         return null
     }
+
+    private fun createSrcTrack(policy: Any, mix: Any): AudioTrack? {
+        val polCls = Class.forName("android.media.audiopolicy.AudioPolicy")
+        val mixCls = Class.forName("android.media.audiopolicy.AudioMix")
+        return polCls.getMethod("createAudioTrackSource", mixCls).invoke(policy, mix) as? AudioTrack
+    }
+
+    private fun createManualTrack(context: Context, mix: Any, lowLatency: Boolean): AudioTrack {
+        val mixCls = Class.forName("android.media.audiopolicy.AudioMix")
+        val reg = mixCls.getMethod("getRegistration").invoke(mix) as? String
+        if (reg.isNullOrEmpty()) throw IllegalStateException("no mix registration")
+        val mf = mixCls.getMethod("getFormat").invoke(mix) as AudioFormat
+        val chMask = if (mf.channelCount == 1) AudioFormat.CHANNEL_OUT_MONO else AudioFormat.CHANNEL_OUT_STEREO
+        val format = AudioFormat.Builder()
+            .setSampleRate(mf.sampleRate)
+            .setChannelMask(chMask)
+            .setEncoding(mf.encoding)
+            .build()
+        val ab = AudioAttributes.Builder().setUsage(USAGE_VIRTUAL_SOURCE)
+        try {
+            AudioAttributes.Builder::class.java.getMethod("addTag", String::class.java)
+                .invoke(ab, if (reg.startsWith("addr=")) reg else "addr=$reg")
+        } catch (_: Throwable) {}
+        val chCount = if (chMask == AudioFormat.CHANNEL_OUT_MONO) 1 else 2
+        val bps = if (mf.encoding == AudioFormat.ENCODING_PCM_FLOAT) 4 else 2
+        val minBuf = try {
+            AudioTrack.getMinBufferSize(mf.sampleRate, chMask, mf.encoding)
+        } catch (_: Throwable) { -1 }
+        val buf = maxOf(if (minBuf > 0) minBuf * 2 else 0, mf.sampleRate * 80 / 1000 * chCount * bps)
+        val b = AudioTrack.Builder()
+            .setAudioAttributes(ab.build())
+            .setAudioFormat(format)
+            .setBufferSizeInBytes(buf)
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .setPerformanceMode(if (lowLatency) AudioTrack.PERFORMANCE_MODE_LOW_LATENCY else AudioTrack.PERFORMANCE_MODE_NONE)
+        try {
+            AudioTrack.Builder::class.java.getMethod("setContext", Context::class.java).invoke(b, context)
+        } catch (_: Throwable) {}
+        return b.build()
+    }
+
+    // ---------------------------------------------------------------------
+    // Route monitor: real mic leak detection + quick policy retake
+    // ---------------------------------------------------------------------
+
+    private fun startRouteMonitor(context: Context) {
+        val t = Thread({
+            val am = try { context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager } catch (_: Throwable) { null } ?: return@Thread
+            if (Build.VERSION.SDK_INT < 29) return@Thread
+            var retakeCount = 0
+            var lastTargetSeenNs = 0L
+            var lastRetakeNs = 0L
+            var onMicSinceNs = 0L
+            val getUid = try {
+                AudioRecordingConfiguration::class.java.getMethod("getClientUid")
+            } catch (_: Throwable) { null }
+            while (running) {
+                try { Thread.sleep(700L) } catch (_: InterruptedException) { break }
+                if (!running) break
+                try {
+                    val list = try { am.activeRecordingConfigurations } catch (_: Throwable) { null } ?: continue
+                    val now = System.nanoTime()
+                    if (list.isEmpty()) {
+                        if (lastTargetSeenNs != 0L && now - lastTargetSeenNs > 3_000_000_000L) {
+                            retakeCount = 0
+                            lastTargetSeenNs = 0L
+                        }
+                        onMicSinceNs = 0L
+                        continue
+                    }
+                    var targetCount = 0
+                    var targetOnMic = false
+                    for (cfg in list) {
+                        val uid = if (getUid != null) {
+                            try { getUid.invoke(cfg) as Int } catch (_: Throwable) { -1 }
+                        } else -1
+                        if (uid >= 0 && uid < 10000) continue
+                        if (uid == Process.myUid()) continue
+                        if (appUid > 0 && uid == appUid) continue
+                        val src = try { cfg.clientAudioSource } catch (_: Throwable) { -1 }
+                        if (src == 2 || src == 3 || src == 4 || src == 8) continue
+                        targetCount++
+                        val dev = try { cfg.audioDevice?.type } catch (_: Throwable) { 0 }
+                        val silenced = try { cfg.isClientSilenced } catch (_: Throwable) { false }
+                        if (dev != 0 && dev != AudioDeviceInfo.TYPE_REMOTE_SUBMIX && !silenced) targetOnMic = true
+                    }
+                    if (targetCount > 0) {
+                        if (lastTargetSeenNs == 0L || now - lastTargetSeenNs > 3_000_000_000L) retakeCount = 0
+                        lastTargetSeenNs = now
+                        if (targetOnMic) {
+                            if (onMicSinceNs == 0L) onMicSinceNs = now
+                            if (now - onMicSinceNs >= RETAKE_CONFIRM_NS &&
+                                retakeCount < MAX_APP_RETAKES &&
+                                now - lastRetakeNs >= RETAKE_MIN_INTERVAL_NS &&
+                                activeTrack != null) {
+                                onMicSinceNs = now
+                                lastRetakeNs = now
+                                if (quickRetake()) retakeCount++
+                            }
+                        } else {
+                            onMicSinceNs = 0L
+                        }
+                    } else {
+                        onMicSinceNs = 0L
+                        if (lastTargetSeenNs != 0L && now - lastTargetSeenNs > 3_000_000_000L) {
+                            retakeCount = 0
+                            lastTargetSeenNs = 0L
+                        }
+                    }
+                } catch (_: Throwable) {}
+            }
+        }, "gucci-audio-route")
+        t.isDaemon = true
+        t.start()
+    }
+
+    /** Re-register the injector policy so an app pinned to the real mic gets moved onto the injected channel. */
+    private fun quickRetake(): Boolean {
+        synchronized(policyLock) {
+            if (!running) return false
+            val c = shellContext ?: return false
+            val looper = policyLooper ?: return false
+            val oldPolicy = activePolicy ?: return false
+            val oldTrack = activeTrack
+
+            // 1) try new-before-old (no gap in injected audio)
+            val nb = createRegisteredPolicy(c, looper)
+            if (nb != null) {
+                val nt = createInjectTrack(c, nb.first, nb.second)
+                if (nt != null) {
+                    try { nt.setVolume(1.0f) } catch (_: Throwable) {}
+                    try { nt.play() } catch (_: Throwable) {}
+                    activeTrack = nt
+                    activePolicy = nb.first
+                    activeMix = nb.second
+                    policyKeepAlive = nb.first
+                    try { Thread.sleep(35L) } catch (_: InterruptedException) {}
+                    if (oldTrack != null && oldTrack !== nt) {
+                        try { oldTrack.pause(); oldTrack.flush(); oldTrack.release() } catch (_: Throwable) {}
+                    }
+                    unregisterPolicy(oldPolicy)
+                    System.out.println("INFO: retake ok (new-before-old)")
+                    System.out.flush()
+                    return true
+                }
+                unregisterPolicy(nb.first)
+            }
+
+            // 2) fallback: unregister old, then rebuild (up to 3 tries)
+            activeTrack = null
+            if (oldTrack != null) {
+                try { oldTrack.pause(); oldTrack.flush(); oldTrack.release() } catch (_: Throwable) {}
+            }
+            unregisterPolicy(oldPolicy)
+            activePolicy = null
+            activeMix = null
+            for (i in 0 until 3) {
+                if (!running) return false
+                val b = createRegisteredPolicy(c, looper)
+                if (b != null) {
+                    val nt = createInjectTrack(c, b.first, b.second)
+                    if (nt != null) {
+                        try { nt.setVolume(1.0f) } catch (_: Throwable) {}
+                        try { nt.play() } catch (_: Throwable) {}
+                        activeTrack = nt
+                        activePolicy = b.first
+                        activeMix = b.second
+                        policyKeepAlive = b.first
+                        System.out.println("INFO: retake ok (rebuild $i)")
+                        System.out.flush()
+                        return true
+                    }
+                    unregisterPolicy(b.first)
+                }
+                try { Thread.sleep(100L) } catch (_: InterruptedException) {}
+            }
+            System.out.println("WARN: retake failed, exiting so app can restart injector")
+            System.out.flush()
+            try { shutdown() } catch (_: Throwable) {}
+            System.exit(1)
+            return false
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Shell process context bootstrap
+    // ---------------------------------------------------------------------
 
     @SuppressLint("BlockedPrivateApi")
     private fun declaredField(cls: Class<*>, name: String): java.lang.reflect.Field {
@@ -4635,6 +4969,7 @@ object AudioRouter {
                     val token = UUID.randomUUID().toString().replace("-", "")
                     val tmpPath = "/data/local/tmp/.su3_$token"
                     val scriptPath = "/data/local/tmp/run_$token.sh"
+                    val appUid = try { context.applicationInfo.uid } catch (_: Throwable) { -1 }
 
                     if (!PrivilegedShell.writeFile(tmpPath, dexBytes, mode, "755")) {
                         val why = PrivilegedShell.lastError.ifBlank { PrivilegedShell.lastShizukuError }
@@ -4657,7 +4992,8 @@ object AudioRouter {
                         append("export HOME=/data/local/tmp\n")
                         append("export TMPDIR=/data/local/tmp\n")
                         append("(sleep 25; rm -f '").append(tmpPath).append("' '").append(scriptPath).append("') < /dev/null > /dev/null 2>&1 &\n")
-                        append("exec app_process /system/bin com.example.shtile.ShellInjector\n")
+                        append("exec app_process /system/bin com.example.shtile.ShellInjector ")
+                        append(appUid.toString()).append("\n")
                     }
                     if (!PrivilegedShell.writeFile(scriptPath, script.toByteArray(Charsets.UTF_8), mode, "755")) {
                         val why = PrivilegedShell.lastError.ifBlank { PrivilegedShell.lastShizukuError }
@@ -4769,7 +5105,16 @@ object AudioRouter {
                         }
                     }
                 } catch (_: Throwable) {}
-                try { Thread.sleep(250L) } catch (_: Throwable) {}
+                // Wait briefly for the injector to unregister the AudioPolicy (restores real mic),
+                // instead of killing it mid-cleanup.
+                if (p != null) {
+                    val deadline = System.currentTimeMillis() + 1800L
+                    while (System.currentTimeMillis() < deadline) {
+                        val alive = try { p.exitValue(); false } catch (_: IllegalThreadStateException) { true } catch (_: Throwable) { false }
+                        if (!alive) break
+                        try { Thread.sleep(30L) } catch (_: Throwable) { break }
+                    }
+                }
                 try { p?.destroy() } catch (_: Throwable) {}
                 injectorProcess = null
                 injectorExited = false
@@ -5015,7 +5360,10 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import kotlin.math.tanh
 
 object VoiceProcessor {
@@ -5071,39 +5419,108 @@ object VoiceProcessor {
         }
     }
 
-    // 🚀 CLEAN LOUD BOOST: Soft limiter to prevent distortion
+    // 🚀 CLEAN LOUD BOOST v7
+    // - Targets a loud active-RMS level (scaled by the volume slider), so quiet clips also get loud
+    // - Smooth look-ahead peak limiter keeps every sample below ~0.95 full-scale (no clipping/cuts)
+    // - 5-8ms edge fades prevent clicks at clip start/end
     fun applyBoost(input: ShortArray, gain: Float): ShortArray {
         if (input.isEmpty()) return input.copyOf()
-        val out = ShortArray(input.size)
+        val n = input.size
+        val vol = gain.toDouble().coerceIn(0.0, 2.0)
 
-        var maxVal = 1
+        // Pass 1: measure peak and active RMS (ignore near-silence so pauses don't lower loudness)
+        var peak = 0
+        var sumSq = 0.0
+        var active = 0
         for (s in input) {
             val a = abs(s.toInt())
-            if (a > maxVal) maxVal = a
+            if (a > peak) peak = a
+            if (a > 98) { // > -50 dBFS
+                val v = s / 32768.0
+                sumSq += v * v
+                active++
+            }
         }
-        val normalizeFactor = 32767.0 / maxVal
+        if (peak < 1) return input.copyOf()
+        val peakF = peak / 32768.0
+        val rms = if (active > 8) sqrt(sumSq / active) else sqrt(sumSq / n + 1e-12)
 
-        // Limit max gain to 3.0 so it stays clear and loud
-        val gainDouble = gain.toDouble()
-        val effectiveGain = if (gainDouble <= 1.0) 1.3 else (1.3 + (gainDouble - 1.0) * 0.9)
-        val dynamicGain = (effectiveGain * normalizeFactor).coerceAtMost(3.0)
+        // Slider mapping: 100% -> already very loud, 200% -> denser/brutal (always peak-limited)
+        val targetRms = 0.115 + 0.115 * vol      // ~0.23 @100%, ~0.345 @200%
+        val density = 0.94 + 0.12 * vol          // ~1.06 @100%, ~1.18 @200%
+        var preGain = (targetRms / maxOf(rms, 1e-4)).coerceIn(1.0, 24.0) * density
+        if (peakF * preGain > 10.0) preGain = 10.0 / peakF
+        val scale = preGain / 32768.0
 
-        for (i in input.indices) {
-            val s = input[i] / 32768.0 * dynamicGain
-            val limited = softLimit(s)
-            out[i] = (limited * 32767.0).toInt().coerceIn(-32768, 32767).toShort()
+        val ceiling = 0.94
+        val look = 288                            // 6 ms look-ahead @ 48 kHz
+        val attackCoef = 0.035                    // fast attack (smooth, look-ahead covers the peak)
+        val releaseCoef = 1.0 - exp(-1.0 / (0.120 * SAMPLE_RATE)) // ~120 ms release
+        val fadeIn = minOf(240, n / 4)            // ~5 ms
+        val fadeOut = minOf(384, n / 4)           // ~8 ms
+
+        val out = ShortArray(n)
+        val cap = look + 1
+        val dq = IntArray(cap)
+        var head = 0
+        var tail = 0
+
+        // Prime sliding-window maximum deque with indices [0, min(look, n))
+        val initialEnd = minOf(look, n)
+        for (j in 0 until initialEnd) {
+            val v = abs(input[j].toInt())
+            while (tail > head && abs(input[dq[(tail - 1) % cap]].toInt()) <= v) tail--
+            dq[(tail++) % cap] = j
+        }
+
+        var gainState = 1.0
+        for (i in 0 until n) {
+            while (head < tail && dq[head % cap] < i) head++
+            val addIdx = i + look - 1
+            if (addIdx >= look && addIdx < n) {
+                val v = abs(input[addIdx].toInt())
+                while (tail > head && abs(input[dq[(tail - 1) % cap]].toInt()) <= v) tail--
+                dq[(tail++) % cap] = addIdx
+            }
+            val maxAbs = if (head < tail) abs(input[dq[head % cap]].toInt()) * scale else 0.0
+            val desired = if (maxAbs > ceiling) ceiling / maxAbs else 1.0
+            gainState = if (desired < gainState) {
+                val next = gainState + (desired - gainState) * attackCoef
+                if (next > desired) desired else next
+            } else {
+                gainState + (desired - gainState) * releaseCoef
+            }
+            var z = input[i] * scale * gainState
+            if (i < fadeIn) z *= (i + 1).toDouble() / (fadeIn + 1)
+            else if (i >= n - fadeOut) z *= (n - i).toDouble() / (fadeOut + 1)
+            z = softLimitV7(z)
+            out[i] = (z * 32767.0).roundToInt().coerceIn(-32768, 32767).toShort()
         }
         return out
     }
 
-    private fun softLimit(x: Double): Double {
-        val absX = abs(x)
-        val threshold = 0.85 // Limit clipping at 85% of max volume
-        if (absX <= threshold) return x
-        val sign = if (x >= 0) 1 else -1
-        val excess = absX - threshold
-        val compressed = threshold + (1.0 - threshold) * tanh(excess / (1.0 - threshold))
-        return sign * compressed
+    fun resampleTo48k(input: ShortArray, sampleRate: Int): ShortArray {
+        if (sampleRate == SAMPLE_RATE || input.isEmpty() || sampleRate <= 0) return input.copyOf()
+        val ratio = SAMPLE_RATE.toDouble() / sampleRate
+        val newSize = maxOf(1, (input.size * ratio).toInt())
+        val out = ShortArray(newSize)
+        for (i in 0 until newSize) {
+            val src = i / ratio
+            val i0 = src.toInt().coerceIn(0, input.size - 1)
+            val i1 = (i0 + 1).coerceIn(0, input.size - 1)
+            val frac = (src - i0).toFloat()
+            out[i] = (input[i0] * (1 - frac) + input[i1] * frac).toInt().coerceIn(-32768, 32767).toShort()
+        }
+        return out
+    }
+
+    private fun softLimitV7(x: Double): Double {
+        val a = abs(x)
+        if (a <= 0.86) return x
+        val sign = if (x >= 0) 1.0 else -1.0
+        val head = 0.115
+        val comp = 0.86 + head * tanh((a - 0.86) / head)
+        return sign * minOf(comp, 0.985)
     }
 
     fun applyAll(input: ShortArray, semitones: Float, echoMs: Int, echoFb: Float, drive: Float, echoState: EchoState): ShortArray {
@@ -9005,7 +9422,7 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             return
         }
 
-        val boostKey = "${file.nameWithoutExtension}_${(volumeLevel * 100).toInt()}_v3"
+        val boostKey = "${file.nameWithoutExtension}_${(volumeLevel * 100).toInt()}_v4"
         val boostFile = File(cacheDir, "boost_$boostKey.wav")
         if (boostFile.exists() && boostFile.lastModified() >= file.lastModified()) {
             playDirect(boostFile, file)
@@ -9019,8 +9436,8 @@ class GucciVoiceActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 Handler(Looper.getMainLooper()).post { Toast.makeText(this, "Decode failed", Toast.LENGTH_SHORT).show(); stopPlayback() }
                 return@Thread
             }
-            val boosted = VoiceProcessor.applyBoost(audio.samples, volumeLevel)
-            VoiceProcessor.saveWav(boostFile, boosted, audio.sampleRate)
+            val boosted = VoiceProcessor.applyBoost(VoiceProcessor.resampleTo48k(audio.samples, audio.sampleRate), volumeLevel)
+            VoiceProcessor.saveWav(boostFile, boosted, 48000)
             Handler(Looper.getMainLooper()).post {
                 if (currentPlayingFile?.absolutePath == file.absolutePath) {
                     playDirect(boostFile, file)
@@ -9410,6 +9827,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
 
     private val progressHandler = Handler(Looper.getMainLooper())
     private var progressRunnable: Runnable? = null
+    private var naturalStopRunnable: Runnable? = null
 
     private val prefs by lazy { getSharedPreferences("VoicePrefs", Context.MODE_PRIVATE) }
     private val favorites: Set<String> get() = try { prefs.getStringSet("favorites", emptySet()) ?: emptySet() } catch (e: Exception) { emptySet() }
@@ -9729,7 +10147,7 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
         pbPlayback?.progress = 0
         val thisFile = file
         Thread {
-            val boostKey = "${file.nameWithoutExtension}_${(volumeLevel * 100).toInt()}_v3"
+            val boostKey = "${file.nameWithoutExtension}_${(volumeLevel * 100).toInt()}_v4"
             val cachedPcm = File(cacheDir, "pcm_$boostKey.raw")
 
             // 🚀 Cache cleanup: agar purana cache 80MB se bada hai toh delete kar do
@@ -9753,8 +10171,9 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
                     }
                     return@Thread
                 }
-                boosted = VoiceProcessor.applyBoost(audio.samples, volumeLevel)
-                sr = audio.sampleRate
+                val samples48 = VoiceProcessor.resampleTo48k(audio.samples, audio.sampleRate)
+                boosted = VoiceProcessor.applyBoost(samples48, volumeLevel)
+                sr = 48000
                 val buf = java.nio.ByteBuffer.allocate(boosted.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
                 for (s in boosted) buf.putShort(s)
                 try { cachedPcm.writeBytes(buf.array()) } catch (_: Exception) {}
@@ -9905,11 +10324,17 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
 
                     progressHandler.postDelayed(this, 100)
                 } else {
-                    pbPlayback?.visibility = View.INVISIBLE
-                    tvFloaterTime?.visibility = View.GONE
+                    if (isInjectOn && gridAdapter?.playingFilePath != null) {
+                        // v7: injector ko ~350ms lead + AudioTrack buffer drain karne do, tab STOP bhejo
+                        pbPlayback?.progress = durationMs
+                        scheduleInjectorDrainStop(playToken)
+                    } else {
+                        pbPlayback?.visibility = View.INVISIBLE
+                        tvFloaterTime?.visibility = View.GONE
 
-                    if (gridAdapter?.playingFilePath != null) {
-                        stopPlayback()
+                        if (gridAdapter?.playingFilePath != null) {
+                            stopPlayback()
+                        }
                     }
                 }
             }
@@ -9917,7 +10342,23 @@ class GucciVoiceService : Service(), TextToSpeech.OnInitListener {
         progressHandler.post(progressRunnable!!)
     }
 
+    private fun scheduleInjectorDrainStop(token: Int) {
+        naturalStopRunnable?.let { progressHandler.removeCallbacks(it) }
+        val r = object : Runnable {
+            override fun run() {
+                if (token != playToken) { naturalStopRunnable = null; return }
+                if (isPaused) { progressHandler.postDelayed(this, 200); return }
+                naturalStopRunnable = null
+                if (gridAdapter?.playingFilePath != null) stopPlayback()
+            }
+        }
+        naturalStopRunnable = r
+        progressHandler.postDelayed(r, 900L)
+    }
+
     private fun stopProgressBar() {
+        naturalStopRunnable?.let { progressHandler.removeCallbacks(it) }
+        naturalStopRunnable = null
         progressRunnable?.let { progressHandler.removeCallbacks(it) }
         progressRunnable = null
         pbPlayback?.visibility = View.INVISIBLE
@@ -11200,9 +11641,7 @@ EOF
 # ==========================================
 echo "Hiding Assets and fixing code references..."
 
-# 1. Assets ke naam badal do
-mv app/src/main/assets/Gucci_core app/src/main/assets/sys_1.bin 2>/dev/null || true
-mv app/src/main/assets/Gucci_brutal app/src/main/assets/sys_2.bin 2>/dev/null || true
+# 1. Assets ke naam badal do (Gucci_core / Gucci_brutal server se original naam se download hote hain)
 mv app/src/main/assets/Gucci_Ch app/src/main/assets/ui_1.bin 2>/dev/null || true
 mv app/src/main/assets/Gucci_h app/src/main/assets/ui_2.bin 2>/dev/null || true
 mv app/src/main/assets/Gucci_O app/src/main/assets/ui_3.bin 2>/dev/null || true
@@ -11214,8 +11653,7 @@ mv app/src/main/assets/Gucci_M app/src/main/assets/ui_8.bin 2>/dev/null || true
 mv app/src/main/assets/Gucci_L app/src/main/assets/ui_9.bin 2>/dev/null || true
 
 # 2. Kotlin code mein references ko update karo (taaki features kaam karein)
-sed -i 's/Gucci_core/sys_1.bin/g' app/src/main/java/com/example/shtile/*.kt
-sed -i 's/Gucci_brutal/sys_2.bin/g' app/src/main/java/com/example/shtile/*.kt
+# Gucci_core / Gucci_brutal ke naam yahan replace NAHI hote (warna server download URL bigad jaata)
 sed -i 's/Gucci_Ch/ui_1.bin/g' app/src/main/java/com/example/shtile/*.kt
 sed -i 's/Gucci_h/ui_2.bin/g' app/src/main/java/com/example/shtile/*.kt
 sed -i 's/Gucci_O/ui_3.bin/g' app/src/main/java/com/example/shtile/*.kt
@@ -11343,7 +11781,7 @@ targets = [
 ]
 
 old = 'val boostKey = "${file.nameWithoutExtension}_${(volumeLevel * 100).toInt()}"'
-new = 'val boostKey = "${file.nameWithoutExtension}_${(volumeLevel * 100).toInt()}_v3"'
+new = 'val boostKey = "${file.nameWithoutExtension}_${(volumeLevel * 100).toInt()}_v4"'
 
 for path in targets:
     if not os.path.exists(path):
