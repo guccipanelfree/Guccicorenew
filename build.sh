@@ -182,6 +182,11 @@ cat > app/proguard-rules.pro << 'EOF'
 -keep class com.example.shtile.CoreTerminalActivity { *; }
 -keep class com.example.shtile.PasteEngine { *; }
 -keep class com.example.shtile.RemoteAssetHelper { *; }
+-keep class com.example.shtile.PrivilegedShell { *; }
+-keep class com.example.shtile.ShellUserService { *; }
+-keep class com.example.shtile.ShellRemoteProcess { *; }
+-keep class com.example.shtile.ShellPipeUtil { *; }
+-keep class com.example.shtile.ShellUserProtocol { *; }
 
 # Shizuku
 -keep class rikka.shizuku.** { *; }
@@ -2077,6 +2082,100 @@ object AssetDecryptor {
         outFile.outputStream().use { it.write(dec) }
         return outFile
     }
+
+    private fun xorBytes(raw: ByteArray): ByteArray {
+        val key = KEY
+        val out = ByteArray(raw.size)
+        for (i in raw.indices) {
+            out[i] = (raw[i].toInt() xor key[i % key.size].toInt()).toByte()
+        }
+        return out
+    }
+
+    /**
+     * Driver files are copied raw into assets by build.sh, but older packages may
+     * contain XOR-encrypted drivers. Detect the real format instead of blindly
+     * XOR-decrypting plaintext scripts (which corrupts line 1 and makes sh fail
+     * with "syntax error: unexpected newline / )").
+     */
+    fun loadScriptAssetToBytes(context: Context, assetPath: String): ByteArray {
+        val raw = context.assets.open(assetPath).use { it.readBytes() }
+        if (raw.isEmpty()) return raw
+        val decoded = xorBytes(raw)
+
+        if (isElf(raw)) return raw
+        if (isElf(decoded)) return decoded
+
+        val rawText = looksLikeTextScript(raw)
+        val decText = looksLikeTextScript(decoded)
+        val rawScore = shellScriptScore(raw)
+        val decScore = shellScriptScore(decoded)
+
+        val chosen: ByteArray = when {
+            rawScore > decScore -> raw
+            decScore > rawScore -> decoded
+            rawText && !decText -> raw
+            decText && !rawText -> decoded
+            rawText && decText -> raw
+            // Neither looks like text and neither has ELF magic: build.sh copies
+            // drivers raw, so assume plaintext binary unless XOR produced text.
+            else -> raw
+        }
+        return normalizeScript(chosen)
+    }
+
+    /** Alias used by DriverLoaderActivity. */
+    fun loadDriverAssetToBytes(context: Context, assetPath: String): ByteArray =
+        loadScriptAssetToBytes(context, assetPath)
+
+    private fun isElf(bytes: ByteArray): Boolean =
+        bytes.size >= 4 && bytes[0] == 0x7F.toByte() && bytes[1] == 'E'.code.toByte() &&
+            bytes[2] == 'L'.code.toByte() && bytes[3] == 'F'.code.toByte()
+
+    private fun looksLikeTextScript(bytes: ByteArray): Boolean {
+        if (bytes.isEmpty()) return false
+        var printable = 0
+        for (b in bytes) {
+            val v = b.toInt() and 0xFF
+            if (v == 0) return false
+            if (v == 9 || v == 10 || v == 13 || v in 32..126 || v >= 0xC0) printable++
+        }
+        return printable.toDouble() / bytes.size.toDouble() >= 0.92
+    }
+
+    private fun shellScriptScore(bytes: ByteArray): Int {
+        if (!looksLikeTextScript(bytes)) return -1
+        val text = try { String(bytes, Charsets.UTF_8) } catch (_: Throwable) { return -1 }
+        var score = 1
+        val trimmed = text.trimStart('\uFEFF', ' ', '\t', '\r', '\n')
+        if (trimmed.startsWith("#!")) score += 6
+        if (trimmed.startsWith("#!/system/bin/sh") || trimmed.startsWith("#!/bin/sh")) score += 4
+        if (text.contains("insmod")) score += 3
+        if (text.contains("/system/bin/sh")) score += 2
+        if (text.contains("telegram", true) || text.contains("@PFSR")) score += 2
+        if (text.contains("select ", true) || text.contains("choose ", true) || text.contains("enter option", true)) score += 2
+        if (text.contains("echo ")) score += 1
+        if (text.contains("read ")) score += 1
+        if (text.contains("exit ")) score += 1
+        if (text.contains("ksud") || text.contains("kernelsu", true)) score += 1
+        if (text.contains("ksu") || text.contains("magisk", true)) score += 1
+        // Penalise random control characters / replacement chars.
+        var bad = 0
+        for (ch in text.take(4096)) {
+            if (ch == '\uFFFD' || (ch.code < 32 && ch != '\n' && ch != '\r' && ch != '\t')) bad++
+        }
+        score -= bad
+        return score
+    }
+
+    private fun normalizeScript(bytes: ByteArray): ByteArray {
+        if (!looksLikeTextScript(bytes)) return bytes
+        var text = String(bytes, Charsets.UTF_8)
+        if (text.startsWith("\uFEFF")) text = text.substring(1)
+        text = text.replace("\r\n", "\n").replace('\r', '\n')
+        if (text.isNotEmpty() && !text.endsWith("\n")) text += "\n"
+        return text.toByteArray(Charsets.UTF_8)
+    }
 }
 EOF
 cat > app/src/main/java/com/example/shtile/Installer.kt << 'EOF'
@@ -2873,15 +2972,243 @@ object ShellInjector {
 }
 EOF
 
+cat > app/src/main/java/com/example/shtile/ShellUserService.kt << 'EOF'
+package com.example.shtile
+
+import android.os.Binder
+import android.os.IBinder
+import android.os.Parcel
+import android.os.ParcelFileDescriptor
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+
+/**
+ * Binder protocol used between the app and our Shizuku UserService fallback.
+ * Manual Parcel transactions keep this independent of AIDL code generation and
+ * work even if a Shizuku server build no longer exposes newProcess().
+ */
+object ShellUserProtocol {
+    const val DESCRIPTOR = "com.example.shtile.IShellUserService"
+    const val CODE_PING = 0
+    const val CODE_NEW_PROCESS = 1
+
+    const val PROCESS_DESCRIPTOR = "moe.shizuku.server.IRemoteProcess"
+    const val P_GET_OUTPUT_STREAM = 1
+    const val P_GET_INPUT_STREAM = 2
+    const val P_GET_ERROR_STREAM = 3
+    const val P_WAIT_FOR = 4
+    const val P_EXIT_VALUE = 5
+    const val P_DESTROY = 6
+    const val P_ALIVE = 7
+}
+
+/**
+ * Runs inside the Shizuku UserService process (uid 2000 shell for ADB Shizuku).
+ * Must have a public no-arg constructor and be kept by ProGuard.
+ */
+class ShellUserService : Binder() {
+    override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
+        val out = reply ?: return false
+        if (code == ShellUserProtocol.CODE_PING) {
+            data.enforceInterface(ShellUserProtocol.DESCRIPTOR)
+            out.writeNoException()
+            out.writeInt(1)
+            return true
+        }
+        if (code == ShellUserProtocol.CODE_NEW_PROCESS) {
+            data.enforceInterface(ShellUserProtocol.DESCRIPTOR)
+            try {
+                val cmdCount = data.readInt()
+                val cmd = Array(if (cmdCount > 0) cmdCount else 0) { data.readString() ?: "" }
+                val envCount = data.readInt()
+                val env: Array<String>? = if (envCount < 0) null else Array(envCount) { data.readString() ?: "" }
+                val dir = data.readString()
+                val process = Runtime.getRuntime().exec(
+                    cmd,
+                    env,
+                    if (dir.isNullOrEmpty()) null else File(dir)
+                )
+                out.writeNoException()
+                out.writeStrongBinder(ShellRemoteProcess(process))
+            } catch (t: Throwable) {
+                out.writeException(asException(t))
+            }
+            return true
+        }
+        return super.onTransact(code, data, reply, flags)
+    }
+
+    private fun asException(t: Throwable): Exception =
+        t as? Exception ?: RuntimeException(t)
+}
+
+/** Binder wrapper around one Process running inside the UserService process. */
+class ShellRemoteProcess(private val process: Process) : Binder() {
+    private var outputPfd: ParcelFileDescriptor? = null
+    private var inputPfd: ParcelFileDescriptor? = null
+    private var errorPfd: ParcelFileDescriptor? = null
+
+    @Synchronized
+    private fun outputPfd(): ParcelFileDescriptor {
+        var p = outputPfd
+        if (p == null) {
+            p = ShellPipeUtil.pipeTo(process.outputStream)
+            outputPfd = p
+        }
+        return p
+    }
+
+    @Synchronized
+    private fun inputPfd(): ParcelFileDescriptor {
+        var p = inputPfd
+        if (p == null) {
+            p = ShellPipeUtil.pipeFrom(process.inputStream)
+            inputPfd = p
+        }
+        return p
+    }
+
+    @Synchronized
+    private fun errorPfd(): ParcelFileDescriptor {
+        var p = errorPfd
+        if (p == null) {
+            p = ShellPipeUtil.pipeFrom(process.errorStream)
+            errorPfd = p
+        }
+        return p
+    }
+
+    override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
+        val out = reply ?: return false
+        if (code in 1..7) {
+            data.enforceInterface(ShellUserProtocol.PROCESS_DESCRIPTOR)
+            try {
+                when (code) {
+                    ShellUserProtocol.P_GET_OUTPUT_STREAM -> writePfdResult(out, outputPfd())
+                    ShellUserProtocol.P_GET_INPUT_STREAM -> writePfdResult(out, inputPfd())
+                    ShellUserProtocol.P_GET_ERROR_STREAM -> writePfdResult(out, errorPfd())
+                    ShellUserProtocol.P_WAIT_FOR -> {
+                        val exit = try {
+                            process.waitFor()
+                        } catch (e: InterruptedException) {
+                            throw RuntimeException(e)
+                        }
+                        out.writeNoException()
+                        out.writeInt(exit)
+                    }
+                    ShellUserProtocol.P_EXIT_VALUE -> {
+                        val exit = process.exitValue()
+                        out.writeNoException()
+                        out.writeInt(exit)
+                    }
+                    ShellUserProtocol.P_DESTROY -> {
+                        process.destroy()
+                        out.writeNoException()
+                    }
+                    ShellUserProtocol.P_ALIVE -> {
+                        val alive = try {
+                            process.exitValue()
+                            false
+                        } catch (_: IllegalThreadStateException) {
+                            true
+                        }
+                        out.writeNoException()
+                        out.writeInt(if (alive) 1 else 0)
+                    }
+                }
+            } catch (t: Throwable) {
+                out.writeException(t as? Exception ?: RuntimeException(t))
+            }
+            return true
+        }
+        return super.onTransact(code, data, reply, flags)
+    }
+
+    private fun writePfdResult(reply: Parcel, pfd: ParcelFileDescriptor?) {
+        reply.writeNoException()
+        if (pfd != null) {
+            reply.writeInt(1)
+            pfd.writeToParcel(reply, 1)
+        } else {
+            reply.writeInt(0)
+        }
+    }
+}
+
+/** Minimal copy of Shizuku server's pipe helpers for file-descriptor streaming. */
+object ShellPipeUtil {
+    fun pipeTo(out: OutputStream): ParcelFileDescriptor {
+        val pipe = ParcelFileDescriptor.createPipe()
+        val readSide = pipe[0]
+        val writeSide = pipe[1]
+        val t = Thread {
+            try {
+                ParcelFileDescriptor.AutoCloseInputStream(readSide).use { input ->
+                    val buf = ByteArray(16 * 1024)
+                    while (true) {
+                        val n = try { input.read(buf) } catch (_: Throwable) { -1 }
+                        if (n <= 0) break
+                        out.write(buf, 0, n)
+                        out.flush()
+                    }
+                }
+            } catch (_: Throwable) {
+            } finally {
+                try { out.close() } catch (_: Throwable) {}
+            }
+        }
+        t.isDaemon = true
+        t.name = "gucci-pipe-to"
+        t.start()
+        return writeSide
+    }
+
+    fun pipeFrom(input: InputStream): ParcelFileDescriptor {
+        val pipe = ParcelFileDescriptor.createPipe()
+        val readSide = pipe[0]
+        val writeSide = pipe[1]
+        val t = Thread {
+            try {
+                ParcelFileDescriptor.AutoCloseOutputStream(writeSide).use { output ->
+                    val buf = ByteArray(16 * 1024)
+                    while (true) {
+                        val n = try { input.read(buf) } catch (_: Throwable) { -1 }
+                        if (n <= 0) break
+                        output.write(buf, 0, n)
+                        output.flush()
+                    }
+                }
+            } catch (_: Throwable) {
+            } finally {
+                try { input.close() } catch (_: Throwable) {}
+            }
+        }
+        t.isDaemon = true
+        t.name = "gucci-pipe-from"
+        t.start()
+        return readSide
+    }
+}
+EOF
 cat > app/src/main/java/com/example/shtile/PrivilegedShell.kt << 'EOF'
 package com.example.shtile
 
+import android.content.ComponentName
+import android.content.ServiceConnection
 import android.content.pm.PackageManager
+import android.os.IBinder
+import android.os.Parcel
+import android.os.ParcelFileDescriptor
 import rikka.shizuku.Shizuku
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Single entry point for privileged shell commands.
@@ -2904,8 +3231,75 @@ object PrivilegedShell {
     private const val SHELL_PATH =
         "export PATH=/system/bin:/system/xbin:/sbin:/vendor/bin:/data/adb/magisk:/data/adb/ksu/bin:/data/adb/ap/bin:\$PATH 2>/dev/null; "
 
+    private const val SHIZUKU_SERVICE_DESCRIPTOR = "moe.shizuku.server.IShizukuService"
+    private const val SHIZUKU_TRANSACTION_NEW_PROCESS = 8
+    private const val REMOTE_PROCESS_DESCRIPTOR = "moe.shizuku.server.IRemoteProcess"
+    private const val RP_GET_OUTPUT_STREAM = 1
+    private const val RP_GET_INPUT_STREAM = 2
+    private const val RP_GET_ERROR_STREAM = 3
+    private const val RP_WAIT_FOR = 4
+    private const val RP_EXIT_VALUE = 5
+    private const val RP_DESTROY = 6
+    private const val RP_ALIVE = 7
+
+    private const val USER_SERVICE_PACKAGE = "com.example.shtile"
+    private const val USER_SERVICE_CLASS = "com.example.shtile.ShellUserService"
+
     @Volatile private var lastRootCheck = 0L
     @Volatile private var lastRootValue = false
+
+    /** Last failure reason for UI diagnostics (kept short and human readable). */
+    @Volatile var lastError: String = ""
+        private set
+    @Volatile var lastShizukuError: String = ""
+        private set
+
+    private fun setError(prefix: String, t: Throwable? = null, msg: String? = null) {
+        val detail = msg ?: t?.message ?: t?.javaClass?.simpleName ?: "unknown error"
+        val text = if (prefix.isBlank()) detail else "$prefix: $detail"
+        lastError = text
+        if (prefix.contains("Shizuku", true) || prefix.contains("shizuku", false)) {
+            lastShizukuError = text
+        }
+    }
+
+    private fun clearError() {
+        lastError = ""
+    }
+
+    private fun describe(t: Throwable): String {
+        var cur: Throwable = t
+        var depth = 0
+        while (cur.cause != null && cur.cause !== cur && depth < 4) {
+            cur = cur.cause!!
+            depth++
+        }
+        return cur.message ?: cur.javaClass.simpleName
+    }
+
+    /**
+     * Process.waitFor(timeout, TimeUnit) and Process.isAlive() are API 26+.
+     * App minSdk is 24, so poll exitValue() instead (safe on Android 7+).
+     */
+    private fun waitForProcess(p: Process, timeoutMs: Long): Boolean {
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs.coerceAtLeast(500L))
+        while (true) {
+            try {
+                p.exitValue()
+                return true
+            } catch (_: IllegalThreadStateException) {
+            } catch (_: Throwable) {
+                return false
+            }
+            if (System.nanoTime() >= deadline) return false
+            try {
+                Thread.sleep(40L)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return false
+            }
+        }
+    }
 
     /** Real root check: runs `su -c id` and verifies uid=0 (bounded by timeout). */
     fun hasRoot(fresh: Boolean = false): Boolean {
@@ -2929,7 +3323,7 @@ object PrivilegedShell {
             }
             reader.isDaemon = true
             reader.start()
-            val exited = try { p.waitFor(1800L, TimeUnit.MILLISECONDS) } catch (_: Throwable) { false }
+            val exited = waitForProcess(p, 1800L)
             if (!exited) {
                 try { p.destroy() } catch (_: Throwable) {}
                 try { reader.join(250L) } catch (_: Throwable) {}
@@ -3023,18 +3417,311 @@ object PrivilegedShell {
         }
     }
 
+    // ---------------------------------------------------------------------
+    // Shizuku transport
+    // ---------------------------------------------------------------------
+
+    /**
+     * Wraps a remote IRemoteProcess binder without relying on Shizuku-API
+     * internal classes (which are private / planned for removal in API 14).
+     */
+    private class ShizukuBinderProcess(private val remote: IBinder) : Process() {
+        private var output: OutputStream? = null
+        private var input: InputStream? = null
+        private var error: InputStream? = null
+
+        private fun transactPfd(code: Int): ParcelFileDescriptor {
+            val data = Parcel.obtain()
+            val reply = Parcel.obtain()
+            try {
+                data.writeInterfaceToken(REMOTE_PROCESS_DESCRIPTOR)
+                if (!remote.transact(code, data, reply, 0)) {
+                    throw IllegalStateException("remote process transaction $code rejected")
+                }
+                reply.readException()
+                if (reply.readInt() != 0) {
+                    return ParcelFileDescriptor.CREATOR.createFromParcel(reply)
+                }
+                throw IllegalStateException("remote process returned null fd")
+            } finally {
+                data.recycle()
+                reply.recycle()
+            }
+        }
+
+        private fun transactInt(code: Int): Int {
+            val data = Parcel.obtain()
+            val reply = Parcel.obtain()
+            try {
+                data.writeInterfaceToken(REMOTE_PROCESS_DESCRIPTOR)
+                if (!remote.transact(code, data, reply, 0)) {
+                    throw IllegalStateException("remote process transaction $code rejected")
+                }
+                reply.readException()
+                return reply.readInt()
+            } finally {
+                data.recycle()
+                reply.recycle()
+            }
+        }
+
+        private fun transactVoid(code: Int) {
+            val data = Parcel.obtain()
+            val reply = Parcel.obtain()
+            try {
+                data.writeInterfaceToken(REMOTE_PROCESS_DESCRIPTOR)
+                if (remote.transact(code, data, reply, 0)) {
+                    reply.readException()
+                }
+            } finally {
+                data.recycle()
+                reply.recycle()
+            }
+        }
+
+        @Synchronized
+        override fun getOutputStream(): OutputStream {
+            output?.let { return it }
+            val os = ParcelFileDescriptor.AutoCloseOutputStream(transactPfd(RP_GET_OUTPUT_STREAM))
+            output = os
+            return os
+        }
+
+        @Synchronized
+        override fun getInputStream(): InputStream {
+            input?.let { return it }
+            val ins = ParcelFileDescriptor.AutoCloseInputStream(transactPfd(RP_GET_INPUT_STREAM))
+            input = ins
+            return ins
+        }
+
+        @Synchronized
+        override fun getErrorStream(): InputStream {
+            error?.let { return it }
+            val ins = ParcelFileDescriptor.AutoCloseInputStream(transactPfd(RP_GET_ERROR_STREAM))
+            error = ins
+            return ins
+        }
+
+        override fun waitFor(): Int = transactInt(RP_WAIT_FOR)
+
+        override fun waitFor(timeout: Long, unit: TimeUnit): Boolean {
+            val deadline = System.nanoTime() + unit.toNanos(timeout.coerceAtLeast(0L))
+            while (true) {
+                val alive = try {
+                    transactInt(RP_ALIVE) != 0
+                } catch (_: Throwable) {
+                    return false
+                }
+                if (!alive) return true
+                if (System.nanoTime() >= deadline) return false
+                try {
+                    Thread.sleep(50L)
+                } catch (_: InterruptedException) {
+                    throw InterruptedException()
+                }
+            }
+        }
+
+        override fun exitValue(): Int {
+            return try {
+                transactInt(RP_EXIT_VALUE)
+            } catch (e: IllegalArgumentException) {
+                // RemoteProcessHolder.exitValue() throws IllegalThreadStateException,
+                // which Parcel.writeException/readException flattens to
+                // IllegalArgumentException. Restore the Process contract.
+                throw IllegalThreadStateException(e.message)
+            }
+        }
+
+        override fun destroy() {
+            try { transactVoid(RP_DESTROY) } catch (_: Throwable) {}
+        }
+
+        override fun isAlive(): Boolean = try {
+            transactInt(RP_ALIVE) != 0
+        } catch (_: Throwable) {
+            try {
+                exitValue()
+                false
+            } catch (_: IllegalThreadStateException) {
+                true
+            } catch (_: Throwable) {
+                remote.pingBinder()
+            }
+        }
+    }
+
+    /** Direct binder call to IShizukuService.newProcess (transaction 8). */
+    private fun newProcessViaServiceBinder(
+        binder: IBinder,
+        cmd: Array<String>,
+        env: Array<String>?,
+        dir: String?
+    ): Process {
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        try {
+            data.writeInterfaceToken(SHIZUKU_SERVICE_DESCRIPTOR)
+            data.writeStringArray(cmd)
+            data.writeStringArray(env)
+            data.writeString(dir)
+            if (!binder.transact(SHIZUKU_TRANSACTION_NEW_PROCESS, data, reply, 0)) {
+                throw IllegalStateException("Shizuku service rejected newProcess transaction")
+            }
+            reply.readException()
+            val remote = reply.readStrongBinder()
+                ?: throw IllegalStateException("Shizuku returned null process binder")
+            return ShizukuBinderProcess(remote)
+        } finally {
+            data.recycle()
+            reply.recycle()
+        }
+    }
+
+    @Volatile private var shellUserServiceBinder: IBinder? = null
+    @Volatile private var userServiceArgsRef: Any? = null
+    private val userServiceLock = Any()
+
+    private fun getShellUserServiceBinder(): IBinder? {
+        shellUserServiceBinder?.let { if (it.pingBinder()) return it }
+        synchronized(userServiceLock) {
+            shellUserServiceBinder?.let { if (it.pingBinder()) return it }
+            val latch = CountDownLatch(1)
+            val ref = AtomicReference<IBinder?>(null)
+            val conn = object : ServiceConnection {
+                override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+                    ref.set(service)
+                    latch.countDown()
+                }
+
+                override fun onServiceDisconnected(name: ComponentName?) {
+                    shellUserServiceBinder = null
+                }
+            }
+            val args = Shizuku.UserServiceArgs(
+                ComponentName(USER_SERVICE_PACKAGE, USER_SERVICE_CLASS)
+            )
+                .daemon(false)
+                .tag("gucci-shell")
+                .version(2)
+                .processNameSuffix("gucci_shell")
+            userServiceArgsRef = args
+            try {
+                Shizuku.bindUserService(args, conn)
+            } catch (t: Throwable) {
+                setError("Shizuku UserService bind failed", t)
+                return null
+            }
+            val connected = try {
+                latch.await(12000L, TimeUnit.MILLISECONDS)
+            } catch (_: InterruptedException) {
+                false
+            }
+            if (!connected) {
+                setError("Shizuku UserService timeout", msg = "service connect nahi hua")
+                return null
+            }
+            val b = ref.get()
+            if (b == null || !b.pingBinder()) {
+                setError("Shizuku UserService invalid binder")
+                return null
+            }
+            shellUserServiceBinder = b
+            return b
+        }
+    }
+
+    /** Fallback via our own Shizuku UserService (works even if newProcess is removed). */
+    private fun newProcessViaUserService(
+        cmd: Array<String>,
+        env: Array<String>?,
+        dir: String?
+    ): Process? {
+        val binder = getShellUserServiceBinder() ?: return null
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        try {
+            data.writeInterfaceToken(ShellUserProtocol.DESCRIPTOR)
+            data.writeInt(cmd.size)
+            for (s in cmd) data.writeString(s)
+            if (env == null) {
+                data.writeInt(-1)
+            } else {
+                data.writeInt(env.size)
+                for (s in env) data.writeString(s)
+            }
+            data.writeString(dir)
+            if (!binder.transact(ShellUserProtocol.CODE_NEW_PROCESS, data, reply, 0)) {
+                throw IllegalStateException("UserService rejected newProcess")
+            }
+            reply.readException()
+            val remote = reply.readStrongBinder()
+                ?: throw IllegalStateException("UserService returned null process binder")
+            return ShizukuBinderProcess(remote)
+        } catch (t: Throwable) {
+            setError("Shizuku UserService newProcess failed", t)
+            return null
+        } finally {
+            data.recycle()
+            reply.recycle()
+        }
+    }
+
     /** Low-level Shizuku remote process (requires granted permission). */
     fun newShizukuProcess(
         cmd: Array<String>,
         env: Array<String>? = null,
         dir: String? = null
     ): Process? {
-        if (!hasShizukuPermission()) return null
-        return try {
-            newProcessMethod?.invoke(null, cmd, env, dir) as? Process
-        } catch (_: Throwable) {
-            null
+        clearError()
+        if (!hasShizukuPermission()) {
+            setError("Shizuku permission not granted")
+            lastShizukuError = lastError
+            return null
         }
+
+        // 1) Preferred: direct binder transaction to IShizukuService.newProcess.
+        //    No reflection, no dependence on private API classes.
+        try {
+            val binder = Shizuku.getBinder()
+            if (binder != null && binder.pingBinder()) {
+                val p = newProcessViaServiceBinder(binder, cmd, env, dir)
+                lastShizukuError = ""
+                return p
+            }
+            setError("Shizuku binder not available")
+        } catch (t: Throwable) {
+            setError("Shizuku binder newProcess failed", t)
+        }
+
+        // 2) Legacy reflection fallback (kept for unusual Shizuku builds).
+        try {
+            val m = newProcessMethod
+            if (m != null) {
+                val p = m.invoke(null, cmd, env, dir) as? Process
+                if (p != null) {
+                    lastShizukuError = ""
+                    return p
+                }
+            }
+        } catch (t: Throwable) {
+            val extra = "reflection: ${describe(t)}"
+            val prev = lastShizukuError
+            setError(if (prev.isBlank()) "Shizuku $extra" else "Shizuku $prev; $extra")
+        }
+
+        // 3) Official UserService fallback.
+        val prev = lastShizukuError
+        val p = newProcessViaUserService(cmd, env, dir)
+        if (p != null) {
+            lastShizukuError = ""
+            return p
+        }
+        if (prev.isNotBlank() && !lastShizukuError.contains(prev)) {
+            lastShizukuError = "$prev; $lastShizukuError"
+        }
+        return null
     }
 
     private fun waitAndRead(p: Process, timeoutMs: Long): Pair<Int, String> {
@@ -3042,7 +3729,7 @@ object PrivilegedShell {
         val outLock = Any()
         val readers = ArrayList<Thread>()
 
-        fun drain(stream: java.io.InputStream?) {
+        fun drain(stream: InputStream?) {
             if (stream == null) return
             val t = Thread {
                 try {
@@ -3064,11 +3751,7 @@ object PrivilegedShell {
         drain(p.inputStream)
         try { drain(p.errorStream) } catch (_: Throwable) {}
 
-        val exited = try {
-            p.waitFor(timeoutMs.coerceAtLeast(500L), TimeUnit.MILLISECONDS)
-        } catch (_: Throwable) {
-            false
-        }
+        val exited = waitForProcess(p, timeoutMs)
         if (!exited) {
             try { p.destroy() } catch (_: Throwable) {}
         }
@@ -3087,7 +3770,10 @@ object PrivilegedShell {
             when (mode) {
                 Mode.ROOT -> ProcessBuilder("su", "-c", fullCmd).redirectErrorStream(true).start()
                 Mode.SHIZUKU -> newShizukuProcess(arrayOf("/system/bin/sh", "-c", fullCmd))
-                    ?: return Result(false, -1, "", mode, "Shizuku process failed (permission/server?)")
+                    ?: return Result(
+                        false, -1, "", mode,
+                        "Shizuku process failed: ${lastShizukuError.ifBlank { "permission/server?" }}"
+                    )
                 else -> return Result(false, -1, "", mode, "No privileged shell")
             }
         } catch (t: Throwable) {
@@ -3132,13 +3818,25 @@ object PrivilegedShell {
         mode: Mode = currentMode(),
         chmod: String? = "755"
     ): Boolean {
-        if (mode == Mode.NONE) return false
+        clearError()
+        if (mode == Mode.NONE) {
+            setError("No root or Shizuku permission")
+            return false
+        }
         val quoted = shellQuote(path)
         try {
             val cmd = SHELL_PATH + "cat > $quoted"
             val p: Process = when (mode) {
                 Mode.ROOT -> ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
-                Mode.SHIZUKU -> newShizukuProcess(arrayOf("/system/bin/sh", "-c", cmd)) ?: return false
+                Mode.SHIZUKU -> {
+                    val proc = newShizukuProcess(arrayOf("/system/bin/sh", "-c", cmd))
+                    if (proc == null) {
+                        setError("Shizuku write spawn failed: ${lastShizukuError.ifBlank { "permission/server?" }}")
+                        lastShizukuError = lastError
+                        return false
+                    }
+                    proc
+                }
                 else -> return false
             }
             val drain = Thread {
@@ -3166,6 +3864,7 @@ object PrivilegedShell {
             val finished = try { latch.await(15000L, TimeUnit.MILLISECONDS) } catch (_: InterruptedException) { false }
             if (!finished || codeRef.get() != 0) {
                 try { p.destroy() } catch (_: Throwable) {}
+                setError("write failed (exit ${codeRef.get()}${if (!finished) ", timeout" else ""})")
                 return false
             }
             try { drain.join(300L) } catch (_: InterruptedException) {}
@@ -3175,10 +3874,14 @@ object PrivilegedShell {
                     "chmod $chmod $quoted 2>/dev/null && (chcon --reference=/data/local/tmp $quoted 2>/dev/null || true)",
                     6000L
                 )
-                if (!r.ok) return false
+                if (!r.ok) {
+                    setError("chmod/chcon failed: ${r.error}")
+                    return false
+                }
             }
             return true
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            setError("write exception", t)
             return false
         }
     }
@@ -3284,24 +3987,12 @@ cat > app/src/main/java/com/example/shtile/PasteEngine.kt << 'EOF'
 package com.example.shtile
 
 import android.content.Context
-import android.content.pm.PackageManager
-import rikka.shizuku.Shizuku
 import java.io.File
 import java.util.UUID
 
 object PasteEngine {
-    private fun isShizukuAvailable(): Boolean = try {
-        Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-    } catch (_: Throwable) { false }
-
-    private fun shizukuProcess(cmd: String): Process? {
-        return try {
-            val m = Shizuku::class.java.getDeclaredMethod(
-                "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
-            m.isAccessible = true
-            m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as? Process
-        } catch (_: Throwable) { null }
-    }
+    private fun isPrivateAppPath(path: String): Boolean =
+        path.startsWith("/data/user/0/") || path.startsWith("/data/data/")
 
     private fun toMediaPath(path: String): String =
         if (path.startsWith("/storage/emulated/0/"))
@@ -3313,7 +4004,7 @@ object PasteEngine {
             path.replaceFirst("/data/user/0/", "/data/data/")
         else path
 
-    // 🚀 Global namespace root runner (PdcachePatcher jaisa)
+    // 🚀 Root runner (global mount namespace + path variants) — only called when root exists
     private fun runRoot(cmd: String): Triple<Int, String, String> {
         val suPaths = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su")
         val su = suPaths.firstOrNull { File(it).exists() } ?: "su"
@@ -3338,6 +4029,29 @@ object PasteEngine {
         return Triple(-1, "", lastErr)
     }
 
+    private fun pasteViaShizuku(dec: ByteArray, dir: String, fullTarget: String): String? {
+        if (!PrivilegedShell.hasShizukuPermission()) return "Shizuku permission not granted"
+        if (isPrivateAppPath(dir)) {
+            return "Root required: app private storage (/data/user/0) Shizuku (uid 2000) se accessible nahi hai"
+        }
+        val tmpPath = "/data/local/tmp/.g_${UUID.randomUUID().toString().replace("-", "")}"
+        if (!PrivilegedShell.writeFile(tmpPath, dec, PrivilegedShell.Mode.SHIZUKU, null)) {
+            return "Shizuku tmp write failed: ${PrivilegedShell.lastError.ifBlank { PrivilegedShell.lastShizukuError.ifBlank { "unknown" } }}"
+        }
+        val refDir = dir.trimEnd('/')
+        val qDir = PrivilegedShell.shellQuote(dir)
+        val qFull = PrivilegedShell.shellQuote(fullTarget)
+        val qTmp = PrivilegedShell.shellQuote(tmpPath)
+        val qRef = PrivilegedShell.shellQuote(refDir)
+        val cmd = "mkdir -p $qDir && cp -f $qTmp $qFull && (chmod 666 $qFull 2>/dev/null || true) && " +
+            "(chcon --reference=$qRef $qFull 2>/dev/null || true) && rm -f $qTmp && [ -s $qFull ] && echo PASTE_OK"
+        val r = PrivilegedShell.execAs(PrivilegedShell.Mode.SHIZUKU, cmd, 20000L)
+        if (r.ok && r.output.contains("PASTE_OK")) return null
+        PrivilegedShell.execAs(PrivilegedShell.Mode.SHIZUKU, "rm -f $qTmp 2>/dev/null; true", 3000L)
+        val detail = r.error.ifBlank { r.output }.trim().take(140)
+        return "Shizuku copy failed: ${detail.ifBlank { "unknown error" }}"
+    }
+
     fun pasteBytes(context: Context, dec: ByteArray, targetDir: String, targetFileName: String): String? {
         val dir = if (targetDir.endsWith("/")) targetDir else "$targetDir/"
         val fullTarget = "$dir$targetFileName"
@@ -3354,81 +4068,77 @@ object PasteEngine {
             }
         } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
 
-        // 2️⃣ Shizuku (non-root, public storage only)
-        if (isShizukuAvailable() && !dir.startsWith("/data/user/0/") && !dir.startsWith("/data/data/")) {
+        // 2️⃣ Root (preferred when available — also handles /data/user/0 paths)
+        if (PrivilegedShell.hasRoot()) {
             try {
-                val tmpPath = "/data/local/tmp/.g_${UUID.randomUUID().toString().replace("-", "")}"
-                val p1 = shizukuProcess("cat > '$tmpPath'") ?: throw Exception("shizuku write fail")
-                p1.outputStream.write(dec); p1.outputStream.flush(); p1.outputStream.close()
-                p1.waitFor()
+                val tmp = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}")
+                tmp.writeBytes(dec)
 
-                val refDir = dir.trimEnd('/')
-                val cmd = "mkdir -p '$dir' && cp -f '$tmpPath' '$fullTarget' && chmod 777 '$fullTarget' && (chcon --reference='$refDir' '$fullTarget' 2>/dev/null || true) && rm -f '$tmpPath' && echo PASTE_OK"
-                val p2 = shizukuProcess(cmd) ?: throw Exception("shizuku copy fail")
-                val out = p2.inputStream.bufferedReader().readText()
-                p2.waitFor()
-                if (out.contains("PASTE_OK")) return null
-                lastErr = "Shizuku: ${out.take(80)}"
-            } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
-        }
+                val dirVariants = listOf(
+                    dir,
+                    toMediaPath(dir),
+                    normalizeInternal(dir)
+                ).distinct()
 
-        // 3️⃣ Root — global namespace + all path variants
-        try {
-            val tmp = File(context.cacheDir, ".g_${UUID.randomUUID().toString().replace("-", "")}")
-            tmp.writeBytes(dec)
+                for (tryDir in dirVariants) {
+                    val tryRef = tryDir.trimEnd('/')
+                    val tryFull = "${tryDir}${targetFileName}"
 
-            val dirVariants = listOf(
-                dir,
-                toMediaPath(dir),
-                normalizeInternal(dir)
-            ).distinct()
+                    // Copy temp to /data/local/tmp first (root always sees it)
+                    val tmpInTmp = "/data/local/tmp/.p_${UUID.randomUUID().toString().replace("-", "")}"
+                    val resTmp = runRoot("cp '${tmp.absolutePath}' '$tmpInTmp' && chmod 644 '$tmpInTmp'")
+                    if (resTmp.first != 0) { lastErr = "tmp copy: ${resTmp.third}"; continue }
 
-            for (tryDir in dirVariants) {
-                val tryRef = tryDir.trimEnd('/')
-                val tryFull = "${tryDir}${targetFileName}"
+                    val script = File(context.cacheDir, ".g_paste_${UUID.randomUUID().toString().replace("-", "")}.sh")
+                    script.writeText("""
+                        #!/system/bin/sh
+                        TARGET_DIR="$tryDir"
+                        mkdir -p "${'$'}TARGET_DIR" || exit 1
+                        cp -f "$tmpInTmp" "$tryFull" || exit 2
+                        chmod 777 "$tryFull" 2>/dev/null
+                        REF=$(stat -c '%u:%g' "${'$'}TARGET_DIR" 2>/dev/null)
+                        [ -n "${'$'}REF" ] && chown "${'$'}REF" "$tryFull" 2>/dev/null
+                        CTX=$(ls -Zd "$tryRef" 2>/dev/null | awk '{print ${'$'}1}')
+                        if [ -n "${'$'}CTX" ] && [ "${'$'}CTX" != "?" ]; then
+                            chcon "${'$'}CTX" "$tryFull" 2>/dev/null
+                        else
+                            chcon --reference="$tryRef" "$tryFull" 2>/dev/null
+                        fi
+                        rm -f "$tmpInTmp"
+                        [ -s "$tryFull" ] || exit 3
+                        echo PASTE_SUCCESSFUL
+                    """.trimIndent())
+                    ProcessBuilder("su", "-c", "chmod 777 ${script.absolutePath}").start().waitFor()
 
-                // Copy temp to /data/local/tmp first (root always sees it)
-                val tmpInTmp = "/data/local/tmp/.p_${UUID.randomUUID().toString().replace("-", "")}"
-                val resTmp = runRoot("cp '${tmp.absolutePath}' '$tmpInTmp' && chmod 644 '$tmpInTmp'")
-                if (resTmp.first != 0) { lastErr = "tmp copy: ${resTmp.third}"; continue }
-
-                val script = File(context.cacheDir, ".g_paste_${UUID.randomUUID().toString().replace("-", "")}.sh")
-                script.writeText("""
-                    #!/system/bin/sh
-                    TARGET_DIR="$tryDir"
-                    mkdir -p "${'$'}TARGET_DIR" || exit 1
-                    cp -f "$tmpInTmp" "$tryFull" || exit 2
-                    chmod 777 "$tryFull" 2>/dev/null
-                    REF=$(stat -c '%u:%g' "${'$'}TARGET_DIR" 2>/dev/null)
-                    [ -n "${'$'}REF" ] && chown "${'$'}REF" "$tryFull" 2>/dev/null
-                    CTX=$(ls -Zd "$tryRef" 2>/dev/null | awk '{print ${'$'}1}')
-                    if [ -n "${'$'}CTX" ] && [ "${'$'}CTX" != "?" ]; then
-                        chcon "${'$'}CTX" "$tryFull" 2>/dev/null
-                    else
-                        chcon --reference="$tryRef" "$tryFull" 2>/dev/null
-                    fi
-                    rm -f "$tmpInTmp"
-                    [ -s "$tryFull" ] || exit 3
-                    echo PASTE_SUCCESSFUL
-                """.trimIndent())
-                ProcessBuilder("su", "-c", "chmod 777 ${script.absolutePath}").start().waitFor()
-
-                val res = runRoot("sh ${script.absolutePath}")
-                script.delete()
-                if (res.first == 0 && res.second.contains("PASTE_SUCCESSFUL")) {
-                    tmp.delete()
-                    return null
-                } else {
-                    lastErr = "Root: ${res.third} | out: ${res.second.take(80)}"
-                    try { runRoot("rm -f '$tmpInTmp'") } catch (_: Exception) {}
+                    val res = runRoot("sh ${script.absolutePath}")
+                    script.delete()
+                    if (res.first == 0 && res.second.contains("PASTE_SUCCESSFUL")) {
+                        tmp.delete()
+                        return null
+                    } else {
+                        lastErr = "Root: ${res.third} | out: ${res.second.take(80)}"
+                        try { runRoot("rm -f '$tmpInTmp'") } catch (_: Exception) {}
+                    }
                 }
+                tmp.delete()
+            } catch (e: Exception) {
+                lastErr = "Root: ${e.message}"
             }
-            tmp.delete()
-        } catch (e: Exception) {
-            lastErr = "Root: ${e.message}"
+            return lastErr ?: "Root paste failed"
         }
 
-        return lastErr ?: "All methods failed"
+        // 3️⃣ Shizuku (non-root, shell-accessible public storage only)
+        if (PrivilegedShell.hasShizukuPermission()) {
+            val err = pasteViaShizuku(dec, dir, fullTarget)
+            if (err == null) return null
+            return if (isPrivateAppPath(dir)) {
+                "Root required: ye mod app private storage (/data/user/0) likhta hai. Shizuku (uid 2000) se possible nahi."
+            } else {
+                err
+            }
+        }
+
+        return lastErr ?: "No root/Shizuku permission — file write failed"
     }
 
     fun deleteFile(context: Context, targetDir: String, targetFileName: String): String? {
@@ -3441,26 +4151,32 @@ object PasteEngine {
             if (!f.exists() || f.delete()) return null
         } catch (e: Exception) { lastErr = "Direct: ${e.message}" }
 
-        if (isShizukuAvailable() && !dir.startsWith("/data/user/0/") && !dir.startsWith("/data/data/")) {
+        if (PrivilegedShell.hasRoot()) {
             try {
-                val p = shizukuProcess("rm -f '$fullTarget' && echo DELETE_OK")
-                if (p != null) {
-                    val out = p.inputStream.bufferedReader().readText()
-                    if (out.contains("DELETE_OK")) return null
-                    lastErr = "Shizuku: ${out.take(80)}"
+                for (p in listOf(fullTarget, toMediaPath(fullTarget), normalizeInternal(fullTarget)).distinct()) {
+                    val res = runRoot("rm -f '$p' && echo DELETE_OK")
+                    if (res.first == 0 && res.second.contains("DELETE_OK")) return null
+                    lastErr = "Root: ${res.third}"
                 }
-            } catch (e: Exception) { lastErr = "Shizuku: ${e.message}" }
+            } catch (e: Exception) { lastErr = "Root: ${e.message}" }
+            return lastErr ?: "Delete failed"
         }
 
-        try {
-            for (p in listOf(fullTarget, toMediaPath(fullTarget), normalizeInternal(fullTarget)).distinct()) {
-                val res = runRoot("rm -f '$p' && echo DELETE_OK")
-                if (res.first == 0 && res.second.contains("DELETE_OK")) return null
-                lastErr = "Root: ${res.third}"
+        if (PrivilegedShell.hasShizukuPermission()) {
+            if (isPrivateAppPath(dir)) {
+                return "Root required: app private storage (/data/user/0) Shizuku (uid 2000) se accessible nahi hai"
             }
-        } catch (e: Exception) { lastErr = "Root: ${e.message}" }
+            val r = PrivilegedShell.execAs(
+                PrivilegedShell.Mode.SHIZUKU,
+                "rm -f ${PrivilegedShell.shellQuote(fullTarget)} && echo DELETE_OK",
+                10000L
+            )
+            if (r.ok && r.output.contains("DELETE_OK")) return null
+            lastErr = "Shizuku: ${r.error.ifBlank { r.output }.take(100)}"
+            return lastErr
+        }
 
-        return lastErr ?: "Delete failed"
+        return lastErr ?: "No root/Shizuku permission — delete failed"
     }
 }
 EOF
@@ -3517,6 +4233,14 @@ object PdcachePatcher {
     // on=true  → offHex → onHex  (moves to ON state)
     // on=false → onHex → offHex  (reverts to OFF state)
     fun patch(context: Context, targetPath: String, on: Boolean, onHex: String, offHex: String): String? {
+        if (targetPath.isEmpty()) return "Empty target path"
+        if (!PrivilegedShell.hasRoot()) {
+            return if (PrivilegedShell.hasShizukuPermission()) {
+                "Root required: pdcache app private storage (/data/user/0) me hai; Shizuku (uid 2000) se patch nahi ho sakta."
+            } else {
+                "Root required for pdcache hex patch"
+            }
+        }
         val fromStr = if (on) offHex else onHex
         val toStr = if (on) onHex else offHex
         if (fromStr.isEmpty() || toStr.isEmpty()) return "Empty hex values"
@@ -3913,7 +4637,14 @@ object AudioRouter {
                     val scriptPath = "/data/local/tmp/run_$token.sh"
 
                     if (!PrivilegedShell.writeFile(tmpPath, dexBytes, mode, "755")) {
-                        postMain { onResult(false, "❌ Injector write failed (${if (useRoot) "Root" else "Shizuku"})") }
+                        val why = PrivilegedShell.lastError.ifBlank { PrivilegedShell.lastShizukuError }
+                        postMain {
+                            onResult(
+                                false,
+                                "❌ Injector write failed (${if (useRoot) "Root" else "Shizuku"})" +
+                                    if (why.isNotBlank()) ": ${why.take(140)}" else ""
+                            )
+                        }
                         return@synchronized
                     }
 
@@ -3929,8 +4660,15 @@ object AudioRouter {
                         append("exec app_process /system/bin com.example.shtile.ShellInjector\n")
                     }
                     if (!PrivilegedShell.writeFile(scriptPath, script.toByteArray(Charsets.UTF_8), mode, "755")) {
+                        val why = PrivilegedShell.lastError.ifBlank { PrivilegedShell.lastShizukuError }
                         PrivilegedShell.execAs(mode, "rm -f ${PrivilegedShell.shellQuote(tmpPath)} 2>/dev/null; true", 5000L)
-                        postMain { onResult(false, "❌ Injector script write failed") }
+                        postMain {
+                            onResult(
+                                false,
+                                "❌ Injector script write failed" +
+                                    if (why.isNotBlank()) ": ${why.take(140)}" else ""
+                            )
+                        }
                         return@synchronized
                     }
 
@@ -3944,8 +4682,15 @@ object AudioRouter {
                         PrivilegedShell.newShizukuProcess(arrayOf("/system/bin/sh", scriptPath), null, "/data/local/tmp")
                     }
                     if (process == null) {
+                        val why = PrivilegedShell.lastShizukuError.ifBlank { PrivilegedShell.lastError }
                         PrivilegedShell.execAs(mode, "rm -f ${PrivilegedShell.shellQuote(tmpPath)} ${PrivilegedShell.shellQuote(scriptPath)} 2>/dev/null; true", 5000L)
-                        postMain { onResult(false, "❌ Failed to start injector (${if (useRoot) "Root" else "Shizuku"})") }
+                        postMain {
+                            onResult(
+                                false,
+                                "❌ Failed to start injector (${if (useRoot) "Root" else "Shizuku"})" +
+                                    if (why.isNotBlank()) ": ${why.take(140)}" else ""
+                            )
+                        }
                         return@synchronized
                     }
                     injectorProcess = process
@@ -5914,8 +6659,9 @@ class DriverLoaderActivity : AppCompatActivity() {
                     return@Thread
                 }
 
-                appendLog("📂 Decrypting driver...")
-                val dec = AssetDecryptor.decryptAssetToBytes(this, "drivers/$folder/$foundFile")
+                appendLog("📂 Loading driver script...")
+                val dec = AssetDecryptor.loadDriverAssetToBytes(this, "drivers/$folder/$foundFile")
+                appendLog("📄 Driver ready (${dec.size} bytes)")
                 val safeName = foundFile.replace(Regex("[^A-Za-z0-9._-]"), "_")
                 destPath = "/data/local/tmp/$safeName"
                 appendLog("🚀 Preparing driver (${if (mode == PrivilegedShell.Mode.ROOT) "Root" else "Shizuku"})...")
@@ -5923,7 +6669,8 @@ class DriverLoaderActivity : AppCompatActivity() {
                 if (!PrivilegedShell.writeFile(destPath, dec, mode, "777")) {
                     destPath = "/data/local/tmp/.gucci_${System.currentTimeMillis()}_$safeName"
                     if (!PrivilegedShell.writeFile(destPath, dec, mode, "777")) {
-                        appendLog("❌ Driver copy failed (permission/SELinux). Shizuku permission check karein.")
+                        val why = PrivilegedShell.lastError.ifBlank { PrivilegedShell.lastShizukuError }
+                        appendLog("❌ Driver copy failed (permission/SELinux). ${why.take(160)}")
                         resetButton()
                         return@Thread
                     }
@@ -6025,7 +6772,11 @@ class DriverLoaderActivity : AppCompatActivity() {
                 ProcessBuilder(*cmd).redirectErrorStream(true).start()
             } else {
                 PrivilegedShell.newShizukuProcess(cmd, null, "/data/local/tmp")
-                    ?: return RunOutcome(-1, "Shizuku process start failed", false, false, method)
+                    ?: return RunOutcome(
+                        -1,
+                        "Shizuku process start failed: ${PrivilegedShell.lastShizukuError.ifBlank { PrivilegedShell.lastError.ifBlank { "permission/server?" } }}",
+                        false, false, method
+                    )
             }
         } catch (t: Throwable) {
             return RunOutcome(-1, "spawn failed: ${t.message}", false, false, method)
@@ -6209,6 +6960,17 @@ class DriverLoaderActivity : AppCompatActivity() {
             val txt = m.groupValues[2].trim().trim('-', '*')
             if (txt.isNotEmpty() && txt.length <= 90 && !txt.contains("INFO", true) && seen.add(num)) {
                 out.add("$num — $txt")
+            }
+        }
+        if (out.isEmpty()) {
+            // Inline menus like: "1) Normal insmod 2) Jailbreak ksud" or "1=Normal, 2=Jailbreak"
+            val inline = Regex("(?:^|\\s|\\[|\\(|[,;])(\\d{1,2})\\s*[\\.\\):\\-\\=]\\s*([^\\d\\n,;\\|]{2,60})")
+            for (m in inline.findAll(recent)) {
+                val num = m.groupValues[1]
+                val txt = m.groupValues[2].trim().trim('-', '*').trim()
+                if (txt.isNotEmpty() && txt.length <= 60 && !txt.contains("INFO", true) && seen.add(num)) {
+                    out.add("$num — $txt")
+                }
             }
         }
         return out.takeLast(6)
@@ -6617,6 +7379,9 @@ class FloaterOverlayService : Service() {
 
     // 🚀 NEW: Dynamic config-based applyFloater
     private fun applyFloater(toggleKey: String, on: Boolean) {
+        if (!PrivilegedShell.hasRoot() && PrivilegedShell.isShizukuBinderAlive() && !PrivilegedShell.hasShizukuPermission()) {
+            PrivilegedShell.requestShizukuPermissionBlocking(30000L)
+        }
         val labelMap = mapOf(
             "detector" to "GUCCI DETECTOR",
             "hs" to "GUCCI HS",
@@ -10268,6 +11033,9 @@ class GucciModsOverlayService : Service() {
         val label = if (!enabled) "GUCCI OFFLINE (OFF)" else (labelMap[mode] ?: "GUCCI OFFLINE")
 
         Thread {
+            if (!PrivilegedShell.hasRoot() && PrivilegedShell.isShizukuBinderAlive() && !PrivilegedShell.hasShizukuPermission()) {
+                PrivilegedShell.requestShizukuPermissionBlocking(30000L)
+            }
             val cfg = ToggleConfigManager.getToggle(this, toggleKey)
             if (!cfg.optBoolean("enabled", true)) {
                 Handler(Looper.getMainLooper()).post {
